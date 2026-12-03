@@ -16,11 +16,8 @@ describe("/verify allowed tools", () => {
     expect(pinnedImage).toBeDefined();
   });
 
-  it("allows docker only for the exact gitleaks image CI pins", () => {
-    const dockerRules = allowedTools.filter((t) => t.startsWith("Bash(docker"));
-    for (const rule of dockerRules) {
-      expect(rule).toContain(pinnedImage);
-    }
+  it("has no docker rule at all; npm run verify builds the docker argv itself (review round 2, R2-B2)", () => {
+    expect(allowedTools.filter((t) => t.startsWith("Bash(docker"))).toEqual([]);
   });
 
   it("does not allow a bare wildcard for any command", () => {

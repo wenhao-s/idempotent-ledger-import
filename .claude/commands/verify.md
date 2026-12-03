@@ -1,6 +1,6 @@
 ---
 description: Run the full verification loop, keep its full output, and hand the result to the reviewer agent
-allowed-tools: Bash(npm run verify), Bash(npm run db:up), Bash(npm run check), Bash(npm run prove-guards), Bash(git status *), Bash(git diff *), Bash(docker run --rm -v * ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:691af3c7c5a48b16f187ce3446d5f194838f91238f27270ed36eef6359a574d9 *)
+allowed-tools: Bash(npm run verify)
 ---
 
 Run `npm run verify`. It runs these steps in order, stops at the first failure, and writes the full, unedited output of every step to `docs/evidence/verify-latest.txt`:

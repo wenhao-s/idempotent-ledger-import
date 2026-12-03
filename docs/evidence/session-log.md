@@ -315,3 +315,10 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - **Red, 16:26:07:** 19 failures. The emptied-runner case passed the old hook (exit 0); 12 write rows were not stopped (6 per reading); bare `npm run lint`, `npm run test` and `git diff` only prompted under the old wildcard rules (6).
 - Fix: the hook body (`package.json` → `simple-git-hooks`) is now `rm -rf .pre-commit-snapshot && git checkout-index --all --prefix=.pre-commit-snapshot/ && node .pre-commit-snapshot/scripts/pre-commit.mjs`, and the runner refuses to run from anywhere but the snapshot. `scripts/lib/snapshot.mjs` and its test were removed (the hook body does the export). Allow rules for lint, test, status, diff and log are exact strings. `checkCommand` rejects unquoted `>`/`>>` into a file (`>&N` and `/dev/null` excepted) and output flags (`--output*`, `--outputFile`, `-o` except `git commit -o`). Reinstalled with `npx simple-git-hooks`.
 - **Green, 16:27:15:** 178 tests in 8 files. This commit is the first through the new hook body.
+- Commit `2f67ef0` at 16:27:40. Pre-commit hook (runner from the snapshot): 178 tests passed; gitleaks: no leaks.
+
+### 16:28 R2-B2: /verify allows only npm run verify (builder subagent)
+
+- Finding: the pinned rule's middle `-v *` still accepted any docker flags (`--entrypoint git`, extra mounts), and the test only checked that the image string was a substring.
+- Test first: no `Bash(docker…)` rule may appear in the `/verify` allowed tools. **Red, 16:28:27.**
+- Fix: `allowed-tools: Bash(npm run verify)` only; `scripts/verify.mjs` builds the docker argv itself. Green.
