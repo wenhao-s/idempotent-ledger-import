@@ -43,3 +43,9 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - **Red, 12:28:49:** `npm run check` failed, 2 of 5 tests: `relation "ledger_entries" does not exist`.
 - Added `supabase/migrations/20261203000000_create_ledger_entries.sql` (`UNIQUE (source, event_id)`, safe-integer `CHECK` on `amount_yen bigint`, RLS on with no policies), `supabase/seed.sql` and a minimal `supabase/config.toml`.
 - **Green, 12:29:00:** `npm run check`, 5 of 5 tests.
+- Commit `7f3886a` at 12:29:09. Pre-commit hook: 5 tests passed.
+
+### 12:29 Money type (builder subagent)
+
+- `src/ledger/money.ts`: `Yen` branded type, created only by `toYen()` (safe integers only); `yenFromBigintColumn()` parses Postgres `bigint` strings via `BigInt` with a range check; `formatYen()` for display. `tests/money.test.ts` covers both edges.
+- Gate, 12:29:28: `npm run check` green, 7 tests.
