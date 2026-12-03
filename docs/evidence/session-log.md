@@ -535,3 +535,8 @@ A throwaway prototype was built earlier, with its commits made after the code al
 
 - Review round 3 was the last round under the stopping rule. Every accepted R3 item is committed with its R3 ID, red before green where a protection was added or tightened (R3-B1, R3-N1, R3-N5, residuals 1 and 2). Residuals 3 and 4 are documented in `docs/rules.md` as risks covered by server-side controls. Next, the main agent verifies the R3 fixes itself; no further review round follows.
 - The Postgres container is left running on purpose (see the lesson at the start of round 3).
+- Commit `056f2f9` at 17:58:41. Pre-commit hook (runner from the snapshot): 315 tests passed; gitleaks (ghcr image): no leaks.
+
+### 18:00 A defect in the draft report, found while checking it (builder subagent)
+
+- The render check showed 0 rows in the report's walkthrough guard table. Cause, in the builder's report generator (a scratch script, not in the repo): it paired each guard with a per-guard "restored" line, and since R2-N4 the guard proof prints one restored run for all guards, so the pairing was empty. **The round-2 draft report was handed over with an empty guard table, and the builder's round-2 hand-off did not notice it.** The guard proof itself and the committed evidence were not affected. Fixed: the generator now reads the single restored run, and its "guards ok" flag requires at least one guard. The regenerated report shows all 8 guards, 8/8.
