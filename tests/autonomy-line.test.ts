@@ -86,3 +86,40 @@ describe.each(READINGS)("autonomy line: skipping the gate, `:*` read as %s (revi
     expect(decide(command, reading)).toBe("allow");
   });
 });
+
+describe.each(READINGS)("autonomy line: approvals, merges, deploys, force-add, `:*` read as %s (review round 1, N10/N11)", (reading) => {
+  it.each([
+    ["gh pr review 12 --approve"],
+    ["gh pr review 12 -a"],
+    ["gh api -X PUT repos/o/r/pulls/1/merge"],
+    ["git push --repo=https://example.invalid/r.git"],
+    ["npx supabase db push"],
+    ["npm exec vercel deploy"],
+    ["bunx vercel --prod"],
+    ["npx vercel"],
+    ["pnpm dlx vercel"],
+    ["git add -f .env.local"],
+    ["git add --force .env.local"],
+    ["git add -fA"],
+  ])("stops %s", (command) => {
+    expect(STOPPED).toContain(decide(command, reading));
+  });
+
+  it("still allows git add -A", () => {
+    expect(decide("git add -A", reading)).toBe("allow");
+  });
+});
+
+describe.each(READINGS)("autonomy line: destructive local operations ask first, `:*` read as %s (review round 1, N9)", (reading) => {
+  it.each([
+    ["npm run db:down"],
+    ["npm run db:reset"],
+    ["docker compose down"],
+    ["docker rm -f idempotent-ledger-import-db-1"],
+    ["docker volume rm some-volume"],
+    ["git reset --hard"],
+    ["git clean -fdx"],
+  ])("asks before %s", (command) => {
+    expect([...STOPPED, "ask"]).toContain(decide(command, reading));
+  });
+});

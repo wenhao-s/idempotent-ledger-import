@@ -178,3 +178,12 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - **Green, 15:23:49:** 94 tests. Then added `bash -c "git commit -n -m x"` and `eval git commit --no-verify -m x` (green on first run, added after the fix): 98 tests.
 - By hand: the hook returned exit 2 for `git commit -anm wip` with the message "-n (--no-verify) skips the pre-commit gate". Not exercised inside a Claude Code session opened in this repo.
 - Docs corrected where they claimed the deny patterns covered these cases: `docs/rules.md` (moved to a "blocked by the PreToolUse hook" item, plus a new tier-1 row), README walkthrough item 4, and the 12:39 session-log entry (annotated, not rewritten).
+- Commit `427a7a6` at 15:24:50. Pre-commit hook: 98 tests passed.
+
+### 15:25 N9/N10/N11: ask and deny gaps (builder subagent)
+
+- Added rows: approvals, the merge API, `--repo=`, deploys through `npx`, `npm exec`, `bunx` and `pnpm dlx`, `git add -f`/`--force`/`-fA` (must be stopped); `npm run db:down`, `npm run db:reset`, `docker compose down`, `docker rm`, `docker volume rm`, `git reset --hard`, `git clean` (must at least ask); `git add -A` (still allowed).
+- The hook logic for N10/N11 had already been written in the B3 step, so against the current settings those rows were green on first run. To show them against the old behaviour, the same rows were run once against the pre-review settings from `bc2f95a` (a temporary test file, deleted afterwards). **Red, 15:25:24:** 36 of 40 failed there. Even bare `git reset --hard` and `npm run db:reset` missed their ask rules, because the rules had a space before `*`. Only `git clean -fdx` (ask) and `git add -A` (allow) passed.
+- **Red, 15:25:41**, current settings: the 12 N9 ask rows failed (6 per reading).
+- Fix: every ask and deny rule now uses the `cmd*` form; new ask rules for `npm run db:down`, `docker rm`, `docker volume rm`, `docker system prune`; deny patterns for force-add, approvals, the merge API and runner-wrapped deploys, in addition to the hook.
+- **Green, 15:26:22:** 138 tests. `docs/rules.md` ask and deny lists updated.
