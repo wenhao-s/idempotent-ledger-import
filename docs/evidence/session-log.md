@@ -64,3 +64,10 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - `src/app/page.tsx` lists the entries via `listEntries()`; `scripts/db-reset.mjs` (`npm run db:reset`) is the local equivalent of `supabase db reset`: recreate the database, apply migrations, load `seed.sql`. Both helpers refuse a non-local database URL.
 - Gate, 12:31: `npm run check` green, 19 tests. `npm run db:reset` applied the migration and loaded 3 mock events; `npm run build` succeeded.
 - Manual smoke run against `next start` on port 3107 at 12:32: 201, 200, 409 (kept row returned), 400. Saved unedited as `docs/evidence/api-smoke.txt`. Screenshot of `/` with four rows saved as `docs/evidence/home-page.png` (Playwright, headless Chromium). This page check is manual, not a test.
+- Commit `da7712c` at 12:32:25. Pre-commit hook: 19 tests passed.
+
+### 12:32 Guard proof (builder subagent)
+
+- `scripts/prove-guards.mjs` (`npm run prove-guards`): for each of 4 guards, copy the sources to `.guard-proof/`, remove one protection there, run the suite against its own throwaway database, check that exactly the expected tests turn red (no more, no fewer), then run an unmodified copy and expect green. It hashes the working tree before and after to show it was not touched.
+- Run at 12:33:06: baseline green (19 tests); `unique-constraint` 5 red as expected; `unique-constraint-only` 7 red (fails closed: `there is no unique or exclusion constraint matching the ON CONFLICT specification`); `request-validation` 2 red; `safe-integer-check` 1 red; each restored green; working tree untouched; `PROVE-GUARDS: PASS`. Evidence in `docs/evidence/guard-proof.md` and `docs/evidence/guard-proof/*.txt`.
+- Gate: `npm run check` green, 19 tests.

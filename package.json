@@ -17,6 +17,7 @@
     "lint": "eslint --max-warnings 0 .",
     "test": "vitest run",
     "check": "npm run typecheck && npm run lint && npm run test",
+    "prove-guards": "node scripts/prove-guards.mjs",
     "prepare": "simple-git-hooks"
   },
   "simple-git-hooks": {

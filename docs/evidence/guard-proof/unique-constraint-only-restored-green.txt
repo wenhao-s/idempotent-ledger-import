@@ -1,0 +1,17 @@
+
+ RUN  v5.1.2 <scratch-copy>
+
+ ✓ tests/import.test.ts (12 tests) 114ms
+ ✓ tests/commit-msg.test.ts (3 tests) 246ms
+ ✓ tests/schema.test.ts (2 tests) 35ms
+ ✓ tests/money.test.ts (2 tests) 2ms
+
+ Test Files  4 passed (4)
+      Tests  19 passed (19)
+   Start at  12:32:51
+   Duration  2.44s (import 55%, tests 27%, transform 16%, worker 2%)
+
+    Isolate  4 workers spawned · ~153ms startup each (spawn + environment, per file)
+             at least ~460ms faster with isolate: false — reuses workers across files instead of one per file
+
+JSON report written to <scratch-copy>/vitest-result.json

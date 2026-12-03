@@ -1,0 +1,235 @@
+
+ RUN  v5.1.2 <scratch-copy>
+
+ ❯ tests/import.test.ts (12 tests | 6 failed) 135ms
+   ❯ POST /api/import (12)
+     × records a first delivery and returns 201 58ms
+     × records all three mock transactions; the key is (source, event_id), not event_id alone 12ms
+     × treats a sequential duplicate as a no-op and returns 200 with the stored row 10ms
+     × records 20 concurrent identical deliveries exactly once 14ms
+     × returns 409 for the same key with a different amount and keeps the original row 14ms
+     × returns 409 when only the description differs 11ms
+     ✓ rejects a non-integer amount with 400 and records nothing 4ms
+     ✓ rejects an amount above 2^53 - 1 with 400 and records nothing 2ms
+     ✓ rejects an amount sent as a string with 400 and records nothing 2ms
+     ✓ rejects a missing event_id with 400 and records nothing 2ms
+     ✓ rejects an unknown field with 400 and records nothing 2ms
+     ✓ rejects a body that is not JSON with 400 1ms
+ ✓ tests/commit-msg.test.ts (3 tests) 233ms
+ ❯ tests/schema.test.ts (2 tests | 1 failed) 48ms
+   ❯ ledger_entries constraints (2)
+     × rejects a second row with the same (source, event_id) 42ms
+     ✓ rejects an amount outside the JS safe-integer range 4ms
+ ✓ tests/money.test.ts (2 tests) 2ms
+
+ Test Files  2 failed | 2 passed (4)
+      Tests  7 failed | 12 passed (19)
+   Start at  12:32:48
+   Duration  2.42s (import 58%, tests 27%, transform 11%, worker 4%)
+
+    Isolate  4 workers spawned · ~144ms startup each (spawn + environment, per file)
+             at least ~432ms faster with isolate: false — reuses workers across files instead of one per file
+
+JSON report written to <scratch-copy>/vitest-result.json
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/import.test.ts > POST /api/import > records a first delivery and returns 201
+error: there is no unique or exclusion constraint matching the ON CONFLICT specification
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ insertIfAbsent src/ledger/repository.ts:46:18
+     44|  */
+     45| export async function insertIfAbsent(entry: NewLedgerEntry): Promise<L…
+     46|   const result = await getPool().query<LedgerRow>(
+       |                  ^
+     47|     `insert into ledger_entries (source, event_id, amount_yen, descrip…
+     48|      values ($1, $2, $3, $4)
+ ❯ importEvent src/ledger/import-event.ts:15:19
+ ❯ POST src/app/api/import/route.ts:22:19
+ ❯ tests/import.test.ts:26:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  tests/import.test.ts > POST /api/import > records all three mock transactions; the key is (source, event_id), not event_id alone
+error: there is no unique or exclusion constraint matching the ON CONFLICT specification
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ insertIfAbsent src/ledger/repository.ts:46:18
+     44|  */
+     45| export async function insertIfAbsent(entry: NewLedgerEntry): Promise<L…
+     46|   const result = await getPool().query<LedgerRow>(
+       |                  ^
+     47|     `insert into ledger_entries (source, event_id, amount_yen, descrip…
+     48|      values ($1, $2, $3, $4)
+ ❯ importEvent src/ledger/import-event.ts:15:19
+ ❯ POST src/app/api/import/route.ts:22:19
+ ❯ tests/import.test.ts:38:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  tests/import.test.ts > POST /api/import > treats a sequential duplicate as a no-op and returns 200 with the stored row
+error: there is no unique or exclusion constraint matching the ON CONFLICT specification
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ insertIfAbsent src/ledger/repository.ts:46:18
+     44|  */
+     45| export async function insertIfAbsent(entry: NewLedgerEntry): Promise<L…
+     46|   const result = await getPool().query<LedgerRow>(
+       |                  ^
+     47|     `insert into ledger_entries (source, event_id, amount_yen, descrip…
+     48|      values ($1, $2, $3, $4)
+ ❯ importEvent src/ledger/import-event.ts:15:19
+ ❯ POST src/app/api/import/route.ts:22:19
+ ❯ tests/import.test.ts:46:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  tests/import.test.ts > POST /api/import > records 20 concurrent identical deliveries exactly once
+error: there is no unique or exclusion constraint matching the ON CONFLICT specification
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ insertIfAbsent src/ledger/repository.ts:46:18
+     44|  */
+     45| export async function insertIfAbsent(entry: NewLedgerEntry): Promise<L…
+     46|   const result = await getPool().query<LedgerRow>(
+       |                  ^
+     47|     `insert into ledger_entries (source, event_id, amount_yen, descrip…
+     48|      values ($1, $2, $3, $4)
+ ❯ importEvent src/ledger/import-event.ts:15:19
+ ❯ POST src/app/api/import/route.ts:22:19
+ ❯ tests/import.test.ts:57:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  tests/import.test.ts > POST /api/import > returns 409 for the same key with a different amount and keeps the original row
+error: there is no unique or exclusion constraint matching the ON CONFLICT specification
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ insertIfAbsent src/ledger/repository.ts:46:18
+     44|  */
+     45| export async function insertIfAbsent(entry: NewLedgerEntry): Promise<L…
+     46|   const result = await getPool().query<LedgerRow>(
+       |                  ^
+     47|     `insert into ledger_entries (source, event_id, amount_yen, descrip…
+     48|      values ($1, $2, $3, $4)
+ ❯ importEvent src/ledger/import-event.ts:15:19
+ ❯ POST src/app/api/import/route.ts:22:19
+ ❯ tests/import.test.ts:66:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  tests/import.test.ts > POST /api/import > returns 409 when only the description differs
+error: there is no unique or exclusion constraint matching the ON CONFLICT specification
+ ❯ ../../node_modules/pg-pool/index.js:45:11
+ ❯ insertIfAbsent src/ledger/repository.ts:46:18
+     44|  */
+     45| export async function insertIfAbsent(entry: NewLedgerEntry): Promise<L…
+     46|   const result = await getPool().query<LedgerRow>(
+       |                  ^
+     47|     `insert into ledger_entries (source, event_id, amount_yen, descrip…
+     48|      values ($1, $2, $3, $4)
+ ❯ importEvent src/ledger/import-event.ts:15:19
+ ❯ POST src/app/api/import/route.ts:22:19
+ ❯ tests/import.test.ts:81:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  tests/schema.test.ts > ledger_entries constraints > rejects a second row with the same (source, event_id)
+AssertionError: promise resolved "Result{ command: 'INSERT', …(9) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ Result {
++   "RowCtor": null,
++   "_parsers": undefined,
++   "_prebuiltEmptyResultObject": null,
++   "_types": TypeOverrides {
++     "_types": {
++       "arrayParser": {
++         "create": [Function create],
++       },
++       "builtins": {
++         "ABSTIME": 702,
++         "ACLITEM": 1033,
++         "BIT": 1560,
++         "BOOL": 16,
++         "BPCHAR": 1042,
++         "BYTEA": 17,
++         "CHAR": 18,
++         "CID": 29,
++         "CIDR": 650,
++         "CIRCLE": 718,
++         "DATE": 1082,
++         "FLOAT4": 700,
++         "FLOAT8": 701,
++         "GTSVECTOR": 3642,
++         "INET": 869,
++         "INT2": 21,
++         "INT4": 23,
++         "INT8": 20,
++         "INTERVAL": 1186,
++         "JSON": 114,
++         "JSONB": 3802,
++         "MACADDR": 829,
++         "MACADDR8": 774,
++         "MONEY": 790,
++         "NUMERIC": 1700,
++         "OID": 26,
++         "PATH": 602,
++         "PG_DEPENDENCIES": 3402,
++         "PG_LSN": 3220,
++         "PG_NDISTINCT": 3361,
++         "PG_NODE_TREE": 194,
++         "POLYGON": 604,
++         "REFCURSOR": 1790,
++         "REGCLASS": 2205,
++         "REGCONFIG": 3734,
++         "REGDICTIONARY": 3769,
++         "REGNAMESPACE": 4089,
++         "REGOPER": 2203,
++         "REGOPERATOR": 2204,
++         "REGPROC": 24,
++         "REGPROCEDURE": 2202,
++         "REGROLE": 4096,
++         "REGTYPE": 2206,
++         "RELTIME": 703,
++         "SMGR": 210,
++         "TEXT": 25,
++         "TID": 27,
++         "TIME": 1083,
++         "TIMESTAMP": 1114,
++         "TIMESTAMPTZ": 1184,
++         "TIMETZ": 1266,
++         "TINTERVAL": 704,
++         "TSQUERY": 3615,
++         "TSVECTOR": 3614,
++         "TXID_SNAPSHOT": 2970,
++         "UUID": 2950,
++         "VARBIT": 1562,
++         "VARCHAR": 1043,
++         "XID": 28,
++         "XML": 142,
++       },
++       "getTypeParser": [Function getTypeParser],
++       "setTypeParser": [Function setTypeParser],
++     },
++     "binary": {},
++     "text": {},
++   },
++   "command": "INSERT",
++   "fields": [],
++   "oid": 0,
++   "rowAsArray": false,
++   "rowCount": 1,
++   "rows": [],
+  }
+
+ ❯ tests/schema.test.ts:14:75
+     12|     await testPool().query(insert, ["mock-bank", "evt-0001", "1"]);
+     13|
+     14|     await expect(testPool().query(insert, ["mock-bank", "evt-0001", "1…
+       |                                                                           ^
+     15|       code: "23505",
+     16|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
