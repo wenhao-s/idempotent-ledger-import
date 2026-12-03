@@ -156,3 +156,15 @@ A throwaway prototype was built earlier, with its commits made after the code al
 ### 15:18 Fixes for review round 1 (builder subagent)
 
 - Committed the two review files as their own step. Each accepted finding follows as its own commit through the real hook, with the finding ID in the subject. Where a fix adds or tightens a protection, the test or guard row is added first and shown red against the old behaviour.
+- Commit `888f086` at 15:18:39 (review files). Pre-commit hook: 23 tests passed.
+
+### 15:19 B1/B2: push wrapper (builder subagent)
+
+- Wrote `tests/helpers/permissions.ts`, which evaluates a command against `.claude/settings.json` (deny beats ask beats allow; `*` matches any characters; compound commands part by part; PreToolUse hooks run first). It approximates Claude Code's matcher; it is not Claude Code itself.
+- Wrote `tests/autonomy-line.test.ts` with the reviewer's evasion strings, before any fix.
+- First run, 15:19:37: the evasion rows passed against the old settings, which contradicted the review. Investigation: a trailing `:*` is ambiguous. Read as Claude Code's legacy prefix syntax, the old deny rule `git push * :*` matches every `git push <anything>`, so the old settings blocked every push, including the documented feature-branch pushes (the allow rules were dead). Read literally, as the reviewer did, the evasion strings get through. The evaluator was changed to check both readings, and its legacy-prefix regex was corrected once (15:20:24 run).
+- **Red, 15:20:42:** 8 failures. Under the literal reading, 6 evasion strings were auto-allowed (`feat/x:refs/heads/main`, `feat/x main -v`, `-uf`, `-qf`, `-vf`, plain `-u origin feat/x`); under both readings, `npm run push` did not exist.
+- Fix: `scripts/push-branch.mjs` (`npm run push`) with `planPush` in `scripts/lib/autonomy.mjs`: pushes only the current `feat/`, `fix/` or `docs/` branch as `HEAD:refs/heads/<same name>`, takes no arguments. Settings allow only `Bash(npm run push)` and deny `Bash(git push*)`; the old per-pattern push rules were removed. Unit tests: refuses `main`, refspec-like names, a detached HEAD and any extra argument.
+- **Green, 15:21:12:** `npm run check`, 54 tests in 6 files.
+- Not exercised live: running `npm run push` here was blocked by this session's own permission system (it attempts a push, and this task allows none). The behaviour is covered by the unit tests only.
+- Docs updated: README walkthrough item 4, `docs/rules.md` (new tier-1 row, allowed/denied lists), `CLAUDE.md`, `CONTRIBUTING.md`, `/verify`.

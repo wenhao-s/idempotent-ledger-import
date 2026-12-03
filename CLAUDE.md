@@ -28,7 +28,7 @@ add the check and a row there instead of a line here.
   `npm run check`. Never skip it.
 - Before handing back, run `/verify`. The `reviewer` agent judges the
   change; you don't approve your own work.
-- You may push `feat/*`, `fix/*`, `docs/*`. Merging to `main` and deploying
-  are done by a human (`.claude/settings.json`; branch protection on `main`).
+- Push only with `npm run push` (current `feat/*`, `fix/*` or `docs/*` branch,
+  no flags). Merging to `main` and deploying are done by a human.
 - Commits: Conventional Commits, with the trailer
   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.

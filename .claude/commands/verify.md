@@ -15,4 +15,4 @@ Then:
 
 - Summarise in at most 8 lines: test count, guard-proof result per guard, gitleaks result, files changed.
 - Ask the `reviewer` subagent to review, passing it `git diff` and this summary. Do not review your own change.
-- Report the reviewer's verdict verbatim. You may commit and push the feature branch; never merge into `main` or deploy. A human does that.
+- Report the reviewer's verdict verbatim. You may commit, and push the feature branch with `npm run push`; never merge into `main` or deploy. A human does that.

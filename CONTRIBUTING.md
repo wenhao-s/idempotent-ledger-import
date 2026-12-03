@@ -13,8 +13,9 @@ touch a protection (the unique constraint, the CHECK, request validation).
 ## Branches
 
 - `main` is protected. Work happens on `feat/*`, `fix/*` or `docs/*` branches.
-- An agent may push those branches. Merging to `main` and deploying are done by
-  a human.
+- An agent may push those branches, only through `npm run push`
+  (`scripts/push-branch.mjs`: the current branch, to the same name, no flags).
+  Merging to `main` and deploying are done by a human.
 - Branch protection on the hosted `main` (set by the owner): require the CI
   checks `check`, `guard-proof` and `gitleaks`; require a pull request with an
   approving review; block force pushes and deletion; allow merge commits only.
