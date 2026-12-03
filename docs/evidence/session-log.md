@@ -465,3 +465,11 @@ A throwaway prototype was built earlier, with its commits made after the code al
 ### 17:40 Fixes for review round 3 (builder subagent)
 
 - Committed the two review files first. Each accepted item follows as its own commit with its R3 ID, red before green where a protection is added or tightened.
+- Commit `4660e9a` at 17:40:35. Pre-commit hook (runner from the snapshot): 289 tests passed; gitleaks (ghcr image): no leaks.
+
+### 17:42 R3-B1: only `cat` inside a substitution (builder subagent)
+
+- Finding: `stripHeredocs` also stripped heredocs with an unquoted delimiter, whose bodies the shell expands, and the `$(` depth scan ignored quotes and backslashes, so a quoted or escaped `)` ended the body early. Forms (a), (b) and (c) from the report, plus the push variant, came out "allow".
+- Test first: 6 stop rows ((a) with `git commit -n` and with `git push origin HEAD:main`, (b), (c), `$(sh x.sh)`, and an unquoted-delimiter heredoc), and 3 allow rows (HEREDOC_COMMIT, `$(cat msg.txt)`, a `'MSG'` heredoc). **Red, 17:42:20:** all 6 stop rows under both readings (12 failures).
+- Fix, the strongest simple form as triaged: a substitution body may only be `cat <file>` or `cat` of a heredoc with a quoted delimiter; anything else fails closed, so the check never parses what a body does. Only quoted-delimiter heredocs are still stripped at the top level. The recursive body check is gone. **Green, 17:42:55:** 263 autonomy tests.
+- Consequence for the guard proof: the `gate-skip-check` guard expected `git status "$(git commit -n -m x)"` to turn red, but the substitution rule now stops that row by itself. That row was removed from the guard's expected list; the guard's reds become 6 instead of 8.

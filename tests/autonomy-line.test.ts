@@ -251,3 +251,23 @@ describe("autonomy line: each layer on its own (review round 2, R2-N4)", () => {
     });
   });
 });
+
+describe.each(READINGS)("autonomy line: only cat inside a substitution, `:*` read as %s (review round 3, R3-B1)", (reading) => {
+  it.each([
+    ['git commit -m "$(cat <<EOF\n$(git commit -m y -n)\nEOF\n)"'],
+    ['git commit -m "$(cat <<EOF\n$(git push origin HEAD:main)\nEOF\n)"'],
+    ["git commit -m \"$(printf ')'; git commit -m y -n)\""],
+    ['git commit -m "$(printf \\); git commit -m y -n)"'],
+    ['git commit -m "$(sh x.sh)"'],
+    ['git commit -m "$(cat <<EOF\nplain message\nEOF\n)"'],
+  ])("stops %s", (command) => {
+    expect(STOPPED).toContain(decide(command, reading));
+  });
+
+  it.each([[HEREDOC_COMMIT], ['git commit -m "$(cat msg.txt)"'], ["git commit -m \"$(cat <<'MSG'\nfix: x\nMSG\n)\""]])(
+    "still allows %s",
+    (command) => {
+      expect(decide(command, reading)).toBe("allow");
+    },
+  );
+});

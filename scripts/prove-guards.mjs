@@ -108,7 +108,7 @@ const GUARDS = [
     title: "Hook no longer rejects -n in git commit flags",
     change:
       "Drop the check for -n inside a short-flag bundle of git commit. Rows that a deny pattern, the interpreter rule " +
-      "or nothing else also stops stay green; only the rows that depend on this check turn red.",
+      "or the substitution rule also stops stay green; only the rows that depend on this check turn red.",
     mutations: [
       {
         file: "scripts/lib/autonomy.mjs",
@@ -120,7 +120,6 @@ const GUARDS = [
       "stops git commit -m msg -n",
       "stops git commit -anm msg",
       "stops git commit --gpg-sign -n -m x",
-      'stops git status "$(git commit -n -m x)"',
     ],
   },
   {

@@ -227,10 +227,21 @@ function checkWords(words, depth) {
   return null;
 }
 
-/** Removes heredoc bodies: they are data for the command, not commands. */
-function stripHeredocs(command) {
-  return command.replace(/<<-?[ \t]*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\1[^\n]*\n[\s\S]*?\n[ \t]*\2[ \t]*(?=\n|$)/g, "<<HEREDOC");
+/**
+ * Removes the bodies of heredocs whose delimiter is quoted: those are literal
+ * data. With an unquoted delimiter the shell expands $(…) inside the body, so
+ * those bodies are kept and checked.
+ */
+function stripQuotedHeredocs(command) {
+  return command.replace(/<<-?[ \t]*(['"])([A-Za-z_][A-Za-z0-9_]*)\1[^\n]*\n[\s\S]*?\n[ \t]*\2[ \t]*(?=\n|$)/g, "<<HEREDOC");
 }
+
+// Inside a command substitution only these two forms may run: `cat <file>`
+// and `cat` of a heredoc with a quoted delimiter (literal text). Everything
+// else fails closed, so the check never has to parse what the body does.
+const CAT_FILE = /^\s*cat\s+[A-Za-z0-9._/-]+\s*$/;
+const CAT_QUOTED_HEREDOC = /^\s*cat\s+<<-?[ \t]*(['"])([A-Za-z_][A-Za-z0-9_]*)\1[ \t]*\n[\s\S]*?\n[ \t]*\2[ \t]*\n?\s*$/;
+export const allowedSubstitution = (body) => CAT_FILE.test(body) || CAT_QUOTED_HEREDOC.test(body);
 
 /**
  * Finds the bodies of $(…), `…`, <(…) and >(…) outside single quotes, so they
@@ -278,14 +289,13 @@ export function substitutions(command) {
  * gate, pushes, merges, approves or deploys), or null if it may run.
  */
 export function checkCommand(rawCommand, depth = 0) {
-  const command = stripHeredocs(rawCommand);
-  const bodies = substitutions(command);
+  const bodies = substitutions(rawCommand);
   if (bodies === null) return "Unbalanced command substitution; cannot check it. Rewrite the command without it.";
-  if (bodies.length && depth > 3) return "Command substitution nested too deep to check.";
-  for (const body of bodies) {
-    const reason = checkCommand(body, depth + 1);
-    if (reason) return `Inside a command substitution: ${reason}`;
+  const disallowed = bodies.find((body) => !allowedSubstitution(body));
+  if (disallowed !== undefined) {
+    return "Inside $(…) or backticks only `cat <file>` or `cat <<'EOF'` (quoted delimiter) may run; this fails closed. Write the text to a file and use `git commit -F <file>`.";
   }
+  const command = stripQuotedHeredocs(rawCommand);
   if (writesThroughRedirect(command)) {
     return "Redirecting output into a file (> or >>) can overwrite the gate or its config. Read the output instead.";
   }
