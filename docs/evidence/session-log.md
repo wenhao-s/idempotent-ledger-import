@@ -57,14 +57,14 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - **Red, 12:29:47:** `npm run check` stopped at typecheck: `Cannot find module '@/app/api/import/route'` and `'@/ledger/repository'`.
 - Implemented `src/ledger/repository.ts` (the only module with a Postgres pool; `insertIfAbsent` uses `ON CONFLICT (source, event_id) DO NOTHING ... RETURNING`), `import-request.ts` (zod strict object, `amount_yen` int + safe), `import-event.ts` (insert first, then read back and compare; no "check, then insert") and `src/app/api/import/route.ts` (201 / 200 / 409 / 400).
 - **Green, 12:30:05:** `npm run check`, 19 tests in 4 files.
-- Commit `f2a5fa3` at 12:30:16. Pre-commit hook: 19 tests passed.
+- Commit `f2a5fa3` at 12:30:15. Pre-commit hook: 19 tests passed.
 
 ### 12:30 Entries page and local reset (builder subagent)
 
 - `src/app/page.tsx` lists the entries via `listEntries()`; `scripts/db-reset.mjs` (`npm run db:reset`) is the local equivalent of `supabase db reset`: recreate the database, apply migrations, load `seed.sql`. Both helpers refuse a non-local database URL.
 - Gate, 12:31: `npm run check` green, 19 tests. `npm run db:reset` applied the migration and loaded 3 mock events; `npm run build` succeeded.
 - Manual smoke run against `next start` on port 3107 at 12:32: 201, 200, 409 (kept row returned), 400. Saved unedited as `docs/evidence/api-smoke.txt`. Screenshot of `/` with four rows saved as `docs/evidence/home-page.png` (Playwright, headless Chromium). This page check is manual, not a test.
-- Commit `da7712c` at 12:32:25. Pre-commit hook: 19 tests passed.
+- Commit `da7712c` at 12:32:24. Pre-commit hook: 19 tests passed.
 
 ### 12:32 Guard proof (builder subagent)
 
@@ -79,7 +79,7 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - **Red, 12:33:45:** `npm run check` failed at lint: ESLint linted the fixture itself and reported `Unused eslint-disable directive` as a warning, and `--max-warnings 0` turned that into a failure. (The red came from the fixture being linted, not from the new tests; the tests did not run.)
 - Added the rules to `eslint.config.mjs`: `no-restricted-imports` for DB drivers outside `src/ledger/repository.ts`; `parseFloat`, `Number.parseFloat`, `.toFixed()` and decimal literals banned in `src/ledger` and `src/app`; `eslint-disable` must carry a reason; unused disables are errors. Each message names the fix. Fixtures are ignored by the normal lint run and linted under a pretend path by the test.
 - **Green, 12:33:58:** `npm run check`, 23 tests in 5 files.
-- Commit `624b04c` at 12:34:11. Pre-commit hook: 23 tests passed.
+- Commit `624b04c` at 12:34:10. Pre-commit hook: 23 tests passed.
 
 ### 12:34 CI and secret scan (builder subagent)
 
@@ -89,7 +89,7 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - Fix: `.gitleaks.toml` keeps the default rules and allowlists only `.next/` and `node_modules/`. Rescan at 12:36:49: `dir` and `git` both `no leaks found`.
 - Checked that the allowlist is narrow: in a throwaway directory, a planted GitHub-style token was found in both `src/a.ts` and `.next/a.ts` without the config (2 leaks), and only in `src/a.ts` with it (1 leak). First attempt at this check used a directory Docker Desktop cannot mount (`/private/tmp`), which silently scanned an empty directory; repeated in a mountable path.
 - Gate: `npm run check` green, 23 tests.
-- Commit `26ae1f2` at 12:39:38. Pre-commit hook: 23 tests passed.
+- Commit `26ae1f2` at 12:39:35. Pre-commit hook: 23 tests passed.
 
 ### 12:39 Agent configuration and the autonomy line (builder subagent)
 
@@ -97,12 +97,12 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - `.claude/agents/reviewer.md`: read-only reviewer (Read, Grep, Glob), with a new check for changes to the autonomy line. `.claude/commands/verify.md`: `/verify` runs the gate, the guard proof and both gitleaks scans, then hands off to the reviewer.
 - `scripts/hooks/post-edit.mjs` (PostToolUse hook): lints the edited file and typechecks. Exercised by hand at 12:40, not in a live Claude Code session: a temporary `src/ledger/tmp-hook-check.ts` with `parseFloat` returned exit 2 and the message "Use the Yen type and toYen() from '@/ledger/money'"; `src/ledger/money.ts` returned exit 0. The temporary file was deleted.
 - Gate: `npm run check` green, 23 tests.
-- Commit `543a5db` at 12:41:04. Pre-commit hook: 23 tests passed.
+- Commit `543a5db` at 12:41:00. Pre-commit hook: 23 tests passed.
 
 ### 12:41 Guard proof rerun (builder subagent)
 
 - Reran `npm run prove-guards` at 12:41 because the suite grew to 23 tests (lint-rule tests). Baseline green (23 tests); all 4 guards red exactly as expected and restored green; working tree untouched; `PROVE-GUARDS: PASS`. Committed the refreshed evidence on its own.
-- Commit `b0d2783` at 12:45:01. Pre-commit hook: 23 tests passed. Note: this commit staged only `docs/evidence/`, while the new docs of the next step were already in the working tree, unstaged. The hook runs `npm run check` on the working tree, not on the staged snapshot, so for this one commit the two differed, by Markdown files only (not linted, not tested). Every other commit was made with all changes staged.
+- Commit `b0d2783` at 12:45:00. Pre-commit hook: 23 tests passed. Note: this commit staged only `docs/evidence/`, while the new docs of the next step were already in the working tree, unstaged. The hook runs `npm run check` on the working tree, not on the staged snapshot, so for this one commit the two differed, by Markdown files only (not linted, not tested). Every other commit was made with all changes staged.
 
 ### 12:42 Docs (builder subagent)
 
@@ -110,7 +110,7 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - The author's answers replace every former TODO(author) item, lightly edited into sentences: agent roles, why a database constraint, why a changed description is a conflict and why the insert fails closed, what a human reviews, the history, the lesson learned.
 - `docs/rules.md`: rules with enforcers and proofs, plus the autonomy line in detail and why `git commit` is allowed (the hook is the control; the bypasses are denied). `CONTRIBUTING.md`: branches, branch protection settings for the owner, merge commits only. `CLAUDE.md` (34 lines). PR template.
 - gitleaks `dir` over the working tree: `no leaks found`. Gate: `npm run check` green, 23 tests.
-- Commit `5d9f874` at 12:47:12. Pre-commit hook: 23 tests passed.
+- Commit `5d9f874` at 12:47:11. Pre-commit hook: 23 tests passed.
 
 ### 12:48 Checkpoint: paused on the main agent's instruction (builder subagent)
 
@@ -119,3 +119,5 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - Added one line to the README limits: the pre-commit hook checks the working tree, not the staged snapshot (see the 12:45 entry).
 - Committed this entry with all changes staged, through the hook. After that the Postgres container is stopped.
 - **Remaining when work resumes:** regenerate `docs/report-draft.html` (uncommitted, listed in `.git/info/exclude`) from this repo's real data, with the five-minute walkthrough first, the multi-agent workflow section and a "Review round: pending" placeholder; a final pass over the README walkthrough once the report exists; gitleaks over all commits and the name scan over tree, history and report; then "ready for review". The reviewer round (reviewer subagent, then the main agent) has not started.
+- Commit `bd2336f` at 12:48:29. Pre-commit hook: 23 tests passed.
+- Correction, 12:49: seven commit times in this log were 1 to 4 seconds off, because they were written from the hook's end time instead of read from `git log`. They now match the author dates in `git log`.
