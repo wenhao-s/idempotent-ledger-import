@@ -295,3 +295,14 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - Regenerated `docs/report-draft.html` (still uncommitted, in `.git/info/exclude`). The guard output now comes from `docs/evidence/verify-latest.txt`; the "Review round: pending" placeholder became a short "Review round 1" section: who reviewed, the verdict and counts, the triage (including N15 partly accepted and B5 as the main agent's own mistake), and a table of the findings that became rules or tests, with their red runs. Rendered in headless Chromium at 390 px: no console errors, no horizontal scroll.
 - Name scan (local script, denylist outside the repo) over the working tree, all commits and the report: 0 hits.
 - Branch ready for the next review round. The builder did not review its own fixes.
+- Commit `04bd7fd` at 16:05:40. Pre-commit hook (staged snapshot): 149 tests passed; gitleaks: no leaks.
+
+### Review round 2 (reviewer subagent, then main agent)
+
+- The main agent ran the reviewer subagent on `bc2f95a..04bd7fd`. Verdict: **request changes**, 4 blocking and 10 non-blocking. Of the round-1 findings: 13 closed, 7 partly closed, 1 not closed (B4). The report is `docs/evidence/review-round-2-reviewer-report.md` (verbatim except that the main agent redacted a person-derived Docker Hub namespace).
+- The main agent's triage (`docs/evidence/review-round-2.md`) accepts everything. R2-N2 is scoped: fail closed on listed structural patterns, no general shell parser. It states the principle: the local layers are an **early stop** and must fail closed and not overclaim; the **guarantee** is server-side (branch protection, required CI, human merges). Stopping rule: one short round 3 checks only the four R2 blocking fixes and the image swap. Anything a client-side filter cannot express is then documented as a residual risk covered by branch protection.
+- The main agent recorded the "6–10 s" object-time range (round 1, B6) as its own error.
+
+### 16:24 Fixes for review round 2 (builder subagent)
+
+- Committed the two review files first. Each accepted item follows as its own commit with its R2 ID, red first where a protection is added or tightened.
