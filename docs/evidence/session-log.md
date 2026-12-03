@@ -338,3 +338,9 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - Finding: `--gpg-sign` binds a value only through `=`, but the hook treated it as taking the next token, so `git commit --gpg-sign -n -m x` hid the `-n`.
 - Test first: stop row `git commit --gpg-sign -n -m x`, allow row `git commit --gpg-sign=ABC123 -m x`. **Red, 16:31:17:** the stop row failed under both readings.
 - Fix: removed `--gpg-sign` from the value-taking long options. **Green, 16:31:22.**
+- Commit `1d64541` at 16:31:31. Pre-commit hook (runner from the snapshot): 200 tests passed; gitleaks: no leaks.
+
+### 16:32 R2-N1: the PreToolUse hook fails closed (builder subagent)
+
+- Test first (`tests/pre-bash-hook.test.ts`): malformed input (not JSON, truncated JSON, a non-string command) must exit 2 with a "failing closed" message, a normal command must exit 0, and the configured hook command must end in `|| exit 2`. **Red, 16:32:13:** 4 failures (the hook threw and exited 1, which Claude Code treats as "run the command"; no `|| exit 2`).
+- Fix: `pre-bash.mjs` wraps everything (including loading `autonomy.mjs`) in try/catch and blocks with exit 2 on any error or missing command; `settings.json` runs it as `node … || exit 2`. A timeout is still decided by Claude Code itself; that is not testable here. **Green, 16:32:26.**
