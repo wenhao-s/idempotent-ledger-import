@@ -506,3 +506,8 @@ A throwaway prototype was built earlier, with its commits made after the code al
 ### 17:49 R3-N3: the rewrite record names the rewritten reviewer report (builder subagent)
 
 - `history-rewrite.md` left out that `docs/evidence/review-round-1-reviewer-report.md` was rewritten too. In the rewritten history (from `dd4e823`, where it was added), its B4 recommendation names the ghcr image, which the reviewer did not write. Added the file to the "Where it occurred" column and a paragraph saying so. Docs only.
+- Commit `5bcb5eb` at 17:49:29. Pre-commit hook (runner from the snapshot): 315 tests passed; gitleaks (ghcr image): no leaks.
+
+### 17:50 R3-N4: how to actually purge the old history (builder subagent)
+
+- `history-rewrite.md` implied that deleting the backup ref removes the old history. Checked: the feature branch's reflog has 67 entries and still reaches the old head `98fbfb6`. Added that a purge needs, after deleting the ref, `git reflog expire --expire=now --all` and `git gc --prune=now`; neither was run. Docs only.
