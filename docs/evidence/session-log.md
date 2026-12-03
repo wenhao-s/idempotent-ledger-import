@@ -501,3 +501,8 @@ A throwaway prototype was built earlier, with its commits made after the code al
 ### 17:48 R3-N2: the diagram says "planned" (builder subagent)
 
 - The README diagram's "main is protected" contradicted "planned" elsewhere. It was the author's wording from the brief, and the main agent decided to change it while the author's reply is pending. It now reads "main is protected (planned: set on first push)", in the README and in the report's SVG. The author may revert it. Docs only.
+- Commit `b7bf244` at 17:48:39. Pre-commit hook (runner from the snapshot): 315 tests passed; gitleaks (ghcr image): no leaks.
+
+### 17:49 R3-N3: the rewrite record names the rewritten reviewer report (builder subagent)
+
+- `history-rewrite.md` left out that `docs/evidence/review-round-1-reviewer-report.md` was rewritten too. In the rewritten history (from `dd4e823`, where it was added), its B4 recommendation names the ghcr image, which the reviewer did not write. Added the file to the "Where it occurred" column and a paragraph saying so. Docs only.

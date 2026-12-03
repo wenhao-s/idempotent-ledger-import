@@ -17,8 +17,10 @@ Rules, applied to every file in every commit and to every commit message (the na
 | Before | After | Where it occurred |
 |---|---|---|
 | `<namespace>\/gitleaks` | `ghcr\.io\/gitleaks\/gitleaks` | the regex-escaped form in `scripts/verify.mjs`, `scripts/pre-commit.mjs` and `tests/verify-command.test.ts`, so older commits still find the pin in their own `ci.yml` |
-| `<namespace>/gitleaks` | `ghcr.io/gitleaks/gitleaks` | the image reference with tag and digest in `ci.yml`, `/verify`, the session log and the verify output |
+| `<namespace>/gitleaks` | `ghcr.io/gitleaks/gitleaks` | the image reference with tag and digest in `ci.yml`, `/verify`, the session log, the verify output, and `docs/evidence/review-round-1-reviewer-report.md` |
 | `<namespace>` (any case) | `<Docker Hub namespace>` | anything else (nothing else matched) |
+
+**The "verbatim" round-1 reviewer report was rewritten too.** In the rewritten history (from `dd4e823`, where it was added) its B4 recommendation names `ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:…`, an image reference the reviewer did not write; the reviewer named the Docker Hub image. The HEAD version of that report shows `<Docker Hub namespace>/gitleaks` instead (changed in round 2, and disclosed in its header).
 
 Before the rewrite the namespace occurred 33 times in the patches of the two branches and never in a commit message. After it: 0 in both.
 
