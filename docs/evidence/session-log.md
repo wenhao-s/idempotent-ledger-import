@@ -276,3 +276,8 @@ A throwaway prototype was built earlier, with its commits made after the code al
 ### 15:57 README after review round 1 (builder subagent)
 
 - Walkthrough: the guard table shows 5 guards and 147 tests (the count of the 15:47 run); item 3 gains the review-round red→green (15:20:42 → 15:21:12); item 4 describes the push wrapper, the PreToolUse hook and that branch protection is planned. Reference: test count 149, the multi-agent sequence now includes the review round and the triage, `npm run verify`, and new limits (matcher approximation, push wrapper unit-tested only, name-scan denylist kept outside the repo).
+- Commit `840f082` at 15:57:25. Pre-commit hook (staged snapshot): 149 tests passed; gitleaks: no leaks.
+
+### 15:58 N15: name-scan result line (builder subagent)
+
+- Partly accepted by the main agent: the scan script and its denylist stay outside the repo, because the denylist contains the names it keeps out. Committed only the result line, `docs/evidence/name-scan.txt`: 86 files in the working tree, all 33 commits up to `840f082` (contents, messages, author and committer), branch names and the draft report, 0 hits. Raw matches inside base64 (lockfile integrity hashes, the report's embedded screenshot) are filtered as noise, as before.
