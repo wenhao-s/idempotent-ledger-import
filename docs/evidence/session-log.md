@@ -49,3 +49,11 @@ A throwaway prototype was built earlier, with its commits made after the code al
 
 - `src/ledger/money.ts`: `Yen` branded type, created only by `toYen()` (safe integers only); `yenFromBigintColumn()` parses Postgres `bigint` strings via `BigInt` with a range check; `formatYen()` for display. `tests/money.test.ts` covers both edges.
 - Gate, 12:29:28: `npm run check` green, 7 tests.
+- Commit `27e5af4` at 12:29:35. Pre-commit hook: 7 tests passed.
+
+### 12:29 Import endpoint, test first (builder subagent)
+
+- Wrote `tests/import.test.ts` first: one test per row of `docs/acceptance.md`, against real Postgres, including 20 concurrent identical deliveries, a changed amount, a changed description only, and five invalid bodies.
+- **Red, 12:29:47:** `npm run check` stopped at typecheck: `Cannot find module '@/app/api/import/route'` and `'@/ledger/repository'`.
+- Implemented `src/ledger/repository.ts` (the only module with a Postgres pool; `insertIfAbsent` uses `ON CONFLICT (source, event_id) DO NOTHING ... RETURNING`), `import-request.ts` (zod strict object, `amount_yen` int + safe), `import-event.ts` (insert first, then read back and compare; no "check, then insert") and `src/app/api/import/route.ts` (201 / 200 / 409 / 400).
+- **Green, 12:30:05:** `npm run check`, 19 tests in 4 files.
