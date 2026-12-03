@@ -9,6 +9,7 @@ Every rule has an enforcer and a proof that the enforcer actually fires. A rule 
 | Rule | Enforcer | Proof it fires |
 |---|---|---|
 | Idempotency is enforced by the database, not by app code | `UNIQUE (source, event_id)` in `supabase/migrations/…_create_ledger_entries.sql`; `insertIfAbsent` uses `ON CONFLICT (source, event_id) DO NOTHING` then reads back | `prove-guards`: guards `unique-constraint` (5 tests red) and `unique-constraint-only` (7 red, fails closed) |
+| A retry with the same key and any changed field is a conflict, not a duplicate | `importEvent` compares `amount_yen` and `description` with the stored row | `prove-guards`: guard `payload-comparison` (1 test red) |
 | Amounts stay safe integers in storage | `CHECK (amount_yen BETWEEN -(2^53-1) AND 2^53-1)` | `prove-guards`: guard `safe-integer-check` (1 test red) |
 | Money is a `Yen` branded type, created only by `toYen()` | `src/ledger/money.ts`; TypeScript rejects a plain `number` where `Yen` is expected | `tests/money.test.ts`; `npm run typecheck` |
 | Agents push only the current feature branch, to the same name, with no flags | `npm run push` (`scripts/push-branch.mjs`, `planPush` in `scripts/lib/autonomy.mjs`); `.claude/settings.json` allows only that and denies `git push*` | `tests/autonomy-line.test.ts`: evasion strings from review round 1 are stopped under both readings of `:*`; the wrapper refuses `main`, refspecs and flags |

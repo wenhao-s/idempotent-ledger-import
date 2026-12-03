@@ -1,0 +1,22 @@
+
+ RUN  v5.1.2 <scratch-copy>
+
+ ✓ tests/import.test.ts (12 tests) 103ms
+ ✓ tests/autonomy-line.test.ts (115 tests) 7234ms
+ ✓ tests/lint-rules.test.ts (10 tests) 461ms
+   ✓ custom lint rules (10)
+     ✓ blocks the DB driver outside the repository (imports-db-driver.ts) and names the fix 412ms
+ ✓ tests/verify-command.test.ts (3 tests) 3ms
+ ✓ tests/commit-msg.test.ts (3 tests) 220ms
+ ✓ tests/schema.test.ts (2 tests) 39ms
+ ✓ tests/money.test.ts (2 tests) 3ms
+
+ Test Files  7 passed (7)
+      Tests  147 passed (147)
+   Start at  15:46:53
+   Duration  10.39s (tests 88%, import 10%, transform 2%)
+
+    Isolate  7 workers spawned · ~136ms startup each (spawn + environment, per file)
+             at least ~817ms faster with isolate: false — reuses workers across files instead of one per file
+
+JSON report written to <scratch-copy>/vitest-result.json

@@ -1,41 +1,43 @@
 
  RUN  v5.1.2 <scratch-copy>
 
- ✓ tests/autonomy-line.test.ts (115 tests) 7872ms
-   ✓ autonomy line: approvals, merges, deploys, force-add, `:*` read as legacy-prefix (review round 1, N10/N11) (13)
-     ✓ stops npx vercel 427ms
- ❯ tests/import.test.ts (12 tests | 4 failed) 123ms
+ ❯ tests/import.test.ts (12 tests | 4 failed) 103ms
    ❯ POST /api/import (12)
-     ✓ records a first delivery and returns 201 64ms
-     ✓ records all three mock transactions; the key is (source, event_id), not event_id alone 9ms
+     ✓ records a first delivery and returns 201 54ms
+     ✓ records all three mock transactions; the key is (source, event_id), not event_id alone 6ms
      × treats a sequential duplicate as a no-op and returns 200 with the stored row 7ms
-     × records 20 concurrent identical deliveries exactly once 18ms
-     × returns 409 for the same key with a different amount and keeps the original row 4ms
-     × returns 409 when only the description differs 4ms
+     × records 20 concurrent identical deliveries exactly once 17ms
+     × returns 409 for the same key with a different amount and keeps the original row 3ms
+     × returns 409 when only the description differs and keeps the original row 3ms
      ✓ rejects a non-integer amount with 400 and records nothing 3ms
-     ✓ rejects an amount above 2^53 - 1 with 400 and records nothing 3ms
+     ✓ rejects an amount above 2^53 - 1 with 400 and records nothing 2ms
      ✓ rejects an amount sent as a string with 400 and records nothing 2ms
      ✓ rejects a missing event_id with 400 and records nothing 2ms
      ✓ rejects an unknown field with 400 and records nothing 2ms
-     ✓ rejects a body that is not JSON with 400 1ms
- ✓ tests/lint-rules.test.ts (4 tests) 744ms
-   ✓ custom lint rules (4)
-     ✓ blocks the DB driver outside the repository and names the fix 715ms
+     ✓ rejects a body that is not JSON with 400 and records nothing 2ms
+ ✓ tests/autonomy-line.test.ts (115 tests) 7505ms
+   ✓ autonomy line: pushes, `:*` read as legacy-prefix (review round 1, B1/B2) (10)
+     ✓ stops git push origin feat/x -vf 338ms
+   ✓ autonomy line: skipping the gate, `:*` read as legacy-prefix (review round 1, B3) (22)
+     ✓ stops bash -c "git commit -n -m x" 324ms
+ ✓ tests/lint-rules.test.ts (10 tests) 414ms
+   ✓ custom lint rules (10)
+     ✓ blocks the DB driver outside the repository (imports-db-driver.ts) and names the fix 382ms
  ✓ tests/verify-command.test.ts (3 tests) 2ms
- ✓ tests/commit-msg.test.ts (3 tests) 152ms
- ❯ tests/schema.test.ts (2 tests | 1 failed) 32ms
+ ✓ tests/commit-msg.test.ts (3 tests) 146ms
+ ❯ tests/schema.test.ts (2 tests | 1 failed) 33ms
    ❯ ledger_entries constraints (2)
-     × rejects a second row with the same (source, event_id) 27ms
+     × rejects a second row with the same (source, event_id) 28ms
      ✓ rejects an amount outside the JS safe-integer range 4ms
  ✓ tests/money.test.ts (2 tests) 2ms
 
  Test Files  2 failed | 5 passed (7)
-      Tests  5 failed | 136 passed (141)
-   Start at  15:36:01
-   Duration  11.76s (tests 86%, import 12%, transform 2%)
+      Tests  5 failed | 142 passed (147)
+   Start at  15:45:20
+   Duration  10.40s (tests 88%, import 10%, transform 2%)
 
-    Isolate  7 workers spawned · ~144ms startup each (spawn + environment, per file)
-             at least ~861ms faster with isolate: false — reuses workers across files instead of one per file
+    Isolate  7 workers spawned · ~105ms startup each (spawn + environment, per file)
+             at least ~631ms faster with isolate: false — reuses workers across files instead of one per file
 
 JSON report written to <scratch-copy>/vitest-result.json
 
@@ -98,7 +100,7 @@ AssertionError: expected 201 to be 409 // Object.is equality
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
 
- FAIL  tests/import.test.ts > POST /api/import > returns 409 when only the description differs
+ FAIL  tests/import.test.ts > POST /api/import > returns 409 when only the description differs and keeps the original row
 AssertionError: expected 201 to be 409 // Object.is equality
 
 - Expected
@@ -112,8 +114,8 @@ AssertionError: expected 201 to be 409 // Object.is equality
      83|
      84|     expect(response.status).toBe(409);
        |                             ^
-     85|   });
-     86|
+     85|     const body = await response.json();
+     86|     expect(body.status).toBe("conflict");
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
 

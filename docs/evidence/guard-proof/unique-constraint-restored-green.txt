@@ -1,28 +1,22 @@
 
  RUN  v5.1.2 <scratch-copy>
 
- ✓ tests/autonomy-line.test.ts (115 tests) 6084ms
-   ✓ autonomy line: pushes, `:*` read as legacy-prefix (review round 1, B1/B2) (10)
-     ✓ stops git push origin feat/x -uf 367ms
-   ✓ autonomy line: skipping the gate, `:*` read as legacy-prefix (review round 1, B3) (22)
-     ✓ stops eval git commit --no-verify -m x 448ms
-   ✓ autonomy line: destructive local operations ask first, `:*` read as legacy-prefix (review round 1, N9) (7)
-     ✓ asks before npm run db:reset 481ms
- ✓ tests/import.test.ts (12 tests) 126ms
- ✓ tests/lint-rules.test.ts (4 tests) 428ms
-   ✓ custom lint rules (4)
-     ✓ blocks the DB driver outside the repository and names the fix 411ms
- ✓ tests/verify-command.test.ts (3 tests) 2ms
- ✓ tests/commit-msg.test.ts (3 tests) 159ms
- ✓ tests/schema.test.ts (2 tests) 38ms
+ ✓ tests/import.test.ts (12 tests) 114ms
+ ✓ tests/autonomy-line.test.ts (115 tests) 7019ms
+ ✓ tests/lint-rules.test.ts (10 tests) 479ms
+   ✓ custom lint rules (10)
+     ✓ blocks the DB driver outside the repository (imports-db-driver.ts) and names the fix 442ms
+ ✓ tests/verify-command.test.ts (3 tests) 3ms
+ ✓ tests/commit-msg.test.ts (3 tests) 221ms
+ ✓ tests/schema.test.ts (2 tests) 39ms
  ✓ tests/money.test.ts (2 tests) 2ms
 
  Test Files  7 passed (7)
-      Tests  141 passed (141)
-   Start at  15:36:13
-   Duration  9.22s (tests 84%, import 13%, transform 3%)
+      Tests  147 passed (147)
+   Start at  15:45:32
+   Duration  10.41s (tests 85%, import 13%, transform 2%)
 
-    Isolate  7 workers spawned · ~115ms startup each (spawn + environment, per file)
-             at least ~691ms faster with isolate: false — reuses workers across files instead of one per file
+    Isolate  7 workers spawned · ~125ms startup each (spawn + environment, per file)
+             at least ~749ms faster with isolate: false — reuses workers across files instead of one per file
 
 JSON report written to <scratch-copy>/vitest-result.json

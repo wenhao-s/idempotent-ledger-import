@@ -1,45 +1,39 @@
 
  RUN  v5.1.2 <scratch-copy>
 
- ✓ tests/autonomy-line.test.ts (115 tests) 7395ms
-   ✓ autonomy line: skipping the gate, `:*` read as legacy-prefix (review round 1, B3) (22)
-     ✓ stops git commit --no-v -m msg 391ms
-   ✓ autonomy line: approvals, merges, deploys, force-add, `:*` read as legacy-prefix (review round 1, N10/N11) (13)
-     ✓ stops git push --repo=https://example.invalid/r.git 403ms
-   ✓ autonomy line: destructive local operations ask first, `:*` read as legacy-prefix (review round 1, N9) (7)
-     ✓ asks before git clean -fdx 390ms
- ❯ tests/import.test.ts (12 tests | 6 failed) 155ms
+ ❯ tests/import.test.ts (12 tests | 6 failed) 134ms
    ❯ POST /api/import (12)
-     × records a first delivery and returns 201 76ms
-     × records all three mock transactions; the key is (source, event_id), not event_id alone 11ms
-     × treats a sequential duplicate as a no-op and returns 200 with the stored row 10ms
-     × records 20 concurrent identical deliveries exactly once 15ms
-     × returns 409 for the same key with a different amount and keeps the original row 16ms
-     × returns 409 when only the description differs 10ms
+     × records a first delivery and returns 201 54ms
+     × records all three mock transactions; the key is (source, event_id), not event_id alone 10ms
+     × treats a sequential duplicate as a no-op and returns 200 with the stored row 8ms
+     × records 20 concurrent identical deliveries exactly once 16ms
+     × returns 409 for the same key with a different amount and keeps the original row 22ms
+     × returns 409 when only the description differs and keeps the original row 8ms
      ✓ rejects a non-integer amount with 400 and records nothing 4ms
      ✓ rejects an amount above 2^53 - 1 with 400 and records nothing 2ms
      ✓ rejects an amount sent as a string with 400 and records nothing 2ms
      ✓ rejects a missing event_id with 400 and records nothing 2ms
      ✓ rejects an unknown field with 400 and records nothing 2ms
-     ✓ rejects a body that is not JSON with 400 1ms
- ✓ tests/lint-rules.test.ts (4 tests) 458ms
-   ✓ custom lint rules (4)
-     ✓ blocks the DB driver outside the repository and names the fix 443ms
- ✓ tests/verify-command.test.ts (3 tests) 2ms
- ✓ tests/commit-msg.test.ts (3 tests) 205ms
- ❯ tests/schema.test.ts (2 tests | 1 failed) 33ms
+     ✓ rejects a body that is not JSON with 400 and records nothing 2ms
+ ✓ tests/autonomy-line.test.ts (115 tests) 6751ms
+ ✓ tests/lint-rules.test.ts (10 tests) 484ms
+   ✓ custom lint rules (10)
+     ✓ blocks the DB driver outside the repository (imports-db-driver.ts) and names the fix 448ms
+ ✓ tests/verify-command.test.ts (3 tests) 3ms
+ ✓ tests/commit-msg.test.ts (3 tests) 223ms
+ ❯ tests/schema.test.ts (2 tests | 1 failed) 32ms
    ❯ ledger_entries constraints (2)
      × rejects a second row with the same (source, event_id) 28ms
-     ✓ rejects an amount outside the JS safe-integer range 4ms
+     ✓ rejects an amount outside the JS safe-integer range 3ms
  ✓ tests/money.test.ts (2 tests) 2ms
 
  Test Files  2 failed | 5 passed (7)
-      Tests  7 failed | 134 passed (141)
-   Start at  15:36:24
-   Duration  10.96s (tests 85%, import 13%, transform 3%)
+      Tests  7 failed | 140 passed (147)
+   Start at  15:45:43
+   Duration  10.16s (tests 85%, import 13%, transform 2%)
 
-    Isolate  7 workers spawned · ~124ms startup each (spawn + environment, per file)
-             at least ~745ms faster with isolate: false — reuses workers across files instead of one per file
+    Isolate  7 workers spawned · ~118ms startup each (spawn + environment, per file)
+             at least ~709ms faster with isolate: false — reuses workers across files instead of one per file
 
 JSON report written to <scratch-copy>/vitest-result.json
 
@@ -125,7 +119,7 @@ error: there is no unique or exclusion constraint matching the ON CONFLICT speci
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
 
- FAIL  tests/import.test.ts > POST /api/import > returns 409 when only the description differs
+ FAIL  tests/import.test.ts > POST /api/import > returns 409 when only the description differs and keeps the original row
 error: there is no unique or exclusion constraint matching the ON CONFLICT specification
  ❯ ../../node_modules/pg-pool/index.js:45:11
  ❯ insertIfAbsent src/ledger/repository.ts:46:18

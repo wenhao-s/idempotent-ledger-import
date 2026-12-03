@@ -243,3 +243,10 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - Weakness shown first, 15:43–15:44: with the non-JSON branch of the route returning `{ status: "invalid" }` without `issues` (temporary edit), the existing import tests stayed green (12 passed).
 - Tightened: the description-only conflict now asserts `status`, the kept description, the attempted description and the row count; every 400 case asserts `issues`; the non-JSON case asserts the exact body and the row count. **Red, 15:44:** 1 failure with the edit in place. Restored the route: green.
 - N8: `docs/acceptance.md` gains rows for a string amount and an unknown field (strict object), which were already tested but missing from the table. Table and tests changed together.
+- Commit `0304ffd` at 15:44:36. Pre-commit hook: 147 tests passed.
+
+### 15:45 N6: a guard for the payload comparison (builder subagent)
+
+- New guard `payload-comparison` in `scripts/prove-guards.mjs`: removes `&& existing.description === request.description` from `import-event.ts`; expected red: "returns 409 when only the description differs".
+- Run at 15:47:27: baseline green (147 tests); `unique-constraint` 5 red, `unique-constraint-only` 7, `request-validation` 2, `payload-comparison` 1, `safe-integer-check` 1, each as expected and restored green; sources unchanged and `git status` outside `docs/evidence/` unchanged (the N1 check, first run); `PROVE-GUARDS: PASS`. Five guards now.
+- README walkthrough table and `docs/rules.md` gain the guard.

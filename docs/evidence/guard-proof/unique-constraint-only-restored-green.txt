@@ -1,36 +1,22 @@
 
  RUN  v5.1.2 <scratch-copy>
 
- ✓ tests/autonomy-line.test.ts (115 tests) 10499ms
-   ✓ autonomy line: skipping the gate, `:*` read as legacy-prefix (review round 1, B3) (22)
-     ✓ stops export SKIP_SIMPLE_GIT_HOOKS=1 481ms
-   ✓ autonomy line: approvals, merges, deploys, force-add, `:*` read as legacy-prefix (review round 1, N10/N11) (13)
-     ✓ stops gh pr review 12 -a 401ms
-     ✓ stops pnpm dlx vercel 352ms
-     ✓ stops git add -f .env.local 342ms
-     ✓ stops git add --force .env.local 425ms
-     ✓ still allows git add -A 312ms
-   ✓ autonomy line: destructive local operations ask first, `:*` read as legacy-prefix (review round 1, N9) (7)
-     ✓ asks before npm run db:down 335ms
-     ✓ asks before docker rm -f idempotent-ledger-import-db-1 302ms
-     ✓ asks before docker volume rm some-volume 333ms
-     ✓ asks before git reset --hard 475ms
-     ✓ asks before git clean -fdx 302ms
- ✓ tests/import.test.ts (12 tests) 135ms
- ✓ tests/lint-rules.test.ts (4 tests) 1602ms
-   ✓ custom lint rules (4)
-     ✓ blocks the DB driver outside the repository and names the fix 1561ms
- ✓ tests/verify-command.test.ts (3 tests) 7ms
- ✓ tests/commit-msg.test.ts (3 tests) 562ms
- ✓ tests/schema.test.ts (2 tests) 53ms
- ✓ tests/money.test.ts (2 tests) 4ms
+ ✓ tests/import.test.ts (12 tests) 110ms
+ ✓ tests/autonomy-line.test.ts (115 tests) 6568ms
+ ✓ tests/lint-rules.test.ts (10 tests) 783ms
+   ✓ custom lint rules (10)
+     ✓ blocks the DB driver outside the repository (imports-db-driver.ts) and names the fix 734ms
+ ✓ tests/verify-command.test.ts (3 tests) 2ms
+ ✓ tests/commit-msg.test.ts (3 tests) 219ms
+ ✓ tests/schema.test.ts (2 tests) 42ms
+ ✓ tests/money.test.ts (2 tests) 2ms
 
  Test Files  7 passed (7)
-      Tests  141 passed (141)
-   Start at  15:36:36
-   Duration  17.63s (tests 85%, import 13%, transform 2%)
+      Tests  147 passed (147)
+   Start at  15:45:55
+   Duration  10.43s (tests 84%, import 13%, transform 2%)
 
-    Isolate  7 workers spawned · ~298ms startup each (spawn + environment, per file)
-             at least ~1.79s faster with isolate: false — reuses workers across files instead of one per file
+    Isolate  7 workers spawned · ~138ms startup each (spawn + environment, per file)
+             at least ~829ms faster with isolate: false — reuses workers across files instead of one per file
 
 JSON report written to <scratch-copy>/vitest-result.json

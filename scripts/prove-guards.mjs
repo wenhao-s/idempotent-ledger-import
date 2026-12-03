@@ -74,6 +74,21 @@ const GUARDS = [
     expectRed: ["rejects a non-integer amount with 400", "rejects an amount above 2^53 - 1 with 400"],
   },
   {
+    id: "payload-comparison",
+    title: "Duplicate check compares the amount only",
+    change:
+      "Drop the description from the payload comparison in import-event.ts, so a retry with the same key " +
+      "and a changed description is reported as a harmless duplicate instead of a conflict.",
+    mutations: [
+      {
+        file: "src/ledger/import-event.ts",
+        from: " && existing.description === request.description",
+        to: "",
+      },
+    ],
+    expectRed: ["returns 409 when only the description differs"],
+  },
+  {
     id: "safe-integer-check",
     title: "Safe-integer CHECK removed from the table",
     change:

@@ -1,55 +1,42 @@
 
  RUN  v5.1.2 <scratch-copy>
 
- ✓ tests/autonomy-line.test.ts (115 tests) 13414ms
-   ✓ autonomy line: pushes, `:*` read as legacy-prefix (review round 1, B1/B2) (10)
-     ✓ stops git push origin feat/x:refs/heads/main 424ms
-     ✓ stops git push origin feat/x -uf 329ms
-     ✓ stops git push origin feat/x -qf 562ms
-     ✓ stops git push origin feat/x --force-with-lease 386ms
-     ✓ stops git push -u origin feat/x 337ms
-     ✓ allows the push wrapper 329ms
-   ✓ autonomy line: skipping the gate, `:*` read as legacy-prefix (review round 1, B3) (22)
-     ✓ stops git commit -m msg -n 311ms
-     ✓ stops git commit -m msg --no-verif 621ms
-     ✓ stops env SKIP_SIMPLE_GIT_HOOKS=1 git commit -m msg 358ms
-     ✓ stops export SKIP_SIMPLE_GIT_HOOKS=1 473ms
-     ✓ stops GIT_CONFIG_PARAMETERS="'core.hooksPath=x'" git commit -m msg 336ms
-     ✓ stops npm run check && git commit -nm msg 345ms
-     ✓ stops git -C . push origin feat/x 445ms
-     ✓ stops bash -c "git commit -n -m x" 417ms
-     ✓ stops eval git commit --no-verify -m x 352ms
-     ✓ still allows git commit -F msg.txt 587ms
-     ✓ still allows git commit -am msg 334ms
-     ✓ still allows git commit -m "--no-verify is denied" 314ms
-   ✓ autonomy line: approvals, merges, deploys, force-add, `:*` read as legacy-prefix (review round 1, N10/N11) (13)
-     ✓ stops npx supabase db push 412ms
- ❯ tests/import.test.ts (12 tests | 2 failed) 122ms
+ ❯ tests/import.test.ts (12 tests | 2 failed) 186ms
    ❯ POST /api/import (12)
-     ✓ records a first delivery and returns 201 56ms
-     ✓ records all three mock transactions; the key is (source, event_id), not event_id alone 9ms
+     ✓ records a first delivery and returns 201 119ms
+     ✓ records all three mock transactions; the key is (source, event_id), not event_id alone 11ms
      ✓ treats a sequential duplicate as a no-op and returns 200 with the stored row 6ms
      ✓ records 20 concurrent identical deliveries exactly once 20ms
      ✓ returns 409 for the same key with a different amount and keeps the original row 6ms
-     ✓ returns 409 when only the description differs 4ms
-     × rejects a non-integer amount with 400 and records nothing 5ms
+     ✓ returns 409 when only the description differs and keeps the original row 5ms
+     × rejects a non-integer amount with 400 and records nothing 4ms
      × rejects an amount above 2^53 - 1 with 400 and records nothing 3ms
-     ✓ rejects an amount sent as a string with 400 and records nothing 3ms
+     ✓ rejects an amount sent as a string with 400 and records nothing 4ms
      ✓ rejects a missing event_id with 400 and records nothing 2ms
      ✓ rejects an unknown field with 400 and records nothing 2ms
-     ✓ rejects a body that is not JSON with 400 2ms
- ✓ tests/lint-rules.test.ts (4 tests) 697ms
-   ✓ custom lint rules (4)
-     ✓ blocks the DB driver outside the repository and names the fix 667ms
+     ✓ rejects a body that is not JSON with 400 and records nothing 2ms
+ ✓ tests/autonomy-line.test.ts (115 tests) 12162ms
+   ✓ autonomy line: skipping the gate, `:*` read as legacy-prefix (review round 1, B3) (22)
+     ✓ stops npm run check && git commit -nm msg 302ms
+   ✓ autonomy line: approvals, merges, deploys, force-add, `:*` read as legacy-prefix (review round 1, N10/N11) (13)
+     ✓ stops pnpm dlx vercel 311ms
+   ✓ autonomy line: destructive local operations ask first, `:*` read as legacy-prefix (review round 1, N9) (7)
+     ✓ asks before npm run db:reset 308ms
+ ✓ tests/lint-rules.test.ts (10 tests) 1277ms
+   ✓ custom lint rules (10)
+     ✓ blocks the DB driver outside the repository (imports-db-driver.ts) and names the fix 1194ms
  ✓ tests/verify-command.test.ts (3 tests) 2ms
- ✓ tests/commit-msg.test.ts (3 tests) 186ms
- ✓ tests/schema.test.ts (2 tests) 32ms
+ ✓ tests/commit-msg.test.ts (3 tests) 443ms
+ ✓ tests/schema.test.ts (2 tests) 45ms
  ✓ tests/money.test.ts (2 tests) 2ms
 
  Test Files  1 failed | 6 passed (7)
-      Tests  2 failed | 139 passed (141)
-   Start at  15:36:55
-   Duration  17.69s (tests 90%, import 8%, transform 2%)
+      Tests  2 failed | 145 passed (147)
+   Start at  15:46:07
+   Duration  18.28s (tests 87%, import 11%, transform 2%)
+
+    Isolate  7 workers spawned · ~243ms startup each (spawn + environment, per file)
+             at least ~1.46s faster with isolate: false — reuses workers across files instead of one per file
 
 JSON report written to <scratch-copy>/vitest-result.json
 
@@ -67,7 +54,7 @@ error: invalid input syntax for type bigint: "100.5"
      48|      values ($1, $2, $3, $4)
  ❯ importEvent src/ledger/import-event.ts:15:19
  ❯ POST src/app/api/import/route.ts:22:19
- ❯ tests/import.test.ts:94:22
+ ❯ tests/import.test.ts:99:22
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
 
@@ -83,7 +70,7 @@ error: new row for relation "ledger_entries" violates check constraint "ledger_e
      48|      values ($1, $2, $3, $4)
  ❯ importEvent src/ledger/import-event.ts:15:19
  ❯ POST src/app/api/import/route.ts:22:19
- ❯ tests/import.test.ts:94:22
+ ❯ tests/import.test.ts:99:22
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
 
