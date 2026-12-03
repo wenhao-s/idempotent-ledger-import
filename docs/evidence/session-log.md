@@ -110,3 +110,12 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - The author's answers replace every former TODO(author) item, lightly edited into sentences: agent roles, why a database constraint, why a changed description is a conflict and why the insert fails closed, what a human reviews, the history, the lesson learned.
 - `docs/rules.md`: rules with enforcers and proofs, plus the autonomy line in detail and why `git commit` is allowed (the hook is the control; the bypasses are denied). `CONTRIBUTING.md`: branches, branch protection settings for the owner, merge commits only. `CLAUDE.md` (34 lines). PR template.
 - gitleaks `dir` over the working tree: `no leaks found`. Gate: `npm run check` green, 23 tests.
+- Commit `5d9f874` at 12:47:12. Pre-commit hook: 23 tests passed.
+
+### 12:48 Checkpoint: paused on the main agent's instruction (builder subagent)
+
+- The main agent asked for a pause at a clean checkpoint because the author is about to lose network access.
+- Final guard-proof run at 12:48:18: baseline green (23 tests); 4/4 guards red exactly as expected and restored green; working tree untouched; `PROVE-GUARDS: PASS`. Evidence refreshed in `docs/evidence/`.
+- Added one line to the README limits: the pre-commit hook checks the working tree, not the staged snapshot (see the 12:45 entry).
+- Committed this entry with all changes staged, through the hook. After that the Postgres container is stopped.
+- **Remaining when work resumes:** regenerate `docs/report-draft.html` (uncommitted, listed in `.git/info/exclude`) from this repo's real data, with the five-minute walkthrough first, the multi-agent workflow section and a "Review round: pending" placeholder; a final pass over the README walkthrough once the report exists; gitleaks over all commits and the name scan over tree, history and report; then "ready for review". The reviewer round (reviewer subagent, then the main agent) has not started.

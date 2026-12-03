@@ -142,6 +142,7 @@ npm run build && npm run start   # http://localhost:3000 lists the entries
 - Branch protection on `main` is the real control for the autonomy line, and it does not exist yet: the owner sets it on the hosted repo.
 - The `.claude/` hook, permissions, reviewer agent and `/verify` command have not been exercised in a Claude Code session opened in this repo. The hook script was tested by feeding it input by hand.
 - Claude Code permission rules match command patterns; they are guard rails, not a security boundary. Git hooks can also be skipped locally, which is why CI reruns the same gate.
+- The pre-commit hook runs `npm run check` on the working tree, not on the staged snapshot. The two match only when everything is staged; in this run they differed once, by Markdown files only (session log, 12:45).
 - Supabase: migrations use the Supabase CLI layout (`supabase/migrations`, `seed.sql`, minimal `config.toml`), but `supabase db reset` is untested because the CLI was not available. Local dev and CI apply the same files to a plain Postgres container.
 - The page check is a manual screenshot (`docs/evidence/home-page.png`), not a Playwright test.
 - Tested with Node 26.7 and Postgres 17. Mock data only.

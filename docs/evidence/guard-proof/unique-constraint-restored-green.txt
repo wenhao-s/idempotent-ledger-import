@@ -1,20 +1,20 @@
 
  RUN  v5.1.2 <scratch-copy>
 
- ✓ tests/import.test.ts (12 tests) 179ms
- ✓ tests/lint-rules.test.ts (4 tests) 1447ms
+ ✓ tests/import.test.ts (12 tests) 106ms
+ ✓ tests/lint-rules.test.ts (4 tests) 418ms
    ✓ custom lint rules (4)
-     ✓ blocks the DB driver outside the repository and names the fix 1405ms
- ✓ tests/commit-msg.test.ts (3 tests) 301ms
- ✓ tests/schema.test.ts (2 tests) 36ms
+     ✓ blocks the DB driver outside the repository and names the fix 402ms
+ ✓ tests/commit-msg.test.ts (3 tests) 142ms
+ ✓ tests/schema.test.ts (2 tests) 38ms
  ✓ tests/money.test.ts (2 tests) 2ms
 
  Test Files  5 passed (5)
       Tests  23 passed (23)
-   Start at  12:41:32
-   Duration  5.96s (tests 46%, import 42%, transform 11%, worker 1%)
+   Start at  12:47:48
+   Duration  2.40s (import 45%, tests 45%, transform 9%, worker 1%)
 
-    Isolate  5 workers spawned · ~248ms startup each (spawn + environment, per file)
-             at least ~994ms faster with isolate: false — reuses workers across files instead of one per file
+    Isolate  5 workers spawned · ~124ms startup each (spawn + environment, per file)
+             at least ~494ms faster with isolate: false — reuses workers across files instead of one per file
 
 JSON report written to <scratch-copy>/vitest-result.json
