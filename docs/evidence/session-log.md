@@ -187,3 +187,10 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - **Red, 15:25:41**, current settings: the 12 N9 ask rows failed (6 per reading).
 - Fix: every ask and deny rule now uses the `cmd*` form; new ask rules for `npm run db:down`, `docker rm`, `docker volume rm`, `docker system prune`; deny patterns for force-add, approvals, the merge API and runner-wrapped deploys, in addition to the hook.
 - **Green, 15:26:22:** 138 tests. `docs/rules.md` ask and deny lists updated.
+- Commit `a8a8f13` at 15:27:08. Pre-commit hook: 138 tests passed.
+
+### 15:27 B4: pin the /verify docker rule (builder subagent)
+
+- Added `tests/verify-command.test.ts` first: every `docker` rule in the `/verify` allowed tools must contain the gitleaks image and digest that `.github/workflows/ci.yml` pins.
+- **Red, 15:27:57:** `expected 'Bash(docker run *)' to contain 'ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:6…'`.
+- Fix: the rule is now `Bash(docker run --rm -v * ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:691af3c7… *)`. Green: 141 tests.
