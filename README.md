@@ -32,11 +32,11 @@ Green tests mean nothing if they would pass anyway. `npm run prove-guards` remov
 | Integer validation in the API | 2 |
 | Payload comparison (description dropped) | 1 |
 | Push wrapper's branch pattern (accepts anything) | 6 |
-| Hook's `-n` check for `git commit` | 8 |
+| Hook's `-n` check for `git commit` | 6 |
 | Hook body runs the working-tree runner (round-1 body) | 2 |
 | Safe-integer `CHECK` on the table | 1 |
 
-Each count matched the expected tests exactly, and a fresh unmodified copy was green with all 289 tests.
+In each case every test the guard names turned red and no other test did (checked by the script since review round 3), and a fresh unmodified copy was green with all 315 tests.
 
 With the constraint gone, 20 concurrent identical deliveries produce 20 rows instead of 1 (`expected [ 201, 201, … ] to have a length of 1 but got 20`). With only the constraint gone, every import errors instead of silently duplicating: the insert fails closed. An unexpected red also fails the run. The script writes only `docs/evidence/`; it hashes the sources (including `package.json`) and compares `git status` outside `docs/evidence/` before and after.
 
@@ -85,7 +85,7 @@ The rules follow the five-tier trust pyramid for agent-written code from the AI 
 |---|---|
 | 1. Codebase | Idempotency is a database constraint, not app logic; money is a `Yen` integer type; one module talks to Postgres |
 | 2. Static analysis | ESLint errors that name the fix ("import it from '@/ledger/repository' instead", "use toYen()"); each rule proven on a bad fixture |
-| 3. Verification | 289 tests: 14 against real Postgres, the rest on money, lint rules, hooks, the gate runner and the autonomy line; the guard proof (8 guards) |
+| 3. Verification | 315 tests: 14 against real Postgres, the rest on money, lint rules, hooks, the gate runner and the autonomy line; the guard proof (8 guards) |
 | 4. Prose | `CLAUDE.md`, short, only what can't be checked, each line pointing to its enforcer |
 | 5. Human review | Read-only reviewer agent, PR evidence checklist, a human merges |
 
@@ -139,7 +139,7 @@ Requires Node 26+ (the version tested here and in CI) and Docker.
 ```sh
 npm ci                   # also installs the git hooks
 npm run db:up            # postgres:17-alpine on localhost:54329
-npm run check            # typecheck + lint + 289 tests (14 against real Postgres)
+npm run check            # typecheck + lint + 315 tests (14 against real Postgres)
 npm run prove-guards     # remove each protection, expect red, restore, expect green (about 1.5 minutes)
 npm run verify           # all of the above plus both gitleaks scans; full output in docs/evidence/verify-latest.txt
 

@@ -517,3 +517,8 @@ A throwaway prototype was built earlier, with its commits made after the code al
 
 - `docs/rules.md` gains "Residual risks": Claude Code's real matcher is untested here (residual 3); interpreters running a script file only prompt (residual 4); the leftovers of residuals 1 and 2 after their deny rules; and spellings the test table does not list. Each names the server-side control that covers it (branch protection, required CI checks, the human merge, PR review) and says these are open until branch protection is set. Docs only.
 - **Red, 17:51:50:** the commit-msg hook rejected the first attempt for this step. The subject was longer than 72 characters (the pre-commit gate had passed, 315 tests). Retried with a shorter subject.
+- (Precision for the 17:51:50 rejection: the hook allows at most 72 characters in the summary after `type(scope): `. That summary was 77 characters, 83 for the whole subject.) Commit `2a671fb` at 17:52:01 (second attempt). Pre-commit hook (runner from the snapshot): 315 tests passed; gitleaks (ghcr image): no leaks.
+
+### 17:53 README numbers after round 3 (builder subagent)
+
+- README: 315 tests; the `gate-skip-check` guard now turns 6 tests red (was 8, see R3-B1); item 2 says every named test turned red and nothing else did, which the script checks since R3-N1. Written from the expected values before the final verify, which confirms them next.
