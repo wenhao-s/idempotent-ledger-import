@@ -14,6 +14,7 @@ Every rule has an enforcer and a proof that the enforcer actually fires. A rule 
 | Money is a `Yen` branded type, created only by `toYen()` | `src/ledger/money.ts`; TypeScript rejects a plain `number` where `Yen` is expected | `tests/money.test.ts`; `npm run typecheck` |
 | Agents push only the current feature branch, to the same name, with no flags | `npm run push` (`scripts/push-branch.mjs`, `planPush` in `scripts/lib/autonomy.mjs`); `.claude/settings.json` allows only that and denies `git push*` | `tests/autonomy-line.test.ts`: evasion strings from review round 1 are stopped under both readings of `:*`; the wrapper refuses `main`, refspecs and flags |
 | The agent cannot skip the pre-commit gate | PreToolUse hook `scripts/hooks/pre-bash.mjs` (tokenises the command) | `tests/autonomy-line.test.ts`: 16 bypass spellings stopped, 6 normal commands still allowed |
+| The agent cannot edit its own guard rails | `.claude/settings.json` denies `Edit` and `Write` on the push wrapper, `scripts/lib/**`, `scripts/hooks/**`, the gate runner, `.claude/**`, `package.json`, `.npmrc` and `.git/**`; a human changes these files | `tests/autonomy-line.test.ts` (R2-N6 rows) |
 | Only one module talks to Postgres | `src/ledger/repository.ts`, plus the lint rule below | see tier 2 |
 | The Data API cannot read the table directly on Supabase | `enable row level security` with no policies | Not tested here (no Supabase CLI); see README limits |
 

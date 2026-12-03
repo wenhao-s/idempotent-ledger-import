@@ -60,7 +60,23 @@
       "Bash(npx supabase db push*)",
       "Bash(npx supabase functions deploy*)",
       "Read(./.env)",
-      "Read(./.env.*)"
+      "Read(./.env.*)",
+      "Edit(./scripts/push-branch.mjs)",
+      "Write(./scripts/push-branch.mjs)",
+      "Edit(./scripts/lib/**)",
+      "Write(./scripts/lib/**)",
+      "Edit(./scripts/hooks/**)",
+      "Write(./scripts/hooks/**)",
+      "Edit(./scripts/pre-commit.mjs)",
+      "Write(./scripts/pre-commit.mjs)",
+      "Edit(./.claude/**)",
+      "Write(./.claude/**)",
+      "Edit(./package.json)",
+      "Write(./package.json)",
+      "Edit(./.npmrc)",
+      "Write(./.npmrc)",
+      "Edit(./.git/**)",
+      "Write(./.git/**)"
     ]
   },
   "hooks": {

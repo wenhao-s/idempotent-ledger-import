@@ -3,7 +3,7 @@
 // review, or a command the agent must still be able to run.
 import { describe, expect, it } from "vitest";
 import { planPush } from "../scripts/lib/autonomy.mjs";
-import { decide, READINGS } from "./helpers/permissions";
+import { decide, loadSettings, READINGS } from "./helpers/permissions";
 
 const STOPPED = ["blocked-by-hook", "deny"];
 
@@ -177,4 +177,22 @@ describe.each(READINGS)("autonomy line: command substitution, `:*` read as %s (r
       expect(decide(command, reading)).toBe("allow");
     },
   );
+});
+
+describe("autonomy line: the agent cannot edit its own guard rails (review round 2, R2-N6)", () => {
+  const deny = loadSettings().permissions.deny;
+
+  it.each([
+    ["scripts/push-branch.mjs"],
+    ["scripts/lib/**"],
+    ["scripts/hooks/**"],
+    ["scripts/pre-commit.mjs"],
+    [".claude/**"],
+    ["package.json"],
+    [".npmrc"],
+    [".git/**"],
+  ])("denies Edit and Write on %s", (file) => {
+    expect(deny).toContain(`Edit(./${file})`);
+    expect(deny).toContain(`Write(./${file})`);
+  });
 });

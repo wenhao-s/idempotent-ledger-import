@@ -344,3 +344,9 @@ A throwaway prototype was built earlier, with its commits made after the code al
 
 - Test first (`tests/pre-bash-hook.test.ts`): malformed input (not JSON, truncated JSON, a non-string command) must exit 2 with a "failing closed" message, a normal command must exit 0, and the configured hook command must end in `|| exit 2`. **Red, 16:32:13:** 4 failures (the hook threw and exited 1, which Claude Code treats as "run the command"; no `|| exit 2`).
 - Fix: `pre-bash.mjs` wraps everything (including loading `autonomy.mjs`) in try/catch and blocks with exit 2 on any error or missing command; `settings.json` runs it as `node … || exit 2`. A timeout is still decided by Claude Code itself; that is not testable here. **Green, 16:32:26.**
+- Commit `984bf8b` at 16:32:38. Pre-commit hook (runner from the snapshot): 205 tests passed; gitleaks: no leaks.
+
+### 16:33 R2-N6: the guard rails are not editable by the agent (builder subagent)
+
+- Finding: the wrapper, the hook, the runner, `package.json` and `.npmrc` were ordinary editable files, so an agent could edit `autonomy.mjs` and then run `npm run push`.
+- Test first: `Edit(./…)` and `Write(./…)` deny rules must exist for the push wrapper, `scripts/lib/**`, `scripts/hooks/**`, the gate runner, `.claude/**`, `package.json`, `.npmrc` and `.git/**`. **Red, 16:33:26:** 8 failures. Added the rules. **Green, 16:33:28.** `docs/rules.md` row added: a human changes these files. The test checks that the rules exist; whether Claude Code applies them to every edit tool was not exercised here.
