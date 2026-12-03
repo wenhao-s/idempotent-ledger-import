@@ -1,8 +1,9 @@
-# Output of `npm run verify` (scripts/verify.mjs), unedited except: the repo path is shown as <repo>, colour codes removed.
-# Started 2026-12-03T06:58:48.948Z on feat/idempotent-import at 3b55085 (34 commits in the repo). Node v26.7.0.
+# Output of `npm run verify` (scripts/verify.mjs), unedited except: the repo path is shown as <repo>, colour codes removed,
+# and for each step its stdout is printed first and its stderr after it (not interleaved as on a terminal).
+# Started 2026-12-03T07:57:45.626Z on feat/idempotent-import at 6f351f6 (55 commits in the repo). Node v26.7.0.
 
 $ npm run db:up
-# started 2026-12-03T06:58:49.108Z, exit 0
+# started 2026-12-03T07:57:45.798Z, exit 0
 
 > idempotent-ledger-import@0.1.0 db:up
 > docker compose up -d --wait db
@@ -12,7 +13,7 @@ $ npm run db:up
  Container idempotent-ledger-import-db-1 Healthy
 
 $ npm run check
-# started 2026-12-03T06:58:50.309Z, exit 0
+# started 2026-12-03T07:57:47.009Z, exit 0
 
 > idempotent-ledger-import@0.1.0 check
 > npm run typecheck && npm run lint && npm run test
@@ -33,22 +34,19 @@ $ npm run check
  RUN  v5.1.2 <repo>
 
 
- Test Files  8 passed (8)
-      Tests  149 passed (149)
-   Start at  15:58:54
-   Duration  10.02s (tests 93%, import 5%, transform 1%, worker 1%)
-
-    Isolate  8 workers spawned · ~121ms startup each (spawn + environment, per file)
-             at least ~849ms faster with isolate: false — reuses workers across files instead of one per file
+ Test Files  9 passed (9)
+      Tests  289 passed (289)
+   Start at  16:57:52
+   Duration  22.92s (tests 95%, import 3%, transform 2%)
 
 $ npm run prove-guards
-# started 2026-12-03T06:59:04.777Z, exit 0
+# started 2026-12-03T07:58:15.002Z, exit 0
 
 > idempotent-ledger-import@0.1.0 prove-guards
 > node scripts/prove-guards.mjs
 
-Baseline: unmodified copy must be green
-  GREEN (149 tests)
+Baseline: unmodified copy must be green (runs 4 at a time)
+  GREEN (289 tests)
 
 Guard: unique-constraint (Database no longer enforces idempotency)
   removed  -> 5 red; expected 5: OK
@@ -62,7 +60,6 @@ Guard: unique-constraint (Database no longer enforces idempotency)
           AssertionError: expected 201 to be 409 // Object.is equality
      red: ledger_entries constraints rejects a second row with the same (source, event_id)
           Error: promise resolved "Result{ command: 'INSERT', …(9) }" instead of rejecting
-  restored -> GREEN (149 tests)
 
 Guard: unique-constraint-only (Unique constraint dropped, insert code unchanged)
   removed  -> 7 red; expected 7: OK
@@ -80,7 +77,6 @@ Guard: unique-constraint-only (Unique constraint dropped, insert code unchanged)
           error: there is no unique or exclusion constraint matching the ON CONFLICT specification
      red: ledger_entries constraints rejects a second row with the same (source, event_id)
           Error: promise resolved "Result{ command: 'INSERT', …(9) }" instead of rejecting
-  restored -> GREEN (149 tests)
 
 Guard: request-validation (Integer validation removed from the API)
   removed  -> 2 red; expected 2: OK
@@ -88,48 +84,88 @@ Guard: request-validation (Integer validation removed from the API)
           error: invalid input syntax for type bigint: "100.5"
      red: POST /api/import rejects an amount above 2^53 - 1 with 400 and records nothing
           error: new row for relation "ledger_entries" violates check constraint "ledger_entries_amount_yen_safe_integer"
-  restored -> GREEN (149 tests)
 
 Guard: payload-comparison (Duplicate check compares the amount only)
   removed  -> 1 red; expected 1: OK
      red: POST /api/import returns 409 when only the description differs and keeps the original row
           AssertionError: expected 200 to be 409 // Object.is equality
-  restored -> GREEN (149 tests)
+
+Guard: push-branch-regex (Push wrapper accepts any branch name)
+  removed  -> 6 red; expected 1: OK
+     red: npm run push (scripts/lib/autonomy.mjs) refuses the branch main
+          AssertionError: expected [Function] to throw an error
+     red: npm run push (scripts/lib/autonomy.mjs) refuses the branch release/1.0
+          AssertionError: expected [Function] to throw an error
+     red: npm run push (scripts/lib/autonomy.mjs) refuses the branch feat/x:main
+          AssertionError: expected [Function] to throw an error
+     red: npm run push (scripts/lib/autonomy.mjs) refuses the branch feat/x main
+          AssertionError: expected [Function] to throw an error
+     red: npm run push (scripts/lib/autonomy.mjs) refuses the branch feat/
+          AssertionError: expected [Function] to throw an error
+     red: npm run push (scripts/lib/autonomy.mjs) refuses the branch FEAT/x
+          AssertionError: expected [Function] to throw an error
+
+Guard: gate-skip-check (Hook no longer rejects -n in git commit flags)
+  removed  -> 8 red; expected 4: OK
+     red: autonomy line: skipping the gate, `:*` read as legacy-prefix (review round 1, B3) stops git commit -m msg -n
+          AssertionError: expected [ 'blocked-by-hook', 'deny' ] to include 'allow'
+     red: autonomy line: skipping the gate, `:*` read as legacy-prefix (review round 1, B3) stops git commit -anm msg
+          AssertionError: expected [ 'blocked-by-hook', 'deny' ] to include 'allow'
+     red: autonomy line: skipping the gate, `:*` read as legacy-prefix (review round 1, B3) stops git commit --gpg-sign -n -m x
+          AssertionError: expected [ 'blocked-by-hook', 'deny' ] to include 'allow'
+     red: autonomy line: skipping the gate, `:*` read as literal (review round 1, B3) stops git commit -m msg -n
+          AssertionError: expected [ 'blocked-by-hook', 'deny' ] to include 'allow'
+     red: autonomy line: skipping the gate, `:*` read as literal (review round 1, B3) stops git commit -anm msg
+          AssertionError: expected [ 'blocked-by-hook', 'deny' ] to include 'allow'
+     red: autonomy line: skipping the gate, `:*` read as literal (review round 1, B3) stops git commit --gpg-sign -n -m x
+          AssertionError: expected [ 'blocked-by-hook', 'deny' ] to include 'allow'
+     red: autonomy line: command substitution, `:*` read as legacy-prefix (review round 2, R2-B3) stops git status "$(git commit -n -m x)"
+          AssertionError: expected [ 'blocked-by-hook', 'deny' ] to include 'prompt'
+     red: autonomy line: command substitution, `:*` read as literal (review round 2, R2-B3) stops git status "$(git commit -n -m x)"
+          AssertionError: expected [ 'blocked-by-hook', 'deny' ] to include 'prompt'
+
+Guard: staged-snapshot-hook (Hook body runs the working-tree runner)
+  removed  -> 2 red; expected 2: OK
+     red: pre-commit hook body still runs the staged gate when the working-tree runner was emptied
+          AssertionError: expected +0 not to be +0 // Object.is equality
+     red: pre-commit hook body passes when the staged file is fine, even if the working tree is broken
+          AssertionError: expected 'Run the gate through the installed gi…' to contain 'no leaks found'
 
 Guard: safe-integer-check (Safe-integer CHECK removed from the table)
   removed  -> 1 red; expected 1: OK
      red: ledger_entries constraints rejects an amount outside the JS safe-integer range
           Error: promise resolved "Result{ command: 'INSERT', …(9) }" instead of rejecting
-  restored -> GREEN (149 tests)
+
+Restored: one fresh unmodified copy must be green
+  GREEN (289 tests)
 
 Sources unchanged: yes; git status outside docs/evidence/ unchanged: yes
 Evidence: docs/evidence/guard-proof.md
 PROVE-GUARDS: PASS
 
 $ docker run --rm -v <repo>:/repo -w /repo ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:691af3c7c5a48b16f187ce3446d5f194838f91238f27270ed36eef6359a574d9 dir --redact --no-banner --no-color /repo
-# started 2026-12-03T07:01:37.878Z, exit 0
-7:01AM INF scanned ~498244 bytes (498.24 KB) in 255ms
-7:01AM INF no leaks found
+# started 2026-12-03T07:59:25.063Z, exit 0
+7:59AM INF scanned ~618680 bytes (618.68 KB) in 239ms
+7:59AM INF no leaks found
 
 $ docker run --rm -v <repo>:/repo -w /repo ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:691af3c7c5a48b16f187ce3446d5f194838f91238f27270ed36eef6359a574d9 git --redact --no-banner --no-color /repo
-# started 2026-12-03T07:01:38.369Z, exit 0
-7:01AM INF 34 commits scanned.
-7:01AM INF scanned ~405326 bytes (405.33 KB) in 8.73s
-7:01AM INF no leaks found
+# started 2026-12-03T07:59:25.505Z, exit 0
+7:59AM INF 55 commits scanned.
+7:59AM INF scanned ~570087 bytes (570.09 KB) in 404ms
+7:59AM INF no leaks found
 
 $ git status --short
-# started 2026-12-03T07:01:47.255Z, exit 0
+# started 2026-12-03T07:59:26.059Z, exit 0
  M docs/evidence/guard-proof.md
  M docs/evidence/guard-proof/baseline-green.txt
+ M docs/evidence/guard-proof/gate-skip-check-red.txt
  M docs/evidence/guard-proof/payload-comparison-red.txt
- M docs/evidence/guard-proof/payload-comparison-restored-green.txt
+ M docs/evidence/guard-proof/push-branch-regex-red.txt
  M docs/evidence/guard-proof/request-validation-red.txt
- M docs/evidence/guard-proof/request-validation-restored-green.txt
+ M docs/evidence/guard-proof/restored-green.txt
  M docs/evidence/guard-proof/safe-integer-check-red.txt
- M docs/evidence/guard-proof/safe-integer-check-restored-green.txt
+ M docs/evidence/guard-proof/staged-snapshot-hook-red.txt
  M docs/evidence/guard-proof/unique-constraint-only-red.txt
- M docs/evidence/guard-proof/unique-constraint-only-restored-green.txt
  M docs/evidence/guard-proof/unique-constraint-red.txt
- M docs/evidence/guard-proof/unique-constraint-restored-green.txt
 
 VERIFY: PASS
