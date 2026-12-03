@@ -89,7 +89,7 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - Fix: `.gitleaks.toml` keeps the default rules and allowlists only `.next/` and `node_modules/`. Rescan at 12:36:49: `dir` and `git` both `no leaks found`.
 - Checked that the allowlist is narrow: in a throwaway directory, a planted GitHub-style token was found in both `src/a.ts` and `.next/a.ts` without the config (2 leaks), and only in `src/a.ts` with it (1 leak). First attempt at this check used a directory Docker Desktop cannot mount (`/private/tmp`), which silently scanned an empty directory; repeated in a mountable path.
 - Gate: `npm run check` green, 23 tests.
-- Commit `26ae1f2` at 12:39:35. Pre-commit hook: 23 tests passed.
+- Commit `53d65fb` at 12:39:35. Pre-commit hook: 23 tests passed.
 
 ### 12:39 Agent configuration and the autonomy line (builder subagent)
 
@@ -97,12 +97,12 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - `.claude/agents/reviewer.md`: read-only reviewer (Read, Grep, Glob), with a new check for changes to the autonomy line. `.claude/commands/verify.md`: `/verify` runs the gate, the guard proof and both gitleaks scans, then hands off to the reviewer.
 - `scripts/hooks/post-edit.mjs` (PostToolUse hook): lints the edited file and typechecks. Exercised by hand at 12:40, not in a live Claude Code session: a temporary `src/ledger/tmp-hook-check.ts` with `parseFloat` returned exit 2 and the message "Use the Yen type and toYen() from '@/ledger/money'"; `src/ledger/money.ts` returned exit 0. The temporary file was deleted.
 - Gate: `npm run check` green, 23 tests.
-- Commit `543a5db` at 12:41:00. Pre-commit hook: 23 tests passed.
+- Commit `9397d2e` at 12:41:00. Pre-commit hook: 23 tests passed.
 
 ### 12:41 Guard proof rerun (builder subagent)
 
 - Reran `npm run prove-guards` at 12:41 because the suite grew to 23 tests (lint-rule tests). Baseline green (23 tests); all 4 guards red exactly as expected and restored green; working tree untouched; `PROVE-GUARDS: PASS`. Committed the refreshed evidence on its own.
-- Commit `b0d2783` at 12:45:00. Pre-commit hook: 23 tests passed. Note: this commit staged only `docs/evidence/`, while the new docs of the next step were already in the working tree, unstaged. The hook runs `npm run check` on the working tree, not on the staged snapshot, so for this one commit the two differed, by Markdown files only (not linted, not tested). Every other commit was made with all changes staged.
+- Commit `13f2426` at 12:45:00. Pre-commit hook: 23 tests passed. Note: this commit staged only `docs/evidence/`, while the new docs of the next step were already in the working tree, unstaged. The hook runs `npm run check` on the working tree, not on the staged snapshot, so for this one commit the two differed, by Markdown files only (not linted, not tested). Every other commit was made with all changes staged.
 
 ### 12:42 Docs (builder subagent)
 
@@ -110,7 +110,7 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - The author's answers replace every former TODO(author) item, lightly edited into sentences: agent roles, why a database constraint, why a changed description is a conflict and why the insert fails closed, what a human reviews, the history, the lesson learned.
 - `docs/rules.md`: rules with enforcers and proofs, plus the autonomy line in detail and why `git commit` is allowed (the hook is the control; the bypasses are denied). `CONTRIBUTING.md`: branches, branch protection settings for the owner, merge commits only. `CLAUDE.md` (34 lines). PR template.
 - gitleaks `dir` over the working tree: `no leaks found`. Gate: `npm run check` green, 23 tests.
-- Commit `5d9f874` at 12:47:11. Pre-commit hook: 23 tests passed.
+- Commit `fbcc054` at 12:47:11. Pre-commit hook: 23 tests passed.
 
 ### 12:48 Checkpoint: paused on the main agent's instruction (builder subagent)
 
@@ -119,9 +119,9 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - Added one line to the README limits: the pre-commit hook checks the working tree, not the staged snapshot (see the 12:45 entry).
 - Committed this entry with all changes staged, through the hook. After that the Postgres container is stopped.
 - **Remaining when work resumes:** regenerate `docs/report-draft.html` (uncommitted, listed in `.git/info/exclude`) from this repo's real data, with the five-minute walkthrough first, the multi-agent workflow section and a "Review round: pending" placeholder; a final pass over the README walkthrough once the report exists; gitleaks over all commits and the name scan over tree, history and report; then "ready for review". The reviewer round (reviewer subagent, then the main agent) has not started.
-- Commit `bd2336f` at 12:48:29. Pre-commit hook: 23 tests passed.
+- Commit `a8b2b97` at 12:48:29. Pre-commit hook: 23 tests passed.
 - Correction, 12:49: seven commit times in this log were 1 to 4 seconds off, because they were written from the hook's end time instead of read from `git log`. They now match the author dates in `git log`.
-- Correction to the line above: the time-correction edit and its commit did not happen at 12:49. The command was queued during the pause and ran when the session resumed; it wrote the edit and created commit `adab155` at 14:55:46 (pre-commit hook: 23 tests passed). The "12:49" in that line is wrong.
+- Correction to the line above: the time-correction edit and its commit did not happen at 12:49. The command was queued during the pause and ran when the session resumed; it wrote the edit and created commit `a0df7aa` at 14:55:46 (pre-commit hook: 23 tests passed). The "12:49" in that line is wrong.
 
 ### 14:55 Resumed (builder subagent, on the main agent's instruction)
 
@@ -129,7 +129,7 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - The same queued command then ran `npm run db:down` (`docker compose down`), which **removed** the Postgres container rather than only stopping it. That was the stopped container reused from the prototype (see 12:26); it held only mock data, and its anonymous data volume was not removed. `npm run db:up` at 14:58 created a fresh container. The prototype repository itself is untouched.
 - 15:00: README walkthrough pass: item 3 now says the hook checks the working tree and that `main` holds only the acceptance criterion. Gate: `npm run check` green, 23 tests.
 - Prepared a name scan (scratch script, not in the repo) over the working tree, every commit's files and messages, authors, branch names and the draft report. First run: the only raw hits were random base64 in `package-lock.json` integrity hashes; with those filtered, 0 hits over 14 commits.
-- Commit `2ed86fd` at 15:00:48. Pre-commit hook: 23 tests passed.
+- Commit `afdab6d` at 15:00:48. Pre-commit hook: 23 tests passed.
 
 ### 15:01 Draft report (builder subagent)
 
@@ -145,18 +145,18 @@ A throwaway prototype was built earlier, with its commits made after the code al
 
 - Branch `feat/idempotent-import`: `npm run check` green (23 tests in 5 files), `npm run prove-guards` PASS (12:48:18), gitleaks clean, every branch commit went through the real hooks, all commits carry the co-author trailer, and `main` still holds only the acceptance-criterion commit. Nothing was merged, no remote was added, nothing was pushed.
 - The builder stops here and does not review its own work. Next: the main agent runs the read-only reviewer subagent on `git diff main..feat/idempotent-import` with `.claude/agents/reviewer.md` and decides which findings go back to the builder.
-- Commit `bc2f95a` at 15:07:03. Pre-commit hook: 23 tests passed.
+- Commit `02bc905` at 15:07:03. Pre-commit hook: 23 tests passed.
 
 ### Review round 1 (reviewer subagent, then main agent)
 
-- The main agent ran the read-only reviewer subagent on `main..feat/idempotent-import` at `bc2f95a`. Verdict: **request changes**, 6 blocking and 17 non-blocking. The verbatim report is `docs/evidence/review-round-1-reviewer-report.md`.
+- The main agent ran the read-only reviewer subagent on `main..feat/idempotent-import` at `02bc905`. Verdict: **request changes**, 6 blocking and 17 non-blocking. The verbatim report is `docs/evidence/review-round-1-reviewer-report.md`.
 - The main agent triaged every finding (`docs/evidence/review-round-1.md`): accepted all blocking and 15 non-blocking, partly accepted N15 (the name-scan denylist itself contains the names, so it stays outside the repo), no action on N17. It recorded B5 (verify evidence was an excerpt, regenerated evidence restored with `git checkout`) as its own mistake, not the builder's.
-- B6 was checked by the main agent: every commit object in `.git/objects` was written 6 to 10 seconds after its commit date [corrected by the main agent: measured 1–92 s, see commit-times.md] (the hook run), including `543a5db` and `b0d2783`, so the on-the-minute dates were not hand-set.
+- B6 was checked by the main agent: every commit object in `.git/objects` was written 6 to 10 seconds after its commit date [corrected by the main agent: measured 1–92 s, see commit-times.md] (the hook run), including `9397d2e` and `13f2426`, so the on-the-minute dates were not hand-set.
 
 ### 15:18 Fixes for review round 1 (builder subagent)
 
 - Committed the two review files as their own step. Each accepted finding follows as its own commit through the real hook, with the finding ID in the subject. Where a fix adds or tightens a protection, the test or guard row is added first and shown red against the old behaviour.
-- Commit `888f086` at 15:18:03 (review files). Pre-commit hook: 23 tests passed.
+- Commit `dd4e823` at 15:18:03 (review files). Pre-commit hook: 23 tests passed.
 
 ### 15:19 B1/B2: push wrapper (builder subagent)
 
@@ -168,7 +168,7 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - **Green, 15:21:12:** `npm run check`, 54 tests in 6 files.
 - Not exercised live: running `npm run push` here was blocked by this session's own permission system (it attempts a push, and this task allows none). The behaviour is covered by the unit tests only.
 - Docs updated: README walkthrough item 4, `docs/rules.md` (new tier-1 row, allowed/denied lists), `CLAUDE.md`, `CONTRIBUTING.md`, `/verify`.
-- Commit `2387bd3` at 15:22:17. Pre-commit hook: 54 tests passed.
+- Commit `16d9d0c` at 15:22:17. Pre-commit hook: 54 tests passed.
 
 ### 15:22 B3: PreToolUse hook against skipping the gate (builder subagent)
 
@@ -178,23 +178,23 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - **Green, 15:23:49:** 94 tests. Then added `bash -c "git commit -n -m x"` and `eval git commit --no-verify -m x` (green on first run, added after the fix): 98 tests.
 - By hand: the hook returned exit 2 for `git commit -anm wip` with the message "-n (--no-verify) skips the pre-commit gate". Not exercised inside a Claude Code session opened in this repo.
 - Docs corrected where they claimed the deny patterns covered these cases: `docs/rules.md` (moved to a "blocked by the PreToolUse hook" item, plus a new tier-1 row), README walkthrough item 4, and the 12:39 session-log entry (annotated, not rewritten).
-- Commit `427a7a6` at 15:24:37. Pre-commit hook: 98 tests passed.
+- Commit `4263845` at 15:24:37. Pre-commit hook: 98 tests passed.
 
 ### 15:25 N9/N10/N11: ask and deny gaps (builder subagent)
 
 - Added rows: approvals, the merge API, `--repo=`, deploys through `npx`, `npm exec`, `bunx` and `pnpm dlx`, `git add -f`/`--force`/`-fA` (must be stopped); `npm run db:down`, `npm run db:reset`, `docker compose down`, `docker rm`, `docker volume rm`, `git reset --hard`, `git clean` (must at least ask); `git add -A` (still allowed).
-- The hook logic for N10/N11 had already been written in the B3 step, so against the current settings those rows were green on first run. To show them against the old behaviour, the same rows were run once against the pre-review settings from `bc2f95a` (a temporary test file, deleted afterwards). **Red, 15:25:24:** 36 of 40 failed there. Even bare `git reset --hard` and `npm run db:reset` missed their ask rules, because the rules had a space before `*`. Only `git clean -fdx` (ask) and `git add -A` (allow) passed.
+- The hook logic for N10/N11 had already been written in the B3 step, so against the current settings those rows were green on first run. To show them against the old behaviour, the same rows were run once against the pre-review settings from `02bc905` (a temporary test file, deleted afterwards). **Red, 15:25:24:** 36 of 40 failed there. Even bare `git reset --hard` and `npm run db:reset` missed their ask rules, because the rules had a space before `*`. Only `git clean -fdx` (ask) and `git add -A` (allow) passed.
 - **Red, 15:25:41**, current settings: the 12 N9 ask rows failed (6 per reading).
 - Fix: every ask and deny rule now uses the `cmd*` form; new ask rules for `npm run db:down`, `docker rm`, `docker volume rm`, `docker system prune`; deny patterns for force-add, approvals, the merge API and runner-wrapped deploys, in addition to the hook.
 - **Green, 15:26:22:** 138 tests. `docs/rules.md` ask and deny lists updated.
-- Commit `a8a8f13` at 15:26:39. Pre-commit hook: 138 tests passed.
+- Commit `ef23cbe` at 15:26:39. Pre-commit hook: 138 tests passed.
 
 ### 15:27 B4: pin the /verify docker rule (builder subagent)
 
 - Added `tests/verify-command.test.ts` first: every `docker` rule in the `/verify` allowed tools must contain the gitleaks image and digest that `.github/workflows/ci.yml` pins.
 - **Red, 15:27:57:** `expected 'Bash(docker run *)' to contain '<Docker Hub namespace>/gitleaks:v8.30.0@sha256:6…'`.
 - Fix: the rule is now `Bash(docker run --rm -v * <Docker Hub namespace>/gitleaks:v8.30.0@sha256:691af3c7… *)`. Green: 141 tests.
-- Commit `150f574` at 15:28:36. Pre-commit hook: 141 tests passed.
+- Commit `7f94e47` at 15:28:36. Pre-commit hook: 141 tests passed.
 
 ### 15:29 B5: /verify keeps its full output (builder subagent)
 
@@ -204,22 +204,22 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - **Red, 15:31:31,** first `npm run verify`: `PROVE-GUARDS: FAIL`. Baseline not green and 109 tests red, because the guard proof's scratch copy did not include `.claude/` and `.github/`, which the new autonomy and `/verify` tests read. Fix: add both to the copied paths in `scripts/prove-guards.mjs`. **Green, 15:34:58:** baseline 141 tests, 4 guards as expected.
 - The guard proof had grown to about 3.5 minutes because each permission-table row started a node process for the hook; the result is now cached per command (each command was evaluated twice, once per reading).
 - **Green, 15:38:02,** `npm run verify`: `VERIFY: PASS`. check 141 tests; prove-guards PASS; gitleaks `dir` no leaks; gitleaks `git` 21 commits, no leaks. `git status --short` in the file shows this step's uncommitted changes. The file is committed with this step and will be regenerated at the end.
-- Commit `58573d8` at 15:38:21. Pre-commit hook: 141 tests passed.
+- Commit `268aba3` at 15:38:21. Pre-commit hook: 141 tests passed.
 
 ### 15:38 B6: commit times as evidence (builder subagent)
 
 - Added `scripts/commit-times.mjs` (`npm run evidence:commit-times`), which writes `docs/evidence/commit-times.md`: author date, committer date and the write time of each commit object (mtime of the loose object file), for all 22 commits so far.
-- Result: author date equals committer date for 22 of 22. Each object was written 1 to 92 s after its commit date. 1 s for the `main` commit (no hook), 5 to 11 s for most commits (the hook run), and longer for some later ones: `adab155` 92 s (the first gate run after the 2-hour pause), `888f086` 43 s, `a8a8f13` 36 s, `150f574` 25 s, `427a7a6` 19 s, `58573d8` 16 s (the gate grew with the permission tests). [Corrected in round 2: that explanation cannot apply to `888f086`, whose hook ran the same 23 tests that took 7 s at `bc2f95a`. Its saved hook output shows typecheck and lint taking 18 s and Vitest 24 s, against about 5 s and 1.6 s in the previous commit's hook. That run came right after Postgres was started following a 70-minute idle period; the cause is not established.] `543a5db` (12:41:00) is 11 s and `b0d2783` (12:45:00) is 6 s. That fits the claim that the dates were not hand-set, but not the main agent's "6–10 s" range for every commit. This is evidence, not proof: object times change on repack, clone or copy.
-- Using this file, the builder found that four commit times it had written in this round's entries were off by 13 to 36 s, again estimated from the hook's end rather than read from `git log` (`888f086`, `427a7a6`, `a8a8f13`, `150f574`). Corrected in place above. From here on, each time is read from `git log` before the entry is written.
+- Result: author date equals committer date for 22 of 22. Each object was written 1 to 92 s after its commit date. 1 s for the `main` commit (no hook), 5 to 11 s for most commits (the hook run), and longer for some later ones: `a0df7aa` 92 s (the first gate run after the 2-hour pause), `dd4e823` 43 s, `ef23cbe` 36 s, `7f94e47` 25 s, `4263845` 19 s, `268aba3` 16 s (the gate grew with the permission tests). [Corrected in round 2: that explanation cannot apply to `dd4e823`, whose hook ran the same 23 tests that took 7 s at `02bc905`. Its saved hook output shows typecheck and lint taking 18 s and Vitest 24 s, against about 5 s and 1.6 s in the previous commit's hook. That run came right after Postgres was started following a 70-minute idle period; the cause is not established.] `9397d2e` (12:41:00) is 11 s and `13f2426` (12:45:00) is 6 s. That fits the claim that the dates were not hand-set, but not the main agent's "6–10 s" range for every commit. This is evidence, not proof: object times change on repack, clone or copy.
+- Using this file, the builder found that four commit times it had written in this round's entries were off by 13 to 36 s, again estimated from the hook's end rather than read from `git log` (`dd4e823`, `4263845`, `ef23cbe`, `7f94e47`). Corrected in place above. From here on, each time is read from `git log` before the entry is written.
 - README cites the file in walkthrough item 3.
-- Commit `58fcfdc` at 15:39:28. Pre-commit hook: 141 tests passed.
+- Commit `7f0a3f3` at 15:39:28. Pre-commit hook: 141 tests passed.
 
 ### 15:40 N1: the guard proof's "untouched" claim (builder subagent)
 
 - "The working tree is never modified" was false: the script rewrites the evidence files under `docs/evidence/`, and its hash left out `package.json`. Now it hashes all copied sources including `package.json`, also compares `git status --porcelain` outside `docs/evidence/` before and after, fails if either changed, and says "writes only `docs/evidence/`". README walkthrough item 2 reworded.
 - No red shown for this one: it tightens the script's self-check and wording, not a product protection. The new check first runs in the N6 step below.
 - Gate: `npm run check` green, 141 tests.
-- Commit `23a2128` at 15:40:34. Pre-commit hook: 141 tests passed.
+- Commit `3abec6e` at 15:40:34. Pre-commit hook: 141 tests passed.
 
 ### 15:41 N2/N3/N4: lint tests that bite per entry (builder subagent)
 
@@ -229,30 +229,30 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - Fix: restored `toFixed`; the driver rule is now a pattern covering subpaths, plus `no-restricted-syntax` selectors for `import()` and `require()`. **Green, 15:41:48:** 10 lint tests.
 - N4: the two new fixtures passed with the current config, so their settings were removed temporarily to show they bite. **Red, 15:42:03:** both failed with `no-unlimited-disable` and `reportUnusedDisableDirectives` off; green again after restoring.
 - `docs/rules.md` tier-2 rows updated, two rows added.
-- Commit `0da3268` at 15:42:36. Pre-commit hook: 147 tests passed.
+- Commit `4d09a42` at 15:42:36. Pre-commit hook: 147 tests passed.
 
 ### 15:42 N5: the money range check (builder subagent)
 
 - Weakness shown first (15:42–15:43): with the range check in `yenFromBigintColumn` removed (temporary edit), the existing test stayed green, because `toYen` throws a `RangeError` for `2^53` anyway.
 - Tightened the test to expect the range check's own message, for both signs. **Red, 15:43:** 1 failure with the check still removed. Restored the check: green.
 - The comment "without going through floats" contradicted the `Number()` call; reworded to say what the code does (BigInt, range check, then convert).
-- Commit `f471d27` at 15:43:29. Pre-commit hook: 147 tests passed.
+- Commit `1dac534` at 15:43:29. Pre-commit hook: 147 tests passed.
 
 ### 15:43 N7/N8: tests assert the whole acceptance row (builder subagent)
 
 - Weakness shown first, 15:43–15:44: with the non-JSON branch of the route returning `{ status: "invalid" }` without `issues` (temporary edit), the existing import tests stayed green (12 passed).
 - Tightened: the description-only conflict now asserts `status`, the kept description, the attempted description and the row count; every 400 case asserts `issues`; the non-JSON case asserts the exact body and the row count. **Red, 15:44:** 1 failure with the edit in place. Restored the route: green.
 - N8: `docs/acceptance.md` gains rows for a string amount and an unknown field (strict object), which were already tested but missing from the table. Table and tests changed together.
-- Commit `0304ffd` at 15:44:36. Pre-commit hook: 147 tests passed.
+- Commit `dcfc116` at 15:44:36. Pre-commit hook: 147 tests passed.
 
 ### 15:45 N6: a guard for the payload comparison (builder subagent)
 
 - New guard `payload-comparison` in `scripts/prove-guards.mjs`: removes `&& existing.description === request.description` from `import-event.ts`; expected red: "returns 409 when only the description differs".
 - Run at 15:47:27: baseline green (147 tests); `unique-constraint` 5 red, `unique-constraint-only` 7, `request-validation` 2, `payload-comparison` 1, `safe-integer-check` 1, each as expected and restored green; sources unchanged and `git status` outside `docs/evidence/` unchanged (the N1 check, first run); `PROVE-GUARDS: PASS`. Five guards now.
 - README walkthrough table and `docs/rules.md` gain the guard.
-- Commit `6a4fd77` at 15:47:59. Pre-commit hook: 147 tests passed.
-- Correction to the N6 entry: the README table edit in that step did not apply (an unchecked string replace in the builder's edit script), so `6a4fd77` changed only `docs/rules.md`, not the README. Fixed in the next commit: the walkthrough table now lists five guards with 147 tests.
-- Commit `3b3187a` at 15:49:49. Pre-commit hook: 147 tests passed.
+- Commit `1770ddf` at 15:47:59. Pre-commit hook: 147 tests passed.
+- Correction to the N6 entry: the README table edit in that step did not apply (an unchecked string replace in the builder's edit script), so `1770ddf` changed only `docs/rules.md`, not the README. Fixed in the next commit: the walkthrough table now lists five guards with 147 tests.
+- Commit `24e163b` at 15:49:49. Pre-commit hook: 147 tests passed.
 
 ### 15:50 N12: pre-commit checks the staged snapshot (builder subagent)
 
@@ -260,53 +260,53 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - Live check, with a deliberately broken untracked file `src/ledger/tmp-unstaged-broken.ts` (a type error) in the working tree and only the N12 files staged:
   - **Red, 15:53:20**, old hook still installed (`npm run check` on the working tree): the commit was rejected with `error TS2322` in the untracked file, which was not part of the commit.
   - Then `npx simple-git-hooks` installed the new hook from `package.json`, and the same commit was retried with this entry staged. Its result is recorded in the next entry.
-- **Green:** commit `55f7d25` at 15:53:43, made with the new hook installed and the broken untracked file still present. The hook printed "npm run check on the staged snapshot", 149 tests passed, then "gitleaks on the staged changes": no leaks. The temporary file was deleted right after.
+- **Green:** commit `6c16f05` at 15:53:43, made with the new hook installed and the broken untracked file still present. The hook printed "npm run check on the staged snapshot", 149 tests passed, then "gitleaks on the staged changes": no leaks. The temporary file was deleted right after.
 
 ### 15:55 N13/N14: say what exists and what is planned (builder subagent)
 
 - Branch protection and the merge settings were described as if active. They do not exist yet (no hosted repo). `docs/rules.md`, `CONTRIBUTING.md` and the README now mark them "planned: owner sets on first push" and say that until then the local stops are all there is.
 - `main` holds the acceptance criterion and a README stub, not only the criterion; README corrected. The N12 change is reflected in the README limits and `docs/rules.md`.
-- Commit `d50ab27` at 15:54:59. Pre-commit hook (staged snapshot): 149 tests passed; gitleaks on staged changes: no leaks.
+- Commit `07191cc` at 15:54:59. Pre-commit hook (staged snapshot): 149 tests passed; gitleaks on staged changes: no leaks.
 
 ### 15:56 N16: engines match what was tested (builder subagent)
 
 - `package.json` said `engines: node >=22`, but only Node 26.7 was tested and CI uses 26. Raised to `>=26` (the lockfile's root `engines` field follows); README "Requires Node 26+". Adding Node 22 to the CI matrix instead was not chosen: it has never run here.
-- Commit `85794b2` at 15:55:54. Pre-commit hook (staged snapshot): 149 tests passed; gitleaks: no leaks.
+- Commit `c6d3880` at 15:55:54. Pre-commit hook (staged snapshot): 149 tests passed; gitleaks: no leaks.
 
 ### 15:57 README after review round 1 (builder subagent)
 
 - Walkthrough: the guard table shows 5 guards and 147 tests (the count of the 15:47 run); item 3 gains the review-round red→green (15:20:42 → 15:21:12); item 4 describes the push wrapper, the PreToolUse hook and that branch protection is planned. Reference: test count 149, the multi-agent sequence now includes the review round and the triage, `npm run verify`, and new limits (matcher approximation, push wrapper unit-tested only, name-scan denylist kept outside the repo).
-- Commit `840f082` at 15:57:25. Pre-commit hook (staged snapshot): 149 tests passed; gitleaks: no leaks.
+- Commit `c63bf6f` at 15:57:25. Pre-commit hook (staged snapshot): 149 tests passed; gitleaks: no leaks.
 
 ### 15:58 N15: name-scan result line (builder subagent)
 
-- Partly accepted by the main agent: the scan script and its denylist stay outside the repo, because the denylist contains the names it keeps out. Committed only the result line, `docs/evidence/name-scan.txt`: 86 files in the working tree, all 33 commits up to `840f082` (contents, messages, author and committer), branch names and the draft report, 0 hits. Raw matches inside base64 (lockfile integrity hashes, the report's embedded screenshot) are filtered as noise, as before.
-- Commit `3b55085` at 15:58:21. Pre-commit hook (staged snapshot): 149 tests passed; gitleaks: no leaks.
+- Partly accepted by the main agent: the scan script and its denylist stay outside the repo, because the denylist contains the names it keeps out. Committed only the result line, `docs/evidence/name-scan.txt`: 86 files in the working tree, all 33 commits up to `c63bf6f` (contents, messages, author and committer), branch names and the draft report, 0 hits. Raw matches inside base64 (lockfile integrity hashes, the report's embedded screenshot) are filtered as noise, as before.
+- Commit `103fea5` at 15:58:21. Pre-commit hook (staged snapshot): 149 tests passed; gitleaks: no leaks.
 
 ### 15:58 Full /verify after review round 1 (builder subagent)
 
-- `npm run verify` started 15:58:48 at `3b55085`, finished 16:01:47: `VERIFY: PASS`. `npm run check` 149 tests in 8 files; `npm run prove-guards` baseline green (149), all 5 guards red exactly as expected (5, 7, 2, 1, 1) and restored green, sources unchanged, `git status` outside `docs/evidence/` unchanged, PASS; gitleaks `dir` no leaks; gitleaks `git` 34 commits, no leaks; `git status --short` shows only the regenerated guard-proof evidence. Full output: `docs/evidence/verify-latest.txt` (committed with this entry, unedited).
+- `npm run verify` started 15:58:48 at `103fea5`, finished 16:01:47: `VERIFY: PASS`. `npm run check` 149 tests in 8 files; `npm run prove-guards` baseline green (149), all 5 guards red exactly as expected (5, 7, 2, 1, 1) and restored green, sources unchanged, `git status` outside `docs/evidence/` unchanged, PASS; gitleaks `dir` no leaks; gitleaks `git` 34 commits, no leaks; `git status --short` shows only the regenerated guard-proof evidence. Full output: `docs/evidence/verify-latest.txt` (committed with this entry, unedited).
 - README guard table updated to this run (149 tests). `docs/evidence/commit-times.md` regenerated over 34 commits.
 - Branch ready for the next review. The builder does not review its own fixes.
-- Commit `99aaa81` at 16:02:09. Pre-commit hook (staged snapshot): 149 tests passed; gitleaks: no leaks.
+- Commit `602e2e8` at 16:02:09. Pre-commit hook (staged snapshot): 149 tests passed; gitleaks: no leaks.
 
 ### 16:03 Draft report after review round 1 (builder subagent)
 
 - Regenerated `docs/report-draft.html` (still uncommitted, in `.git/info/exclude`). The guard output now comes from `docs/evidence/verify-latest.txt`; the "Review round: pending" placeholder became a short "Review round 1" section: who reviewed, the verdict and counts, the triage (including N15 partly accepted and B5 as the main agent's own mistake), and a table of the findings that became rules or tests, with their red runs. Rendered in headless Chromium at 390 px: no console errors, no horizontal scroll.
 - Name scan (local script, denylist outside the repo) over the working tree, all commits and the report: 0 hits.
 - Branch ready for the next review round. The builder did not review its own fixes.
-- Commit `04bd7fd` at 16:05:40. Pre-commit hook (staged snapshot): 149 tests passed; gitleaks: no leaks.
+- Commit `56c1f1f` at 16:05:40. Pre-commit hook (staged snapshot): 149 tests passed; gitleaks: no leaks.
 
 ### Review round 2 (reviewer subagent, then main agent)
 
-- The main agent ran the reviewer subagent on `bc2f95a..04bd7fd`. Verdict: **request changes**, 4 blocking and 10 non-blocking. Of the round-1 findings: 13 closed, 7 partly closed, 1 not closed (B4). The report is `docs/evidence/review-round-2-reviewer-report.md` (verbatim except that the main agent redacted a person-derived Docker Hub namespace).
+- The main agent ran the reviewer subagent on `02bc905..56c1f1f`. Verdict: **request changes**, 4 blocking and 10 non-blocking. Of the round-1 findings: 13 closed, 7 partly closed, 1 not closed (B4). The report is `docs/evidence/review-round-2-reviewer-report.md` (verbatim except that the main agent redacted a person-derived Docker Hub namespace).
 - The main agent's triage (`docs/evidence/review-round-2.md`) accepts everything. R2-N2 is scoped: fail closed on listed structural patterns, no general shell parser. It states the principle: the local layers are an **early stop** and must fail closed and not overclaim; the **guarantee** is server-side (branch protection, required CI, human merges). Stopping rule: one short round 3 checks only the four R2 blocking fixes and the image swap. Anything a client-side filter cannot express is then documented as a residual risk covered by branch protection.
 - The main agent recorded the "6–10 s" object-time range (round 1, B6) as its own error.
 
 ### 16:24 Fixes for review round 2 (builder subagent)
 
 - Committed the two review files first. Each accepted item follows as its own commit with its R2 ID, red first where a protection is added or tightened.
-- Commit `9da55cf` at 16:24:06. Pre-commit hook: 149 tests passed.
+- Commit `a0c947a` at 16:24:06. Pre-commit hook: 149 tests passed.
 
 ### 16:25 R2-B1: the gate runner comes from the snapshot; no file writes through allowed commands (builder subagent)
 
@@ -315,14 +315,14 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - **Red, 16:26:07:** 19 failures. The emptied-runner case passed the old hook (exit 0); 12 write rows were not stopped (6 per reading); bare `npm run lint`, `npm run test` and `git diff` only prompted under the old wildcard rules (6).
 - Fix: the hook body (`package.json` → `simple-git-hooks`) is now `rm -rf .pre-commit-snapshot && git checkout-index --all --prefix=.pre-commit-snapshot/ && node .pre-commit-snapshot/scripts/pre-commit.mjs`, and the runner refuses to run from anywhere but the snapshot. `scripts/lib/snapshot.mjs` and its test were removed (the hook body does the export). Allow rules for lint, test, status, diff and log are exact strings. `checkCommand` rejects unquoted `>`/`>>` into a file (`>&N` and `/dev/null` excepted) and output flags (`--output*`, `--outputFile`, `-o` except `git commit -o`). Reinstalled with `npx simple-git-hooks`.
 - **Green, 16:27:15:** 178 tests in 8 files. This commit is the first through the new hook body.
-- Commit `2f67ef0` at 16:27:40. Pre-commit hook (runner from the snapshot): 178 tests passed; gitleaks: no leaks.
+- Commit `585087b` at 16:27:40. Pre-commit hook (runner from the snapshot): 178 tests passed; gitleaks: no leaks.
 
 ### 16:28 R2-B2: /verify allows only npm run verify (builder subagent)
 
 - Finding: the pinned rule's middle `-v *` still accepted any docker flags (`--entrypoint git`, extra mounts), and the test only checked that the image string was a substring.
 - Test first: no `Bash(docker…)` rule may appear in the `/verify` allowed tools. **Red, 16:28:27.**
 - Fix: `allowed-tools: Bash(npm run verify)` only; `scripts/verify.mjs` builds the docker argv itself. Green.
-- Commit `2a71768` at 16:28:38. Pre-commit hook (runner from the snapshot): 178 tests passed; gitleaks: no leaks.
+- Commit `d7e3c51` at 16:28:38. Pre-commit hook (runner from the snapshot): 178 tests passed; gitleaks: no leaks.
 
 ### 16:29 R2-B3: commands inside substitutions are checked (builder subagent)
 
@@ -331,26 +331,26 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - **Red, 16:29:51:** 14 failures: all 6 stop rows under both readings, plus the heredoc row. The heredoc row was a bug in the test evaluator, not the hook: `checkCommand` returned null for it, but the evaluator's `.*` did not match newlines, so a multi-line command matched no allow rule. Fixed by matching with the `s` flag.
 - Fix: `checkCommand` strips heredoc bodies (data, not commands), extracts every `$(…)`, backtick, `<(…)` and `>(…)` body outside single quotes, including inside double quotes, checks each recursively, and fails closed when one is unbalanced or nested more than 4 deep.
 - **Green, 16:30:25:** 161 autonomy tests.
-- Commit `88aba4c` at 16:30:37. Pre-commit hook (runner from the snapshot): 196 tests passed; gitleaks: no leaks.
+- Commit `6f80476` at 16:30:37. Pre-commit hook (runner from the snapshot): 196 tests passed; gitleaks: no leaks.
 
 ### 16:31 R2-B4: `--gpg-sign` takes no separate value (builder subagent)
 
 - Finding: `--gpg-sign` binds a value only through `=`, but the hook treated it as taking the next token, so `git commit --gpg-sign -n -m x` hid the `-n`.
 - Test first: stop row `git commit --gpg-sign -n -m x`, allow row `git commit --gpg-sign=ABC123 -m x`. **Red, 16:31:17:** the stop row failed under both readings.
 - Fix: removed `--gpg-sign` from the value-taking long options. **Green, 16:31:22.**
-- Commit `1d64541` at 16:31:31. Pre-commit hook (runner from the snapshot): 200 tests passed; gitleaks: no leaks.
+- Commit `1ce025b` at 16:31:31. Pre-commit hook (runner from the snapshot): 200 tests passed; gitleaks: no leaks.
 
 ### 16:32 R2-N1: the PreToolUse hook fails closed (builder subagent)
 
 - Test first (`tests/pre-bash-hook.test.ts`): malformed input (not JSON, truncated JSON, a non-string command) must exit 2 with a "failing closed" message, a normal command must exit 0, and the configured hook command must end in `|| exit 2`. **Red, 16:32:13:** 4 failures (the hook threw and exited 1, which Claude Code treats as "run the command"; no `|| exit 2`).
 - Fix: `pre-bash.mjs` wraps everything (including loading `autonomy.mjs`) in try/catch and blocks with exit 2 on any error or missing command; `settings.json` runs it as `node … || exit 2`. A timeout is still decided by Claude Code itself; that is not testable here. **Green, 16:32:26.**
-- Commit `984bf8b` at 16:32:38. Pre-commit hook (runner from the snapshot): 205 tests passed; gitleaks: no leaks.
+- Commit `1fdcc37` at 16:32:38. Pre-commit hook (runner from the snapshot): 205 tests passed; gitleaks: no leaks.
 
 ### 16:33 R2-N6: the guard rails are not editable by the agent (builder subagent)
 
 - Finding: the wrapper, the hook, the runner, `package.json` and `.npmrc` were ordinary editable files, so an agent could edit `autonomy.mjs` and then run `npm run push`.
 - Test first: `Edit(./…)` and `Write(./…)` deny rules must exist for the push wrapper, `scripts/lib/**`, `scripts/hooks/**`, the gate runner, `.claude/**`, `package.json`, `.npmrc` and `.git/**`. **Red, 16:33:26:** 8 failures. Added the rules. **Green, 16:33:28.** `docs/rules.md` row added: a human changes these files. The test checks that the rules exist; whether Claude Code applies them to every edit tool was not exercised here.
-- Commit `219a68c` at 16:33:41. Pre-commit hook (runner from the snapshot): 213 tests passed; gitleaks: no leaks.
+- Commit `216e228` at 16:33:41. Pre-commit hook (runner from the snapshot): 213 tests passed; gitleaks: no leaks.
 
 ### 16:35 R2-N2 (scoped): fail closed on structural spellings, stop overclaiming (builder subagent)
 
@@ -358,19 +358,19 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - Fix, scoped as triaged (no general shell parser): leading shell keywords are skipped; a leading `(` or `{`, `command`, `exec`, `xargs`, `-exec`, interpreters with inline-code flags and `git -c alias.*` fail closed; a path to a command is reduced to its name; `env` options with values are skipped; `gh` and `supabase` subcommands are read from positional words. `sh -c` and `bash -c` are no longer looked into; they now fail closed. **Green, 16:36:01:** 207 autonomy tests.
 - Docs reworded from "any spelling" and "any form" to "the spellings listed in `tests/autonomy-line.test.ts`", with the early-stop vs guarantee principle in `docs/rules.md` and the README.
 - **Red, 16:36:39,** the real pre-commit hook rejected the first commit attempt for this step: ESLint `no-useless-escape` on the `find … -exec git push \;` row. In a JS string `\;` is just `;`, so that row had been testing `git push ;`. The builder had run only Vitest and a single-file ESLint check before committing, not the full gate. Fixed to `\;` (a literal backslash) and retried.
-- Commit `a69e2d8` at 16:37:06 (second attempt). Pre-commit hook (runner from the snapshot): 247 tests passed; gitleaks: no leaks.
+- Commit `044f836` at 16:37:06 (second attempt). Pre-commit hook (runner from the snapshot): 247 tests passed; gitleaks: no leaks.
 
 ### 16:37 R2-N3: `git add --f` (builder subagent)
 
 - Row `git add --f .env.local` added first. Red at 16:37 under both readings (git accepts `--f` as an unambiguous prefix of `--force`; the hook required 4 characters, and the deny patterns did not match). Fix: minimum prefix length 3. Green.
-- (Exact times for R2-N3: red 16:37:54, green 16:37:58.) Commit `0f2e03a` at 16:37:58. Pre-commit hook (runner from the snapshot): 249 tests passed; gitleaks: no leaks.
+- (Exact times for R2-N3: red 16:37:54, green 16:37:58.) Commit `7ca56ca` at 16:37:58. Pre-commit hook (runner from the snapshot): 249 tests passed; gitleaks: no leaks.
 
 ### 16:39 R2-N4, part 1: each layer stops on its own (builder subagent)
 
 - Finding: `STOPPED` accepted either layer, so removing one deny rule or one hook check stayed green for rows that both layers cover.
 - Weakness shown first, 16:39:25: with `Bash(git push*)` removed from the settings (temporary edit), the existing autonomy table stayed green (209 passed).
 - New section: 12 rows that both layers cover. For each, `checkCommand` alone must stop it, and the permission rules alone (hooks stripped) must deny it, under both readings. **Red, 16:39:39,** still without `git push*`: 6 failures (3 push rows × 2 readings). Settings restored: **green, 16:39:52** (245 autonomy tests).
-- Commit `d147c79` at 16:40:03. Pre-commit hook (runner from the snapshot): 285 tests passed; gitleaks: no leaks.
+- Commit `9a38d72` at 16:40:03. Pre-commit hook (runner from the snapshot): 285 tests passed; gitleaks: no leaks.
 
 ### 16:41 R2-N4, part 2: guards for the new protections, and a faster guard proof (builder subagent)
 
@@ -379,18 +379,18 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - First run, 16:45:49: PASS with 8 guards and 285 tests, but it took 4 min 10 s.
 - Runtime: the restored run is a fresh unmodified copy, byte-identical for every guard, so it now runs once instead of once per guard. Baseline, restored and all guard runs execute 4 at a time (each has its own copy and database); results print in a fixed order. Second run: PASS, same reds, **1 min 27 s**.
 - `docs/rules.md` rows name the new guards.
-- Commit `5865961` at 16:48:02. Pre-commit hook (runner from the snapshot): 285 tests passed; gitleaks: no leaks.
+- Commit `448ebc4` at 16:48:02. Pre-commit hook (runner from the snapshot): 285 tests passed; gitleaks: no leaks.
 
 ### 16:48 R2-N5: the /verify test sees multi-word wildcards (builder subagent)
 
 - Weakness shown first: with the round-1 `verify.md` swapped in temporarily (it allowed `Bash(docker run *)`), the old wildcard test passed.
 - New tests: the allowed tools must equal an explicit list (`Bash(npm run verify)`), and no rule may end in a wildcard, multi-word rules included (`/^Bash\([^*]+ \*\)$/`). **Red, 16:48:51,** against the round-1 file: 3 failures (with the R2-B2 test). Current file restored: green.
-- Commit `a229566` at 16:49:02. Pre-commit hook (runner from the snapshot): 286 tests passed; gitleaks: no leaks.
+- Commit `00a31e4` at 16:49:02. Pre-commit hook (runner from the snapshot): 286 tests passed; gitleaks: no leaks.
 
 ### 16:50 R2-N7: no wording presents branch protection as active (builder subagent)
 
 - `CONTRIBUTING.md` ("`main` is protected") and two places in `docs/rules.md` (the autonomy-line enforcer, the known-gap paragraph) now say "planned: owner sets on first push", and name the local layers as early stops. Until branch protection exists, a spelling the local layers miss is a residual risk. Docs only; no red applies. The README diagram line "main is protected" is the author's wording from the brief and was left as is.
-- Commit `23466ca` at 16:49:52. Pre-commit hook (runner from the snapshot): 286 tests passed; gitleaks: no leaks.
+- Commit `6a1f81b` at 16:49:52. Pre-commit hook (runner from the snapshot): 286 tests passed; gitleaks: no leaks.
 
 ### 16:50 R2-names: the org-owned gitleaks image (builder subagent)
 
@@ -399,34 +399,44 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - Test first: `tests/verify-command.test.ts` requires CI to pin `ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:…`, and `scripts/verify.mjs` and `scripts/pre-commit.mjs` to extract exactly that pin from `ci.yml`. **Red, 16:50:41.** Changed `ci.yml` and both scripts' patterns. **Green, 16:51:09.**
 - The three historical mentions in this log (12:34 CI entry, B4 entry) and the one in the round-1 reviewer report now read `<Docker Hub namespace>/gitleaks`; the round-1 report says so in its header. `docs/evidence/verify-latest.txt` still holds the old string until the final `npm run verify` regenerates it; the draft report likewise until it is regenerated. Earlier commits keep the string in history for now; the author has decided to remove it from history as the last step of this round (see the history-rewrite entry below).
 - This commit is the first whose pre-commit gitleaks step runs the ghcr image.
-- Commit `332b22e` at 16:51:27. Pre-commit hook (runner from the snapshot): 288 tests passed; gitleaks (ghcr image): no leaks.
+- Commit `0954b5f` at 16:51:27. Pre-commit hook (runner from the snapshot): 288 tests passed; gitleaks (ghcr image): no leaks.
 
 ### 16:52 R2-N9: the verify header states the stream order (builder subagent)
 
 - `scripts/verify.mjs` captures each step's stdout and stderr separately and prints stdout first, so "unedited" output is reordered against a terminal. The header now says so. The fresh run at the final HEAD is committed at the end of this round. Docs only; no red applies.
-- Commit `7deec15` at 16:52:24. Pre-commit hook (runner from the snapshot): 288 tests passed; gitleaks (ghcr image): no leaks.
+- Commit `605150b` at 16:52:24. Pre-commit hook (runner from the snapshot): 288 tests passed; gitleaks (ghcr image): no leaks.
 
 ### 16:53 R2-N10: timing honesty (builder subagent)
 
-- The main agent's "6–10 s" range is marked `[corrected by the main agent: measured 1–92 s, see commit-times.md]` in `review-round-1.md` and in this log's round-1 entry. The B6 entry's "consistent with the main agent's check" is corrected, and its "permission tests" explanation is marked as not applying to `888f086`. That commit's hook output shows typecheck and lint 18 s and Vitest 24 s (against about 5 s and 1.6 s before), right after Postgres was started following a 70-minute idle period; the cause is not established.
+- The main agent's "6–10 s" range is marked `[corrected by the main agent: measured 1–92 s, see commit-times.md]` in `review-round-1.md` and in this log's round-1 entry. The B6 entry's "consistent with the main agent's check" is corrected, and its "permission tests" explanation is marked as not applying to `dd4e823`. That commit's hook output shows typecheck and lint 18 s and Vitest 24 s (against about 5 s and 1.6 s before), right after Postgres was started following a 70-minute idle period; the cause is not established.
 - README: "by the hook's run time" became "for most commits by roughly the hook's run time (outliers in the session log)". The round-1 red→green line now names the `:*` reading under which the 6 pushes were allowed, and lists the fixes that had no red (N1, two B3 rows added after the fix, N10/N11 green against the current settings and shown red against the pre-review ones).
 - `scripts/commit-times.mjs` prints the object time with milliseconds and the delta to one decimal (measured from the start of the commit date's second, so up to 1 s too large).
-- **Found while regenerating:** `git gc --auto` ran at 16:52:11, during the R2-names commit, and packed the loose objects, which erased their write times. The 34 commits up to `99aaa81` are still covered by the committed record. The script now keeps those rows, marked "recorded earlier", instead of overwriting them with "packed". **The write times of the 16 commits from `9da55cf` to `332b22e` are lost:** no run recorded them before the pack. Auto-gc and auto-maintenance are now off in this repo's local git config (`gc.auto 0`, `maintenance.auto false`), so the rest of this round is not affected. Regenerated: 51 commits, author date = committer date for all 51, 35 with a known write time (1 to 92 s), 16 unknown.
-- Commit `4332ac7` at 16:54:19. Pre-commit hook (runner from the snapshot): 288 tests passed; gitleaks (ghcr image): no leaks.
+- **Found while regenerating:** `git gc --auto` ran at 16:52:11, during the R2-names commit, and packed the loose objects, which erased their write times. The 34 commits up to `602e2e8` are still covered by the committed record. The script now keeps those rows, marked "recorded earlier", instead of overwriting them with "packed". **The write times of the 16 commits from `a0c947a` to `0954b5f` are lost:** no run recorded them before the pack. Auto-gc and auto-maintenance are now off in this repo's local git config (`gc.auto 0`, `maintenance.auto false`), so the rest of this round is not affected. Regenerated: 51 commits, author date = committer date for all 51, 35 with a known write time (1 to 92 s), 16 unknown.
+- Commit `d1a9a34` at 16:54:19. Pre-commit hook (runner from the snapshot): 288 tests passed; gitleaks (ghcr image): no leaks.
 
 ### 16:55 Round-2 status note on N3: a `require()` fixture (builder subagent)
 
 - The round-2 report listed round-1 N3 as "mostly closed": the `require()` selector had no fixture, though `docs/rules.md` claimed it. Added `tests/fixtures/lint/require-db-driver.ts` and a row. **Red, 16:55:20,** with the selector removed temporarily; **green, 16:55:22,** restored.
-- Commit `c64a005` at 16:55:31. Pre-commit hook (runner from the snapshot): 289 tests passed; gitleaks (ghcr image): no leaks.
+- Commit `b4ee6c4` at 16:55:31. Pre-commit hook (runner from the snapshot): 289 tests passed; gitleaks (ghcr image): no leaks.
 
 ### 16:56 README after review round 2 (builder subagent)
 
 - Walkthrough guard table: 8 guards with their red counts from the 16:47 run, and the 289-test restored run. Reference: 289 tests, 8 guards, guard proof about 1.5 minutes, and the review rounds with the main agent's triage, its two own mistakes and the stopping rule. The counts are checked against the final `npm run verify`, which runs next.
-- Commit `82f22f8` at 16:56:30. Pre-commit hook (runner from the snapshot): 289 tests passed; gitleaks (ghcr image): no leaks.
+- Commit `98608a8` at 16:56:30. Pre-commit hook (runner from the snapshot): 289 tests passed; gitleaks (ghcr image): no leaks.
 - 16:57: the README autonomy paragraph said the hook "fails closed on anything it cannot parse", which overclaims. Corrected to the listed structural forms and its own errors, plus "it does not parse shell in general, so other spellings may only prompt".
-- Commit `6f351f6` at 16:57:14. Pre-commit hook (runner from the snapshot): 289 tests passed; gitleaks (ghcr image): no leaks.
+- Commit `76dc4fd` at 16:57:14. Pre-commit hook (runner from the snapshot): 289 tests passed; gitleaks (ghcr image): no leaks.
 
 ### 16:57 Full /verify after the round-2 fixes, before the history rewrite (builder subagent)
 
-- `npm run verify` at `6f351f6`, 16:57:45 to 16:59:26: `VERIFY: PASS`. `npm run check` 289 tests in 9 files (Vitest 22.9 s); `npm run prove-guards` baseline green (289), 8 guards red as expected (5, 7, 2, 1, 6, 8, 2, 1), restored green (289), sources and `git status` outside `docs/evidence/` unchanged, PASS, about 70 s; gitleaks (ghcr image) `dir` no leaks, `git` 55 commits no leaks; `git status --short` shows only the regenerated guard-proof evidence. The whole run took 1 min 41 s. Committed unedited as `docs/evidence/verify-latest.txt`, with `commit-times.md` regenerated. The old Docker Hub namespace no longer appears in the verify output.
+- `npm run verify` at `76dc4fd`, 16:57:45 to 16:59:26: `VERIFY: PASS`. `npm run check` 289 tests in 9 files (Vitest 22.9 s); `npm run prove-guards` baseline green (289), 8 guards red as expected (5, 7, 2, 1, 6, 8, 2, 1), restored green (289), sources and `git status` outside `docs/evidence/` unchanged, PASS, about 70 s; gitleaks (ghcr image) `dir` no leaks, `git` 55 commits no leaks; `git status --short` shows only the regenerated guard-proof evidence. The whole run took 1 min 41 s. Committed unedited as `docs/evidence/verify-latest.txt`, with `commit-times.md` regenerated. The old Docker Hub namespace no longer appears in the verify output.
 - Timing now: `npm run check` about 28 s (typecheck and lint about 5 s, Vitest about 23 s, mostly the throwaway-repo hook tests and the autonomy table), the pre-commit hook about 35 to 40 s (the check on the snapshot plus gitleaks on staged changes), `npm run prove-guards` about 70 to 90 s.
+- Commit `1dcf64b` (was `98fbfb6` before the rewrite) at 17:00:30. Pre-commit hook (runner from the snapshot): 289 tests passed; gitleaks (ghcr image): no leaks.
+
+### 17:01 History rewrite: the namespace removed from history (builder subagent, on the author's decision)
+
+- The author decided, through the main agent, to remove the person-derived Docker Hub namespace from the history as well, as the last step of this round.
+- Before: created the local backup ref `backup/pre-rewrite-20261203-170116` at `98fbfb6` (never pushed; deleting it is the author's decision). Recorded the object write times with the old hashes (`npm run evidence:commit-times` at 17:01, 56 commits), kept as `docs/evidence/commit-times-pre-rewrite.md`. Recorded `%an|%ae|%aI|%cn|%ce|%cI|%s` for both branches. Surveyed the history: 33 occurrences in the patches of `main` and the feature branch, all forms of the image reference, 0 in commit messages.
+- Rewrite at 17:08:57 with `git filter-repo` 2.47.0 from a throwaway venv in the scratchpad (not installed globally): `--refs main feat/idempotent-import --replace-text --replace-message --force`, with three rules: the regex-escaped image form, the plain image form (both to `ghcr.io/gitleaks/gitleaks`, the same digest), and the bare namespace to `<Docker Hub namespace>`. `--refs` left the backup ref untouched and implies a partial rewrite (no reflog expiry, no gc).
+- After: identities, emails, dates and subjects are identical for all commits on both branches (diff empty). The namespace appears 0 times in the patches and messages of `main` and the feature branch; the backup ref still has its 33, by design. `main` stayed `56b870f`. 48 of 56 commits got new hashes (the first 8 contained no namespace). The hooks and `.git/info/exclude` were unchanged; no remote existed.
+- The rewritten commits did not pass through the hooks again; their content passed the gate when first committed. Their object write times now show 17:08:57.
+- This commit adds `docs/evidence/history-rewrite.md` (what, why, the full old→new map) and `commit-times-pre-rewrite.md`, and updates the hash references in the HEAD versions of this log, the two triage files and the README to the new hashes (75 in this log, 3 and 4 in the triage files, 1 in the README). The verbatim reviewer reports keep the old hashes; the map explains them.
