@@ -79,3 +79,13 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - **Red, 12:33:45:** `npm run check` failed at lint: ESLint linted the fixture itself and reported `Unused eslint-disable directive` as a warning, and `--max-warnings 0` turned that into a failure. (The red came from the fixture being linted, not from the new tests; the tests did not run.)
 - Added the rules to `eslint.config.mjs`: `no-restricted-imports` for DB drivers outside `src/ledger/repository.ts`; `parseFloat`, `Number.parseFloat`, `.toFixed()` and decimal literals banned in `src/ledger` and `src/app`; `eslint-disable` must carry a reason; unused disables are errors. Each message names the fix. Fixtures are ignored by the normal lint run and linted under a pretend path by the test.
 - **Green, 12:33:58:** `npm run check`, 23 tests in 5 files.
+- Commit `624b04c` at 12:34:11. Pre-commit hook: 23 tests passed.
+
+### 12:34 CI and secret scan (builder subagent)
+
+- `.github/workflows/ci.yml`: job `check` runs the same `npm run check` as the pre-commit hook against a `postgres:17-alpine` service; job `guard-proof` runs `npm run prove-guards` and uploads `docs/evidence/`; job `gitleaks` scans the full history with `ghcr.io/gitleaks/gitleaks:v8.30.0` pinned by tag and digest. Actions are pinned by commit SHA. The workflow has not run on GitHub (no remote exists).
+- gitleaks run locally with the same pinned image, 12:34: `git` mode over the 8 commits so far: `no leaks found`.
+- **Red, 12:34:36:** `dir` mode over the working tree: `leaks found: 8`. All 8 were `generic-api-key` hits in `.next/` (Next.js writes random preview keys into its gitignored build output after `npm run build`). None were in tracked files.
+- Fix: `.gitleaks.toml` keeps the default rules and allowlists only `.next/` and `node_modules/`. Rescan at 12:36:49: `dir` and `git` both `no leaks found`.
+- Checked that the allowlist is narrow: in a throwaway directory, a planted GitHub-style token was found in both `src/a.ts` and `.next/a.ts` without the config (2 leaks), and only in `src/a.ts` with it (1 leak). First attempt at this check used a directory Docker Desktop cannot mount (`/private/tmp`), which silently scanned an empty directory; repeated in a mountable path.
+- Gate: `npm run check` green, 23 tests.

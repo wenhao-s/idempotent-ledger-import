@@ -1,0 +1,9 @@
+# Default gitleaks rules, plus one allowlist: generated output that is
+# gitignored and never committed. Next.js writes random preview keys into
+# .next/, which the working-tree scan (`gitleaks dir`) otherwise reports.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Build output and dependencies (gitignored, never committed)"
+paths = ['''(^|/)\.next/''', '''(^|/)node_modules/''']
