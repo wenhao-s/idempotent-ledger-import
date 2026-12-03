@@ -522,3 +522,16 @@ A throwaway prototype was built earlier, with its commits made after the code al
 ### 17:53 README numbers after round 3 (builder subagent)
 
 - README: 315 tests; the `gate-skip-check` guard now turns 6 tests red (was 8, see R3-B1); item 2 says every named test turned red and nothing else did, which the script checks since R3-N1. Written from the expected values before the final verify, which confirms them next.
+- Commit `ba547a4` at 17:54:26. Pre-commit hook (runner from the snapshot): 315 tests passed; gitleaks (ghcr image): no leaks.
+
+### 17:54 Full /verify after the round-3 fixes (builder subagent)
+
+- Postgres was up before the run (healthy, started at 17:41 and not stopped since). `npm run verify` at `ba547a4`, 17:54:56 to 17:56:53: `VERIFY: PASS`. `npm run check` 315 tests in 10 files. `npm run prove-guards`: baseline green (315); 8 guards, each printing "expected N (k fragments): OK" with every named test red and no other: `unique-constraint` 5 (5 fragments), `unique-constraint-only` 7 (7), `request-validation` 2 (2), `payload-comparison` 1 (1), `push-branch-regex` 6 (1), `gate-skip-check` 6 (3), `staged-snapshot-hook` 2 (2), `safe-integer-check` 1 (1); restored green (315); sources and `git status` outside `docs/evidence/` unchanged; PASS. Gitleaks (ghcr image): `dir` no leaks; `git` 117 commits (including the backup ref's pre-rewrite commits), no leaks. `git status --short` shows only the regenerated guard-proof evidence. Total 1 min 58 s. Committed unedited. The README numbers written before the run match it.
+- `commit-times.md` regenerated: 69 commits, author date = committer date for 69 of 69, 53 known write times (1 to 92 s), 16 unknown (unchanged).
+- Name scan (denylist sha256 `e6af4398…eafb3`): the 95 files in the working tree, all 69 commits on `main` and the feature branch up to `ba547a4`, and the regenerated draft report: 0 hits. Result line regenerated in `docs/evidence/name-scan.txt`.
+- Draft report regenerated (uncommitted) with a "Review round 3 (final)" section, a residual-risks note, and the statement that the loop ended by the stopping rule, with the main agent verifying the R3 fixes.
+
+### 17:58 Review loop closed (builder subagent)
+
+- Review round 3 was the last round under the stopping rule. Every accepted R3 item is committed with its R3 ID, red before green where a protection was added or tightened (R3-B1, R3-N1, R3-N5, residuals 1 and 2). Residuals 3 and 4 are documented in `docs/rules.md` as risks covered by server-side controls. Next, the main agent verifies the R3 fixes itself; no further review round follows.
+- The Postgres container is left running on purpose (see the lesson at the start of round 3).

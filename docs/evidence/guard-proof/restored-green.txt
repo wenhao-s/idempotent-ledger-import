@@ -1,25 +1,36 @@
 
  RUN  v5.1.2 <scratch-copy>
 
- ✓ tests/autonomy-line.test.ts (245 tests) 8148ms
- ✓ tests/import.test.ts (12 tests) 106ms
- ✓ tests/lint-rules.test.ts (11 tests) 547ms
+ ✓ tests/autonomy-line.test.ts (267 tests) 11509ms
+   ✓ autonomy line: pushes, `:*` read as legacy-prefix (review round 1, B1/B2) (10)
+     ✓ stops git push origin feat/x main -v 333ms
+     ✓ stops git push -u origin feat/x:main 379ms
+     ✓ stops git push origin HEAD:main 675ms
+     ✓ stops git push origin feat/x -qf 321ms
+     ✓ stops git push origin feat/x -vf 358ms
+     ✓ stops git push origin feat/x --force-with-lease 405ms
+ ✓ tests/import.test.ts (12 tests) 96ms
+ ✓ tests/lint-rules.test.ts (11 tests) 472ms
    ✓ custom lint rules (11)
-     ✓ blocks the DB driver outside the repository (imports-db-driver.ts) and names the fix 503ms
- ✓ tests/pre-commit-hook.test.ts (3 tests) 8770ms
+     ✓ blocks the DB driver outside the repository (imports-db-driver.ts) and names the fix 431ms
+ ✓ tests/pre-commit-hook.test.ts (3 tests) 8099ms
    ✓ pre-commit hook body (3)
-     ✓ fails when the staged file is broken, even if the working tree is fine 2118ms
-     ✓ still runs the staged gate when the working-tree runner was emptied 2277ms
-     ✓ passes when the staged file is fine, even if the working tree is broken 4374ms
- ✓ tests/verify-command.test.ts (6 tests) 3ms
- ✓ tests/pre-bash-hook.test.ts (5 tests) 246ms
- ✓ tests/commit-msg.test.ts (3 tests) 195ms
- ✓ tests/schema.test.ts (2 tests) 34ms
+     ✓ fails when the staged file is broken, even if the working tree is fine 2111ms
+     ✓ still runs the staged gate when the working-tree runner was emptied 1929ms
+     ✓ passes when the staged file is fine, even if the working tree is broken 4059ms
+ ✓ tests/guard-check.test.ts (4 tests) 2ms
+ ✓ tests/verify-command.test.ts (6 tests) 4ms
+ ✓ tests/pre-bash-hook.test.ts (5 tests) 439ms
+ ✓ tests/commit-msg.test.ts (3 tests) 171ms
+ ✓ tests/schema.test.ts (2 tests) 31ms
  ✓ tests/money.test.ts (2 tests) 2ms
 
- Test Files  9 passed (9)
-      Tests  289 passed (289)
-   Start at  17:15:15
-   Duration  20.97s (tests 93%, import 6%, transform 2%)
+ Test Files  10 passed (10)
+      Tests  315 passed (315)
+   Start at  17:55:35
+   Duration  25.49s (tests 92%, import 6%, transform 1%)
+
+    Isolate  10 workers spawned · ~216ms startup each (spawn + environment, per file)
+             at least ~1.94s faster with isolate: false — reuses workers across files instead of one per file
 
 JSON report written to <scratch-copy>/vitest-result.json

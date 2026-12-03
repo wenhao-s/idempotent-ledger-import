@@ -1,45 +1,56 @@
 
  RUN  v5.1.2 <scratch-copy>
 
- ✓ tests/autonomy-line.test.ts (245 tests) 8176ms
- ❯ tests/import.test.ts (12 tests | 4 failed) 105ms
+ ✓ tests/autonomy-line.test.ts (267 tests) 11382ms
+   ✓ autonomy line: pushes, `:*` read as legacy-prefix (review round 1, B1/B2) (10)
+     ✓ stops git push origin feat/x:refs/heads/main 415ms
+     ✓ stops git push origin feat/x main -v 376ms
+     ✓ stops git push -u origin feat/x:main 640ms
+     ✓ stops git push origin HEAD:main 334ms
+     ✓ stops git push origin feat/x -uf 313ms
+     ✓ stops git push origin feat/x -qf 349ms
+     ✓ stops git push origin feat/x -vf 396ms
+   ✓ autonomy line: skipping the gate, `:*` read as legacy-prefix (review round 1, B3) (24)
+     ✓ still allows git commit -F msg.txt 303ms
+ ❯ tests/import.test.ts (12 tests | 4 failed) 90ms
    ❯ POST /api/import (12)
-     ✓ records a first delivery and returns 201 40ms
+     ✓ records a first delivery and returns 201 38ms
      ✓ records all three mock transactions; the key is (source, event_id), not event_id alone 6ms
-     × treats a sequential duplicate as a no-op and returns 200 with the stored row 7ms
-     × records 20 concurrent identical deliveries exactly once 19ms
-     × returns 409 for the same key with a different amount and keeps the original row 4ms
-     × returns 409 when only the description differs and keeps the original row 4ms
+     × treats a sequential duplicate as a no-op and returns 200 with the stored row 6ms
+     × records 20 concurrent identical deliveries exactly once 17ms
+     × returns 409 for the same key with a different amount and keeps the original row 3ms
+     × returns 409 when only the description differs and keeps the original row 3ms
      ✓ rejects a non-integer amount with 400 and records nothing 3ms
-     ✓ rejects an amount above 2^53 - 1 with 400 and records nothing 3ms
-     ✓ rejects an amount sent as a string with 400 and records nothing 4ms
-     ✓ rejects a missing event_id with 400 and records nothing 4ms
-     ✓ rejects an unknown field with 400 and records nothing 6ms
-     ✓ rejects a body that is not JSON with 400 and records nothing 4ms
- ✓ tests/lint-rules.test.ts (11 tests) 502ms
+     ✓ rejects an amount above 2^53 - 1 with 400 and records nothing 2ms
+     ✓ rejects an amount sent as a string with 400 and records nothing 2ms
+     ✓ rejects a missing event_id with 400 and records nothing 2ms
+     ✓ rejects an unknown field with 400 and records nothing 2ms
+     ✓ rejects a body that is not JSON with 400 and records nothing 2ms
+ ✓ tests/lint-rules.test.ts (11 tests) 680ms
    ✓ custom lint rules (11)
-     ✓ blocks the DB driver outside the repository (imports-db-driver.ts) and names the fix 418ms
- ✓ tests/pre-commit-hook.test.ts (3 tests) 8263ms
+     ✓ blocks the DB driver outside the repository (imports-db-driver.ts) and names the fix 426ms
+ ✓ tests/pre-commit-hook.test.ts (3 tests) 7699ms
    ✓ pre-commit hook body (3)
-     ✓ fails when the staged file is broken, even if the working tree is fine 2275ms
-     ✓ still runs the staged gate when the working-tree runner was emptied 2099ms
-     ✓ passes when the staged file is fine, even if the working tree is broken 3888ms
+     ✓ fails when the staged file is broken, even if the working tree is fine 2236ms
+     ✓ still runs the staged gate when the working-tree runner was emptied 1772ms
+     ✓ passes when the staged file is fine, even if the working tree is broken 3691ms
+ ✓ tests/guard-check.test.ts (4 tests) 2ms
  ✓ tests/verify-command.test.ts (6 tests) 4ms
- ✓ tests/pre-bash-hook.test.ts (5 tests) 231ms
- ✓ tests/commit-msg.test.ts (3 tests) 138ms
- ❯ tests/schema.test.ts (2 tests | 1 failed) 31ms
+ ✓ tests/pre-bash-hook.test.ts (5 tests) 787ms
+ ✓ tests/commit-msg.test.ts (3 tests) 191ms
+ ❯ tests/schema.test.ts (2 tests | 1 failed) 38ms
    ❯ ledger_entries constraints (2)
-     × rejects a second row with the same (source, event_id) 26ms
+     × rejects a second row with the same (source, event_id) 33ms
      ✓ rejects an amount outside the JS safe-integer range 4ms
- ✓ tests/money.test.ts (2 tests) 2ms
+ ✓ tests/money.test.ts (2 tests) 3ms
 
- Test Files  2 failed | 7 passed (9)
-      Tests  5 failed | 284 passed (289)
-   Start at  17:15:15
-   Duration  20.85s (tests 92%, import 6%, transform 1%)
+ Test Files  2 failed | 8 passed (10)
+      Tests  5 failed | 310 passed (315)
+   Start at  17:55:36
+   Duration  25.37s (tests 92%, import 6%, transform 2%, worker 1%)
 
-    Isolate  9 workers spawned · ~174ms startup each (spawn + environment, per file)
-             at least ~1.40s faster with isolate: false — reuses workers across files instead of one per file
+    Isolate  10 workers spawned · ~185ms startup each (spawn + environment, per file)
+             at least ~1.66s faster with isolate: false — reuses workers across files instead of one per file
 
 JSON report written to <scratch-copy>/vitest-result.json
 
