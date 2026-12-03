@@ -145,3 +145,14 @@ A throwaway prototype was built earlier, with its commits made after the code al
 
 - Branch `feat/idempotent-import`: `npm run check` green (23 tests in 5 files), `npm run prove-guards` PASS (12:48:18), gitleaks clean, every branch commit went through the real hooks, all commits carry the co-author trailer, and `main` still holds only the acceptance-criterion commit. Nothing was merged, no remote was added, nothing was pushed.
 - The builder stops here and does not review its own work. Next: the main agent runs the read-only reviewer subagent on `git diff main..feat/idempotent-import` with `.claude/agents/reviewer.md` and decides which findings go back to the builder.
+- Commit `bc2f95a` at 15:07:03. Pre-commit hook: 23 tests passed.
+
+### Review round 1 (reviewer subagent, then main agent)
+
+- The main agent ran the read-only reviewer subagent on `main..feat/idempotent-import` at `bc2f95a`. Verdict: **request changes**, 6 blocking and 17 non-blocking. The verbatim report is `docs/evidence/review-round-1-reviewer-report.md`.
+- The main agent triaged every finding (`docs/evidence/review-round-1.md`): accepted all blocking and 15 non-blocking, partly accepted N15 (the name-scan denylist itself contains the names, so it stays outside the repo), no action on N17. It recorded B5 (verify evidence was an excerpt, regenerated evidence restored with `git checkout`) as its own mistake, not the builder's.
+- B6 was checked by the main agent: every commit object in `.git/objects` was written 6 to 10 seconds after its commit date (the hook run), including `543a5db` and `b0d2783`, so the on-the-minute dates were not hand-set.
+
+### 15:18 Fixes for review round 1 (builder subagent)
+
+- Committed the two review files as their own step. Each accepted finding follows as its own commit through the real hook, with the finding ID in the subject. Where a fix adds or tightens a protection, the test or guard row is added first and shown red against the old behaviour.
