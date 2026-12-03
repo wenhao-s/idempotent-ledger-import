@@ -71,6 +71,7 @@ describe.each(READINGS)("autonomy line: skipping the gate, `:*` read as %s (revi
     ["git -C . push origin feat/x"],
     ['bash -c "git commit -n -m x"'],
     ["eval git commit --no-verify -m x"],
+    ["git commit --gpg-sign -n -m x"],
   ])("stops %s", (command) => {
     expect(STOPPED).toContain(decide(command, reading));
   });
@@ -79,6 +80,7 @@ describe.each(READINGS)("autonomy line: skipping the gate, `:*` read as %s (revi
     ["git commit -F msg.txt"],
     ['git commit -m "fix -n handling"'],
     ["git commit -am msg"],
+    ["git commit --gpg-sign=ABC123 -m x"],
     ['git commit -m "--no-verify is denied"'],
     ["git status --short"],
     ["npm run check"],

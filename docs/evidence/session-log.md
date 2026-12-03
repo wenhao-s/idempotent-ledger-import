@@ -331,3 +331,10 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - **Red, 16:29:51:** 14 failures: all 6 stop rows under both readings, plus the heredoc row. The heredoc row was a bug in the test evaluator, not the hook: `checkCommand` returned null for it, but the evaluator's `.*` did not match newlines, so a multi-line command matched no allow rule. Fixed by matching with the `s` flag.
 - Fix: `checkCommand` strips heredoc bodies (data, not commands), extracts every `$(…)`, backtick, `<(…)` and `>(…)` body outside single quotes, including inside double quotes, checks each recursively, and fails closed when one is unbalanced or nested more than 4 deep.
 - **Green, 16:30:25:** 161 autonomy tests.
+- Commit `88aba4c` at 16:30:37. Pre-commit hook (runner from the snapshot): 196 tests passed; gitleaks: no leaks.
+
+### 16:31 R2-B4: `--gpg-sign` takes no separate value (builder subagent)
+
+- Finding: `--gpg-sign` binds a value only through `=`, but the hook treated it as taking the next token, so `git commit --gpg-sign -n -m x` hid the `-n`.
+- Test first: stop row `git commit --gpg-sign -n -m x`, allow row `git commit --gpg-sign=ABC123 -m x`. **Red, 16:31:17:** the stop row failed under both readings.
+- Fix: removed `--gpg-sign` from the value-taking long options. **Green, 16:31:22.**

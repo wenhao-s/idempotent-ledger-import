@@ -73,7 +73,7 @@ const GATE_ENV = /^(SKIP_SIMPLE_GIT_HOOKS|SIMPLE_GIT_HOOKS_RC|GIT_CONFIG_PARAMET
 const COMMIT_VALUE_SHORT = new Set(["m", "F", "c", "C", "t"]);
 const COMMIT_VALUE_LONG = new Set([
   "--message", "--file", "--author", "--date", "--reuse-message", "--reedit-message", "--fixup",
-  "--squash", "--cleanup", "--template", "--trailer", "--pathspec-from-file", "--gpg-sign",
+  "--squash", "--cleanup", "--template", "--trailer", "--pathspec-from-file",
 ]);
 const GIT_GLOBAL_WITH_VALUE = new Set(["-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path", "--config-env"]);
 
