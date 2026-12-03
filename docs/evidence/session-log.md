@@ -370,3 +370,12 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - Finding: `STOPPED` accepted either layer, so removing one deny rule or one hook check stayed green for rows that both layers cover.
 - Weakness shown first, 16:39:25: with `Bash(git push*)` removed from the settings (temporary edit), the existing autonomy table stayed green (209 passed).
 - New section: 12 rows that both layers cover. For each, `checkCommand` alone must stop it, and the permission rules alone (hooks stripped) must deny it, under both readings. **Red, 16:39:39,** still without `git push*`: 6 failures (3 push rows × 2 readings). Settings restored: **green, 16:39:52** (245 autonomy tests).
+- Commit `d147c79` at 16:40:03. Pre-commit hook (runner from the snapshot): 285 tests passed; gitleaks: no leaks.
+
+### 16:41 R2-N4, part 2: guards for the new protections, and a faster guard proof (builder subagent)
+
+- Three new guards in `scripts/prove-guards.mjs`: `push-branch-regex` (the wrapper's branch pattern accepts anything; expected red: the "refuses the branch …" rows), `gate-skip-check` (the hook's `-n` check removed), `staged-snapshot-hook` (the hook body reverted to the round-1 `node scripts/pre-commit.mjs`; expected red: the emptied-runner and staged-fine cases).
+- The expected reds for `gate-skip-check` were set from a dry run: the mutation was applied in place temporarily, `tests/autonomy-line.test.ts` was run (8 failures: 4 rows × 2 readings), and the file was restored from a backup (`git diff` clean). Each of the 4 rows depends on that check alone; the others stay stopped by a deny pattern, the interpreter rule or the substitution path.
+- First run, 16:45:49: PASS with 8 guards and 285 tests, but it took 4 min 10 s.
+- Runtime: the restored run is a fresh unmodified copy, byte-identical for every guard, so it now runs once instead of once per guard. Baseline, restored and all guard runs execute 4 at a time (each has its own copy and database); results print in a fixed order. Second run: PASS, same reds, **1 min 27 s**.
+- `docs/rules.md` rows name the new guards.

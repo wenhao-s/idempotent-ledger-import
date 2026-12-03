@@ -1,25 +1,28 @@
 
  RUN  v5.1.2 <scratch-copy>
 
- ✓ tests/import.test.ts (12 tests) 106ms
- ✓ tests/autonomy-line.test.ts (115 tests) 8516ms
-   ✓ autonomy line: skipping the gate, `:*` read as legacy-prefix (review round 1, B3) (22)
-     ✓ stops eval git commit --no-verify -m x 323ms
- ✓ tests/lint-rules.test.ts (10 tests) 513ms
+ ✓ tests/autonomy-line.test.ts (245 tests) 7754ms
+ ✓ tests/import.test.ts (12 tests) 94ms
+ ✓ tests/lint-rules.test.ts (10 tests) 625ms
    ✓ custom lint rules (10)
-     ✓ blocks the DB driver outside the repository (imports-db-driver.ts) and names the fix 480ms
- ✓ tests/pre-commit-snapshot.test.ts (2 tests) 259ms
+     ✓ blocks the DB driver outside the repository (imports-db-driver.ts) and names the fix 565ms
+ ✓ tests/pre-commit-hook.test.ts (3 tests) 7571ms
+   ✓ pre-commit hook body (3)
+     ✓ fails when the staged file is broken, even if the working tree is fine 1956ms
+     ✓ still runs the staged gate when the working-tree runner was emptied 2048ms
+     ✓ passes when the staged file is fine, even if the working tree is broken 3566ms
+ ✓ tests/pre-bash-hook.test.ts (5 tests) 311ms
  ✓ tests/verify-command.test.ts (3 tests) 2ms
- ✓ tests/commit-msg.test.ts (3 tests) 144ms
- ✓ tests/schema.test.ts (2 tests) 28ms
+ ✓ tests/commit-msg.test.ts (3 tests) 176ms
+ ✓ tests/schema.test.ts (2 tests) 34ms
  ✓ tests/money.test.ts (2 tests) 2ms
 
- Test Files  8 passed (8)
-      Tests  149 passed (149)
-   Start at  15:59:06
-   Duration  12.21s (tests 88%, import 11%, transform 2%)
+ Test Files  9 passed (9)
+      Tests  285 passed (285)
+   Start at  16:46:19
+   Duration  19.34s (tests 93%, import 6%, transform 1%)
 
-    Isolate  8 workers spawned · ~116ms startup each (spawn + environment, per file)
-             at least ~809ms faster with isolate: false — reuses workers across files instead of one per file
+    Isolate  9 workers spawned · ~121ms startup each (spawn + environment, per file)
+             at least ~968ms faster with isolate: false — reuses workers across files instead of one per file
 
 JSON report written to <scratch-copy>/vitest-result.json

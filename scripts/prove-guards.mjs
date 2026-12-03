@@ -4,7 +4,7 @@
 // Mutations are applied to a scratch copy under .guard-proof/, never to the
 // sources, and each run gets its own throwaway database. Evidence is written
 // to docs/evidence/; nothing else in the working tree may change.
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -89,6 +89,56 @@ const GUARDS = [
     expectRed: ["returns 409 when only the description differs"],
   },
   {
+    id: "push-branch-regex",
+    title: "Push wrapper accepts any branch name",
+    change:
+      "Replace the feat/, fix/, docs/ pattern in planPush with one that matches anything, " +
+      "so npm run push would push main or a refspec-like name.",
+    mutations: [
+      {
+        file: "scripts/lib/autonomy.mjs",
+        from: "const PUSHABLE = /^(feat|fix|docs)\\/[a-z0-9][a-z0-9._-]*(\\/[a-z0-9][a-z0-9._-]*)*$/;",
+        to: "const PUSHABLE = /^.+$/;",
+      },
+    ],
+    expectRed: ["refuses the branch"],
+  },
+  {
+    id: "gate-skip-check",
+    title: "Hook no longer rejects -n in git commit flags",
+    change:
+      "Drop the check for -n inside a short-flag bundle of git commit. Rows that a deny pattern, the interpreter rule " +
+      "or nothing else also stops stay green; only the rows that depend on this check turn red.",
+    mutations: [
+      {
+        file: "scripts/lib/autonomy.mjs",
+        from: '          if (a[k] === "n") return "-n (--no-verify) skips the pre-commit gate. Fix the gate instead of bypassing it.";\n',
+        to: "",
+      },
+    ],
+    expectRed: [
+      "stops git commit -m msg -n",
+      "stops git commit -anm msg",
+      "stops git commit --gpg-sign -n -m x",
+      'stops git status "$(git commit -n -m x)"',
+    ],
+  },
+  {
+    id: "staged-snapshot-hook",
+    title: "Hook body runs the working-tree runner",
+    change:
+      "Replace the hook body that exports the index and runs the staged runner with `node scripts/pre-commit.mjs`, " +
+      "the round-1 body, which runs whatever the working tree holds.",
+    mutations: [
+      {
+        file: "package.json",
+        from: '"pre-commit": "rm -rf .pre-commit-snapshot && git checkout-index --all --prefix=.pre-commit-snapshot/ && node .pre-commit-snapshot/scripts/pre-commit.mjs"',
+        to: '"pre-commit": "node scripts/pre-commit.mjs"',
+      },
+    ],
+    expectRed: ["still runs the staged gate when the working-tree runner was emptied", "passes when the staged file is fine"],
+  },
+  {
     id: "safe-integer-check",
     title: "Safe-integer CHECK removed from the table",
     change:
@@ -157,15 +207,18 @@ async function runSuite(dir, label) {
   dbUrl.pathname = `/ledger_guard_${label.replace(/[^a-z0-9]/g, "_")}_test`;
   const dbName = assertDisposable(dbUrl.toString(), { requireSuffix: "_test" });
   const jsonFile = path.join(dir, "vitest-result.json");
-  const run = spawnSync(
-    path.join(root, "node_modules/.bin/vitest"),
-    ["run", "--reporter=default", "--reporter=json", `--outputFile.json=${jsonFile}`],
-    {
-      cwd: dir,
-      encoding: "utf8",
-      env: { ...process.env, TEST_DATABASE_URL: dbUrl.toString(), NO_COLOR: "1", FORCE_COLOR: "0", CI: "1" },
-    },
-  );
+  const run = await new Promise((resolve) => {
+    const child = spawn(
+      path.join(root, "node_modules/.bin/vitest"),
+      ["run", "--reporter=default", "--reporter=json", `--outputFile.json=${jsonFile}`],
+      { cwd: dir, env: { ...process.env, TEST_DATABASE_URL: dbUrl.toString(), NO_COLOR: "1", FORCE_COLOR: "0", CI: "1" } },
+    );
+    let stdout = "";
+    let stderr = "";
+    child.stdout.on("data", (d) => (stdout += d));
+    child.stderr.on("data", (d) => (stderr += d));
+    child.on("close", (status) => resolve({ status, stdout, stderr }));
+  });
   await dropDatabase(dbName);
   const output = `${run.stdout}${run.stderr}`.replaceAll(dir, "<scratch-copy>");
   let tests = [];
@@ -200,22 +253,48 @@ const sourceHashBefore = hashTree(COPIED);
 const statusBefore = statusOutsideEvidence();
 rmSync(scratch, { recursive: true, force: true });
 mkdirSync(path.join(evidenceDir, "guard-proof"), { recursive: true });
+for (const name of readdirSync(path.join(evidenceDir, "guard-proof"))) {
+  if (name.endsWith(".txt")) rmSync(path.join(evidenceDir, "guard-proof", name));
+}
 
 const results = [];
 let allOk = true;
 
-console.log("Baseline: unmodified copy must be green");
-const baseline = await runSuite(freshCopy("baseline"), "baseline");
+// Each run has its own scratch copy and database, so they can run side by
+// side; results are printed in a fixed order afterwards.
+const CONCURRENCY = Number(process.env.PROVE_GUARDS_CONCURRENCY ?? 4);
+async function pool(tasks) {
+  const results = new Array(tasks.length);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(CONCURRENCY, tasks.length) }, async () => {
+      while (next < tasks.length) {
+        const i = next++;
+        results[i] = await tasks[i]();
+      }
+    }),
+  );
+  return results;
+}
+const [baseline, restored, ...reds] = await pool([
+  () => runSuite(freshCopy("baseline"), "baseline"),
+  () => runSuite(freshCopy("restored"), "restored"),
+  ...GUARDS.map((guard) => () => {
+    const dir = freshCopy(guard.id);
+    for (const mutation of guard.mutations) applyMutation(dir, mutation);
+    return runSuite(dir, guard.id);
+  }),
+]);
+
+console.log(`Baseline: unmodified copy must be green (runs ${CONCURRENCY} at a time)`);
 const baselineGreen = baseline.exitCode === 0 && baseline.tests.length > 0 && baseline.tests.every((t) => t.status === "passed");
 writeFileSync(path.join(evidenceDir, "guard-proof/baseline-green.txt"), baseline.output);
 console.log(`  ${baselineGreen ? "GREEN" : "NOT GREEN"} (${baseline.tests.length} tests)`);
 allOk &&= baselineGreen;
 
-for (const guard of GUARDS) {
+for (const [index, guard] of GUARDS.entries()) {
   console.log(`\nGuard: ${guard.id} (${guard.title})`);
-  const dir = freshCopy(guard.id);
-  for (const mutation of guard.mutations) applyMutation(dir, mutation);
-  const red = await runSuite(dir, guard.id);
+  const red = reds[index];
   writeFileSync(path.join(evidenceDir, `guard-proof/${guard.id}-red.txt`), red.output);
 
   const failed = red.tests.filter((t) => t.status === "failed");
@@ -227,14 +306,17 @@ for (const guard of GUARDS) {
   for (const m of missing) console.log(`     expected red but passed: ${m}`);
   for (const t of unexpected) console.log(`     unexpected red: ${t.name}`);
 
-  const restored = await runSuite(freshCopy(guard.id), `${guard.id}_restored`);
-  const greenOk = restored.exitCode === 0 && restored.tests.length > 0 && restored.tests.every((t) => t.status === "passed");
-  writeFileSync(path.join(evidenceDir, `guard-proof/${guard.id}-restored-green.txt`), restored.output);
-  console.log(`  restored -> ${greenOk ? "GREEN" : "NOT GREEN"} (${restored.tests.length} tests)`);
-
-  results.push({ guard, red, failed, missing, unexpected, redOk, restored, greenOk });
-  allOk &&= redOk && greenOk;
+  results.push({ guard, red, failed, missing, unexpected, redOk });
+  allOk &&= redOk;
 }
+
+// Restoring means a fresh, unmodified copy, which is byte-identical for every
+// guard, so one restored run serves all of them.
+console.log("\nRestored: one fresh unmodified copy must be green");
+const greenOk = restored.exitCode === 0 && restored.tests.length > 0 && restored.tests.every((t) => t.status === "passed");
+writeFileSync(path.join(evidenceDir, "guard-proof/restored-green.txt"), restored.output);
+console.log(`  ${greenOk ? "GREEN" : "NOT GREEN"} (${restored.tests.length} tests)`);
+allOk &&= greenOk;
 
 const sourcesUnchanged = sourceHashBefore === hashTree(COPIED);
 const statusUnchanged = statusBefore === statusOutsideEvidence();
@@ -250,13 +332,15 @@ const lines = [
   `- Baseline (no changes): ${baselineGreen ? "green" : "NOT green"}, ${baseline.tests.length} tests.`,
   `- Sources unchanged after the run (sha256 of the copied sources, including package.json): ${sourcesUnchanged ? "yes" : "NO"}.`,
   `- \`git status\` outside docs/evidence/ unchanged after the run: ${statusUnchanged ? "yes" : "NO"}.`,
+  `- Restored (one fresh unmodified copy, byte-identical for every guard): ${greenOk ? "green" : "NOT green"}, ${restored.tests.length} tests. [Output](guard-proof/restored-green.txt)`,
   `- Overall: **${allOk ? "PASS" : "FAIL"}**`,
   "",
-  "| Guard removed | Expected red | Actually red | Restored |",
+  "Expected red counts test-name fragments; a fragment can match the same row under both readings of `:*`.",
+  "",
+  "| Guard removed | Expected red (fragments) | Actually red (tests) | Result |",
   "|---|---:|---:|---|",
   ...results.map(
-    (r) =>
-      `| \`${r.guard.id}\`: ${r.guard.title} | ${r.guard.expectRed.length} | ${r.failed.length}${r.redOk ? "" : " (mismatch)"} | ${r.greenOk ? `green, ${r.restored.tests.length} tests` : "NOT green"} |`,
+    (r) => `| \`${r.guard.id}\`: ${r.guard.title} | ${r.guard.expectRed.length} | ${r.failed.length} | ${r.redOk ? "as expected" : "MISMATCH"} |`,
   ),
   "",
 ];
@@ -267,7 +351,7 @@ for (const r of results) {
   if (r.unexpected.length) lines.push("", `Unexpected red: ${r.unexpected.map((t) => t.name).join("; ")}`);
   lines.push(
     "",
-    `Full output: [red](guard-proof/${r.guard.id}-red.txt), [restored green](guard-proof/${r.guard.id}-restored-green.txt)`,
+    `Full output: [red](guard-proof/${r.guard.id}-red.txt), [restored green](guard-proof/restored-green.txt)`,
     "",
   );
 }

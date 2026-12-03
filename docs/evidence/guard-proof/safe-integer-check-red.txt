@@ -1,27 +1,29 @@
 
  RUN  v5.1.2 <scratch-copy>
 
- ✓ tests/import.test.ts (12 tests) 109ms
- ✓ tests/autonomy-line.test.ts (115 tests) 6720ms
- ✓ tests/lint-rules.test.ts (10 tests) 472ms
+ ✓ tests/autonomy-line.test.ts (245 tests) 13334ms
+ ✓ tests/import.test.ts (12 tests) 91ms
+ ✓ tests/lint-rules.test.ts (10 tests) 940ms
    ✓ custom lint rules (10)
-     ✓ blocks the DB driver outside the repository (imports-db-driver.ts) and names the fix 440ms
- ✓ tests/pre-commit-snapshot.test.ts (2 tests) 372ms
- ✓ tests/verify-command.test.ts (3 tests) 3ms
- ✓ tests/commit-msg.test.ts (3 tests) 223ms
- ❯ tests/schema.test.ts (2 tests | 1 failed) 43ms
+     ✓ blocks the DB driver outside the repository (imports-db-driver.ts) and names the fix 904ms
+ ✓ tests/pre-commit-hook.test.ts (3 tests) 4619ms
+   ✓ pre-commit hook body (3)
+     ✓ fails when the staged file is broken, even if the working tree is fine 1572ms
+     ✓ still runs the staged gate when the working-tree runner was emptied 1197ms
+     ✓ passes when the staged file is fine, even if the working tree is broken 1849ms
+ ✓ tests/pre-bash-hook.test.ts (5 tests) 312ms
+ ✓ tests/verify-command.test.ts (3 tests) 2ms
+ ✓ tests/commit-msg.test.ts (3 tests) 238ms
+ ❯ tests/schema.test.ts (2 tests | 1 failed) 44ms
    ❯ ledger_entries constraints (2)
-     ✓ rejects a second row with the same (source, event_id) 28ms
+     ✓ rejects a second row with the same (source, event_id) 29ms
      × rejects an amount outside the JS safe-integer range 14ms
  ✓ tests/money.test.ts (2 tests) 2ms
 
- Test Files  1 failed | 7 passed (8)
-      Tests  1 failed | 148 passed (149)
-   Start at  16:01:14
-   Duration  10.82s (tests 84%, import 14%, transform 2%)
-
-    Isolate  8 workers spawned · ~135ms startup each (spawn + environment, per file)
-             at least ~943ms faster with isolate: false — reuses workers across files instead of one per file
+ Test Files  1 failed | 8 passed (9)
+      Tests  1 failed | 284 passed (285)
+   Start at  16:47:20
+   Duration  22.66s (tests 93%, import 5%, transform 1%)
 
 JSON report written to <scratch-copy>/vitest-result.json
 
