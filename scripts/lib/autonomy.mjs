@@ -102,7 +102,7 @@ export function writesThroughRedirect(command) {
   return false;
 }
 
-const OUTPUT_FLAG = /^(--output(-file|-dir|-directory)?|--outputFile|--outfile|--out-file)(=|$)/i;
+const OUTPUT_FLAG = /^(--output(-file|-dir|-directory)?|--outputFile|--outfile|--out-file)(=|\.|$)/i;
 
 function checkGit(args) {
   let i = 0;

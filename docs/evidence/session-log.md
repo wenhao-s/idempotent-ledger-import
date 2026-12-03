@@ -481,3 +481,8 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - Moved the check into `scripts/lib/guard-check.mjs` (`evaluateGuard`), first with the old logic, and wrote `tests/guard-check.test.ts`. **Red, 17:44:05:** 2 failures. A fragment naming two tests with only one red passed under the old logic, and the old logic produced no expected set.
 - Fix: the expected set is every baseline test whose name contains a fragment. All of it must be red, nothing else may be, and a fragment that names no baseline test fails. prove-guards prints "expected N (k fragments)", and `guard-proof.md` shows the same. **Green, 17:44:26.**
 - Wording corrected: README item 2 and `docs/rules.md` describe the new check (and say what it was before). This log's 16:57 and 17:14 entries are annotated: their counts were right, but the old script did not establish them. The round-1 entries' "exactly as expected" stand, because there each fragment named exactly one test.
+- Commit `f409947` at 17:44:58. Pre-commit hook (runner from the snapshot): 311 tests passed; gitleaks (ghcr image): no leaks.
+
+### 17:45 R3-N5: `--outputFile.json=` (builder subagent)
+
+- Row `npm run test -- --outputFile.json=scripts/pre-commit.mjs` added first: red under both readings (the output-flag pattern required `=` or end of word). Fix: `(=|\.|$)`. Green. Times are in the command output above this entry's commit.

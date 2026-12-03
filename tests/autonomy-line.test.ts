@@ -131,6 +131,7 @@ describe.each(READINGS)("autonomy line: no file writes through allowed commands,
   it.each([
     ["npm run lint -- -o scripts/pre-commit.mjs"],
     ["npm run test -- --outputFile=scripts/pre-commit.mjs"],
+    ["npm run test -- --outputFile.json=scripts/pre-commit.mjs"],
     ["git diff --output=scripts/pre-commit.mjs HEAD HEAD"],
     ["git log -0 --output=scripts/pre-commit.mjs"],
     ["git diff HEAD HEAD > scripts/pre-commit.mjs"],
