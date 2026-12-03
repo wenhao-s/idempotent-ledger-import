@@ -10,7 +10,11 @@ export function toYen(value: number): Yen {
   return value as Yen;
 }
 
-/** Postgres returns bigint as a string; parse it without going through floats. */
+/**
+ * Postgres returns bigint as a string. Parse it with BigInt and check the range
+ * before converting, so an amount a JS number cannot hold is an error instead
+ * of a silently rounded value.
+ */
 export function yenFromBigintColumn(value: string): Yen {
   const parsed = BigInt(value);
   if (parsed > BigInt(Number.MAX_SAFE_INTEGER) || parsed < BigInt(Number.MIN_SAFE_INTEGER)) {

@@ -10,6 +10,7 @@ describe("money", () => {
 
   it("parses bigint columns without silent precision loss", () => {
     expect(yenFromBigintColumn("9007199254740991")).toBe(Number.MAX_SAFE_INTEGER);
-    expect(() => yenFromBigintColumn("9007199254740993")).toThrow(RangeError);
+    expect(() => yenFromBigintColumn("9007199254740993")).toThrow(/outside the safe-integer range/);
+    expect(() => yenFromBigintColumn("-9007199254740993")).toThrow(/outside the safe-integer range/);
   });
 });

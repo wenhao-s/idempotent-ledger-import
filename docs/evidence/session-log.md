@@ -229,3 +229,10 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - Fix: restored `toFixed`; the driver rule is now a pattern covering subpaths, plus `no-restricted-syntax` selectors for `import()` and `require()`. **Green, 15:41:48:** 10 lint tests.
 - N4: the two new fixtures passed with the current config, so their settings were removed temporarily to show they bite. **Red, 15:42:03:** both failed with `no-unlimited-disable` and `reportUnusedDisableDirectives` off; green again after restoring.
 - `docs/rules.md` tier-2 rows updated, two rows added.
+- Commit `0da3268` at 15:42:36. Pre-commit hook: 147 tests passed.
+
+### 15:42 N5: the money range check (builder subagent)
+
+- Weakness shown first (15:42–15:43): with the range check in `yenFromBigintColumn` removed (temporary edit), the existing test stayed green, because `toYen` throws a `RangeError` for `2^53` anyway.
+- Tightened the test to expect the range check's own message, for both signs. **Red, 15:43:** 1 failure with the check still removed. Restored the check: green.
+- The comment "without going through floats" contradicted the `Number()` call; reworded to say what the code does (BigInt, range check, then convert).
