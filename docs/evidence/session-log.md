@@ -385,3 +385,8 @@ A throwaway prototype was built earlier, with its commits made after the code al
 
 - Weakness shown first: with the round-1 `verify.md` swapped in temporarily (it allowed `Bash(docker run *)`), the old wildcard test passed.
 - New tests: the allowed tools must equal an explicit list (`Bash(npm run verify)`), and no rule may end in a wildcard, multi-word rules included (`/^Bash\([^*]+ \*\)$/`). **Red, 16:48:51,** against the round-1 file: 3 failures (with the R2-B2 test). Current file restored: green.
+- Commit `a229566` at 16:49:02. Pre-commit hook (runner from the snapshot): 286 tests passed; gitleaks: no leaks.
+
+### 16:50 R2-N7: no wording presents branch protection as active (builder subagent)
+
+- `CONTRIBUTING.md` ("`main` is protected") and two places in `docs/rules.md` (the autonomy-line enforcer, the known-gap paragraph) now say "planned: owner sets on first push", and name the local layers as early stops. Until branch protection exists, a spelling the local layers miss is a residual risk. Docs only; no red applies. The README diagram line "main is protected" is the author's wording from the brief and was left as is.

@@ -12,7 +12,10 @@ touch a protection (the unique constraint, the CHECK, request validation).
 
 ## Branches
 
-- `main` is protected. Work happens on `feat/*`, `fix/*` or `docs/*` branches.
+- `main` is to be protected on the hosted repo (planned: the owner sets it on the
+  first push). Until then the early stops are local: the push wrapper, the
+  PreToolUse hook and the permission list. Work happens on `feat/*`, `fix/*` or
+  `docs/*` branches.
 - An agent may push those branches, only through `npm run push`
   (`scripts/push-branch.mjs`: the current branch, to the same name, no flags).
   Merging to `main` and deploying are done by a human.

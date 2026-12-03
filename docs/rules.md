@@ -57,7 +57,7 @@ Every rule has an enforcer and a proof that the enforcer actually fires. A rule 
 | A human merges; nothing touching money auto-merges | Branch protection on the hosted `main` (required PR review; planned: owner sets on first push); PR template |
 | Evidence before diffs | `.github/pull_request_template.md` checklist; `/verify` command |
 | The agent gets instant feedback | `.claude/settings.json` PostToolUse hook runs ESLint on the edited file and `tsc --noEmit` |
-| Autonomy line: an agent may push unprotected branches; merging to `main` and deploying are done by a human | Server-side branch protection on `main`; `.claude/settings.json` as an early stop (below) |
+| Autonomy line: an agent may push unprotected branches; merging to `main` and deploying are done by a human | Server-side branch protection on `main` (planned: owner sets on first push); until then the early stops below: `npm run push`, the PreToolUse hook, `.claude/settings.json` |
 
 ### The autonomy line in detail
 
@@ -76,4 +76,4 @@ The control is meant to be **server-side branch protection on `main`**: required
 
 **Why `git commit` is allowed, not "ask".** In a commit-as-you-go workflow, a prompt on every commit trains people to click yes without reading. The control on a commit is the pre-commit hook: it runs the full `npm run check` on the staged snapshot (since review round 1; before that it ran on the working tree, and until round 2 the runner itself came from the working tree), then gitleaks on the staged changes, and the commit-msg hook checks the subject. A commit stays local and is easy to undo. So commits are allowed, and the ways to skip the hook are denied instead. CI reruns the same gate, because hooks can still be skipped locally (for example via `core.hooksPath`).
 
-Known gap: permission rules match command patterns, so a differently spelled command can slip past them. That is acceptable only because they are not the control: branch protection on `main` is, and CI reruns the gate on every pull request.
+Known gap: permission rules match command patterns, so a differently spelled command can slip past them. That is acceptable only because they are not meant to be the control: branch protection on `main` is (planned: owner sets on first push), and CI reruns the gate on every pull request. Until branch protection exists, a spelling the local layers miss is a residual risk.
