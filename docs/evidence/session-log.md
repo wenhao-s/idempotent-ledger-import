@@ -1,0 +1,37 @@
+# Session log
+
+A factual log of how this repo was built, written during the work, not afterwards. Times are local (JST, +0900). Each entry says which agent did what. The commit list itself is in `git log`; this log adds what `git log` cannot show: gate results before each commit, red runs, and who decided what.
+
+Agents in this run:
+
+- **Main agent** (coordinator): hands out scoped tasks, checks the results against the gates, and decides what goes back to a subagent.
+- **Builder subagent**: writes the code, tests and docs on the feature branch and commits step by step.
+- **Reviewer subagent**: read-only review of the branch diff, using `.claude/agents/reviewer.md`.
+- **Human** (the author): owns the plan and the acceptance criterion, pushes, opens the PR and merges.
+
+Model note: in this run every agent used Claude Opus 5.5 because the budget allowed it. With a tighter budget, a team would route by task (see the README, "Multi-agent workflow").
+
+A throwaway prototype was built earlier, with its commits made after the code already existed. It was moved aside and used only as reference material for code and configs. None of its history is reused here.
+
+## 2026-12-03
+
+### 12:25 Setup (builder subagent)
+
+- Moved the prototype aside (`idempotent-ledger-import` -> `idempotent-ledger-import-prototype`), not deleted. Its Postgres container was already stopped (`Exited`).
+- `git init -b main` in a new, empty directory.
+
+### 12:25 Acceptance criterion on `main` (builder subagent, from the author's plan)
+
+- Wrote `docs/acceptance.md` (criterion, mock data, expected status codes) and a README stub. The criterion and mock data come from the author's prep plan; the builder wrote them down as a table.
+- Committed to `main` at 12:25:24 as `docs: define the acceptance criterion before any code`. No hooks existed yet; this is the only commit made without the gate.
+- Created branch `feat/idempotent-import`. All later commits are on this branch. `main` stays at that single commit.
+
+### 12:26 Scaffold (builder subagent)
+
+- Next.js 16 + TypeScript 6 + ESLint + Vitest; `docker-compose.yml` with `postgres:17-alpine` on port 54329; `.env.example`.
+- Git hooks via `simple-git-hooks` (`npm run prepare`): pre-commit = `npm run check`, commit-msg = `scripts/check-commit-msg.mjs`. From here on every commit goes through both hooks.
+- First test: `tests/commit-msg.test.ts`, which shows the commit-msg checker accepts a Conventional Commit and rejects a free-form subject.
+- `npm ci` installed the hooks (`.git/hooks/pre-commit` runs `npm run check`). `npm run db:up` started Postgres; Docker Compose reused the stopped container from the prototype, because both directories give the same Compose project name. The tests create and drop their own database, so no prototype data takes part.
+- Gate before commit, 12:27:58: `npm run check` green (typecheck, lint, 1 test file, 3 tests).
+- **Red, 12:28:18:** first commit attempt used the subject `scaffold the project`. The pre-commit gate passed (3 tests), then the commit-msg hook rejected it: `Commit subject is not a Conventional Commit` (exit 1). Nothing was committed. This shows the hook live, not only its unit test.
+- Green: retried with `chore: scaffold Next.js, TypeScript, local Postgres and git hooks`.
