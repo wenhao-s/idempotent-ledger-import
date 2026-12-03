@@ -26,11 +26,11 @@ Green tests mean nothing if they would pass anyway. `npm run prove-guards` remov
 
 | Protection removed | Expected red | Actually red | Restored |
 |---|---:|---:|---|
-| Unique constraint and its `ON CONFLICT` clause | 5 | 5 | green, 147 tests |
-| Unique constraint only (insert code unchanged) | 7 | 7 | green, 147 tests |
-| Integer validation in the API | 2 | 2 | green, 147 tests |
-| Payload comparison (description dropped) | 1 | 1 | green, 147 tests |
-| Safe-integer `CHECK` on the table | 1 | 1 | green, 147 tests |
+| Unique constraint and its `ON CONFLICT` clause | 5 | 5 | green, 149 tests |
+| Unique constraint only (insert code unchanged) | 7 | 7 | green, 149 tests |
+| Integer validation in the API | 2 | 2 | green, 149 tests |
+| Payload comparison (description dropped) | 1 | 1 | green, 149 tests |
+| Safe-integer `CHECK` on the table | 1 | 1 | green, 149 tests |
 
 With the constraint gone, 20 concurrent identical deliveries produce 20 rows instead of 1 (`expected [ 201, 201, … ] to have a length of 1 but got 20`). With only the constraint gone, every import errors instead of silently duplicating: the insert fails closed. An unexpected red also fails the run. The script writes only `docs/evidence/`; it hashes the sources (including `package.json`) and compares `git status` outside `docs/evidence/` before and after.
 

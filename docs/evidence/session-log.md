@@ -281,3 +281,10 @@ A throwaway prototype was built earlier, with its commits made after the code al
 ### 15:58 N15: name-scan result line (builder subagent)
 
 - Partly accepted by the main agent: the scan script and its denylist stay outside the repo, because the denylist contains the names it keeps out. Committed only the result line, `docs/evidence/name-scan.txt`: 86 files in the working tree, all 33 commits up to `840f082` (contents, messages, author and committer), branch names and the draft report, 0 hits. Raw matches inside base64 (lockfile integrity hashes, the report's embedded screenshot) are filtered as noise, as before.
+- Commit `3b55085` at 15:58:21. Pre-commit hook (staged snapshot): 149 tests passed; gitleaks: no leaks.
+
+### 15:58 Full /verify after review round 1 (builder subagent)
+
+- `npm run verify` started 15:58:48 at `3b55085`, finished 16:01:47: `VERIFY: PASS`. `npm run check` 149 tests in 8 files; `npm run prove-guards` baseline green (149), all 5 guards red exactly as expected (5, 7, 2, 1, 1) and restored green, sources unchanged, `git status` outside `docs/evidence/` unchanged, PASS; gitleaks `dir` no leaks; gitleaks `git` 34 commits, no leaks; `git status --short` shows only the regenerated guard-proof evidence. Full output: `docs/evidence/verify-latest.txt` (committed with this entry, unedited).
+- README guard table updated to this run (149 tests). `docs/evidence/commit-times.md` regenerated over 34 commits.
+- Branch ready for the next review. The builder does not review its own fixes.

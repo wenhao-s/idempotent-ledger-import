@@ -1,22 +1,25 @@
 
  RUN  v5.1.2 <scratch-copy>
 
- ✓ tests/import.test.ts (12 tests) 120ms
- ✓ tests/autonomy-line.test.ts (115 tests) 7175ms
- ✓ tests/lint-rules.test.ts (10 tests) 545ms
+ ✓ tests/import.test.ts (12 tests) 106ms
+ ✓ tests/autonomy-line.test.ts (115 tests) 8516ms
+   ✓ autonomy line: skipping the gate, `:*` read as legacy-prefix (review round 1, B3) (22)
+     ✓ stops eval git commit --no-verify -m x 323ms
+ ✓ tests/lint-rules.test.ts (10 tests) 513ms
    ✓ custom lint rules (10)
-     ✓ blocks the DB driver outside the repository (imports-db-driver.ts) and names the fix 508ms
+     ✓ blocks the DB driver outside the repository (imports-db-driver.ts) and names the fix 480ms
+ ✓ tests/pre-commit-snapshot.test.ts (2 tests) 259ms
  ✓ tests/verify-command.test.ts (3 tests) 2ms
- ✓ tests/commit-msg.test.ts (3 tests) 147ms
- ✓ tests/schema.test.ts (2 tests) 32ms
+ ✓ tests/commit-msg.test.ts (3 tests) 144ms
+ ✓ tests/schema.test.ts (2 tests) 28ms
  ✓ tests/money.test.ts (2 tests) 2ms
 
- Test Files  7 passed (7)
-      Tests  147 passed (147)
-   Start at  15:45:09
-   Duration  10.15s (tests 88%, import 10%, transform 2%)
+ Test Files  8 passed (8)
+      Tests  149 passed (149)
+   Start at  15:59:06
+   Duration  12.21s (tests 88%, import 11%, transform 2%)
 
-    Isolate  7 workers spawned · ~108ms startup each (spawn + environment, per file)
-             at least ~651ms faster with isolate: false — reuses workers across files instead of one per file
+    Isolate  8 workers spawned · ~116ms startup each (spawn + environment, per file)
+             at least ~809ms faster with isolate: false — reuses workers across files instead of one per file
 
 JSON report written to <scratch-copy>/vitest-result.json

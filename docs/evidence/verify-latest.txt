@@ -1,8 +1,8 @@
 # Output of `npm run verify` (scripts/verify.mjs), unedited except: the repo path is shown as <repo>, colour codes removed.
-# Started 2026-12-03T06:35:33.390Z on feat/idempotent-import at 150f574 (21 commits in the repo). Node v26.7.0.
+# Started 2026-12-03T06:58:48.948Z on feat/idempotent-import at 3b55085 (34 commits in the repo). Node v26.7.0.
 
 $ npm run db:up
-# started 2026-12-03T06:35:33.581Z, exit 0
+# started 2026-12-03T06:58:49.108Z, exit 0
 
 > idempotent-ledger-import@0.1.0 db:up
 > docker compose up -d --wait db
@@ -12,7 +12,7 @@ $ npm run db:up
  Container idempotent-ledger-import-db-1 Healthy
 
 $ npm run check
-# started 2026-12-03T06:35:34.678Z, exit 0
+# started 2026-12-03T06:58:50.309Z, exit 0
 
 > idempotent-ledger-import@0.1.0 check
 > npm run typecheck && npm run lint && npm run test
@@ -33,22 +33,22 @@ $ npm run check
  RUN  v5.1.2 <repo>
 
 
- Test Files  7 passed (7)
-      Tests  141 passed (141)
-   Start at  15:35:37
-   Duration  10.10s (tests 96%, import 3%)
+ Test Files  8 passed (8)
+      Tests  149 passed (149)
+   Start at  15:58:54
+   Duration  10.02s (tests 93%, import 5%, transform 1%, worker 1%)
 
-    Isolate  7 workers spawned · ~109ms startup each (spawn + environment, per file)
-             at least ~654ms faster with isolate: false — reuses workers across files instead of one per file
+    Isolate  8 workers spawned · ~121ms startup each (spawn + environment, per file)
+             at least ~849ms faster with isolate: false — reuses workers across files instead of one per file
 
 $ npm run prove-guards
-# started 2026-12-03T06:35:48.037Z, exit 0
+# started 2026-12-03T06:59:04.777Z, exit 0
 
 > idempotent-ledger-import@0.1.0 prove-guards
 > node scripts/prove-guards.mjs
 
 Baseline: unmodified copy must be green
-  GREEN (141 tests)
+  GREEN (149 tests)
 
 Guard: unique-constraint (Database no longer enforces idempotency)
   removed  -> 5 red; expected 5: OK
@@ -58,11 +58,11 @@ Guard: unique-constraint (Database no longer enforces idempotency)
           AssertionError: expected [ 201, 201, 201, 201, 201, 201, …(14) ] to have a length of 1 but got 20
      red: POST /api/import returns 409 for the same key with a different amount and keeps the original row
           AssertionError: expected 201 to be 409 // Object.is equality
-     red: POST /api/import returns 409 when only the description differs
+     red: POST /api/import returns 409 when only the description differs and keeps the original row
           AssertionError: expected 201 to be 409 // Object.is equality
      red: ledger_entries constraints rejects a second row with the same (source, event_id)
           Error: promise resolved "Result{ command: 'INSERT', …(9) }" instead of rejecting
-  restored -> GREEN (141 tests)
+  restored -> GREEN (149 tests)
 
 Guard: unique-constraint-only (Unique constraint dropped, insert code unchanged)
   removed  -> 7 red; expected 7: OK
@@ -76,11 +76,11 @@ Guard: unique-constraint-only (Unique constraint dropped, insert code unchanged)
           error: there is no unique or exclusion constraint matching the ON CONFLICT specification
      red: POST /api/import returns 409 for the same key with a different amount and keeps the original row
           error: there is no unique or exclusion constraint matching the ON CONFLICT specification
-     red: POST /api/import returns 409 when only the description differs
+     red: POST /api/import returns 409 when only the description differs and keeps the original row
           error: there is no unique or exclusion constraint matching the ON CONFLICT specification
      red: ledger_entries constraints rejects a second row with the same (source, event_id)
           Error: promise resolved "Result{ command: 'INSERT', …(9) }" instead of rejecting
-  restored -> GREEN (141 tests)
+  restored -> GREEN (149 tests)
 
 Guard: request-validation (Integer validation removed from the API)
   removed  -> 2 red; expected 2: OK
@@ -88,35 +88,41 @@ Guard: request-validation (Integer validation removed from the API)
           error: invalid input syntax for type bigint: "100.5"
      red: POST /api/import rejects an amount above 2^53 - 1 with 400 and records nothing
           error: new row for relation "ledger_entries" violates check constraint "ledger_entries_amount_yen_safe_integer"
-  restored -> GREEN (141 tests)
+  restored -> GREEN (149 tests)
+
+Guard: payload-comparison (Duplicate check compares the amount only)
+  removed  -> 1 red; expected 1: OK
+     red: POST /api/import returns 409 when only the description differs and keeps the original row
+          AssertionError: expected 200 to be 409 // Object.is equality
+  restored -> GREEN (149 tests)
 
 Guard: safe-integer-check (Safe-integer CHECK removed from the table)
   removed  -> 1 red; expected 1: OK
      red: ledger_entries constraints rejects an amount outside the JS safe-integer range
           Error: promise resolved "Result{ command: 'INSERT', …(9) }" instead of rejecting
-  restored -> GREEN (141 tests)
+  restored -> GREEN (149 tests)
 
-Working tree untouched: yes
+Sources unchanged: yes; git status outside docs/evidence/ unchanged: yes
 Evidence: docs/evidence/guard-proof.md
 PROVE-GUARDS: PASS
 
 $ docker run --rm -v <repo>:/repo -w /repo ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:691af3c7c5a48b16f187ce3446d5f194838f91238f27270ed36eef6359a574d9 dir --redact --no-banner --no-color /repo
-# started 2026-12-03T06:37:53.209Z, exit 0
-6:37AM INF scanned ~616796 bytes (616.80 KB) in 555ms
-6:37AM INF no leaks found
+# started 2026-12-03T07:01:37.878Z, exit 0
+7:01AM INF scanned ~498244 bytes (498.24 KB) in 255ms
+7:01AM INF no leaks found
 
 $ docker run --rm -v <repo>:/repo -w /repo ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:691af3c7c5a48b16f187ce3446d5f194838f91238f27270ed36eef6359a574d9 git --redact --no-banner --no-color /repo
-# started 2026-12-03T06:37:54.005Z, exit 0
-6:38AM INF 21 commits scanned.
-6:38AM INF scanned ~325250 bytes (325.25 KB) in 7.9s
-6:38AM INF no leaks found
+# started 2026-12-03T07:01:38.369Z, exit 0
+7:01AM INF 34 commits scanned.
+7:01AM INF scanned ~405326 bytes (405.33 KB) in 8.73s
+7:01AM INF no leaks found
 
 $ git status --short
-# started 2026-12-03T06:38:02.114Z, exit 0
- M .claude/commands/verify.md
- M .claude/settings.json
+# started 2026-12-03T07:01:47.255Z, exit 0
  M docs/evidence/guard-proof.md
  M docs/evidence/guard-proof/baseline-green.txt
+ M docs/evidence/guard-proof/payload-comparison-red.txt
+ M docs/evidence/guard-proof/payload-comparison-restored-green.txt
  M docs/evidence/guard-proof/request-validation-red.txt
  M docs/evidence/guard-proof/request-validation-restored-green.txt
  M docs/evidence/guard-proof/safe-integer-check-red.txt
@@ -125,10 +131,5 @@ $ git status --short
  M docs/evidence/guard-proof/unique-constraint-only-restored-green.txt
  M docs/evidence/guard-proof/unique-constraint-red.txt
  M docs/evidence/guard-proof/unique-constraint-restored-green.txt
- M package.json
- M scripts/prove-guards.mjs
- M tests/helpers/permissions.ts
-?? docs/evidence/verify-latest.txt
-?? scripts/verify.mjs
 
 VERIFY: PASS

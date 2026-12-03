@@ -1,12 +1,12 @@
 
  RUN  v5.1.2 <scratch-copy>
 
- ❯ tests/import.test.ts (12 tests | 1 failed) 114ms
+ ❯ tests/import.test.ts (12 tests | 1 failed) 106ms
    ❯ POST /api/import (12)
-     ✓ records a first delivery and returns 201 57ms
-     ✓ records all three mock transactions; the key is (source, event_id), not event_id alone 6ms
+     ✓ records a first delivery and returns 201 46ms
+     ✓ records all three mock transactions; the key is (source, event_id), not event_id alone 7ms
      ✓ treats a sequential duplicate as a no-op and returns 200 with the stored row 5ms
-     ✓ records 20 concurrent identical deliveries exactly once 19ms
+     ✓ records 20 concurrent identical deliveries exactly once 20ms
      ✓ returns 409 for the same key with a different amount and keeps the original row 6ms
      × returns 409 when only the description differs and keeps the original row 6ms
      ✓ rejects a non-integer amount with 400 and records nothing 3ms
@@ -15,22 +15,23 @@
      ✓ rejects a missing event_id with 400 and records nothing 2ms
      ✓ rejects an unknown field with 400 and records nothing 2ms
      ✓ rejects a body that is not JSON with 400 and records nothing 2ms
- ✓ tests/autonomy-line.test.ts (115 tests) 7771ms
- ✓ tests/lint-rules.test.ts (10 tests) 409ms
+ ✓ tests/autonomy-line.test.ts (115 tests) 12149ms
+ ✓ tests/lint-rules.test.ts (10 tests) 1327ms
    ✓ custom lint rules (10)
-     ✓ blocks the DB driver outside the repository (imports-db-driver.ts) and names the fix 376ms
+     ✓ blocks the DB driver outside the repository (imports-db-driver.ts) and names the fix 1265ms
+ ✓ tests/pre-commit-snapshot.test.ts (2 tests) 447ms
  ✓ tests/verify-command.test.ts (3 tests) 2ms
- ✓ tests/commit-msg.test.ts (3 tests) 146ms
- ✓ tests/schema.test.ts (2 tests) 31ms
+ ✓ tests/commit-msg.test.ts (3 tests) 155ms
+ ✓ tests/schema.test.ts (2 tests) 28ms
  ✓ tests/money.test.ts (2 tests) 2ms
 
- Test Files  1 failed | 6 passed (7)
-      Tests  1 failed | 146 passed (147)
-   Start at  15:46:42
-   Duration  10.43s (tests 89%, import 9%, transform 2%)
+ Test Files  1 failed | 7 passed (8)
+      Tests  1 failed | 148 passed (149)
+   Start at  16:00:44
+   Duration  17.52s (tests 89%, import 9%, transform 2%)
 
-    Isolate  7 workers spawned · ~102ms startup each (spawn + environment, per file)
-             at least ~612ms faster with isolate: false — reuses workers across files instead of one per file
+    Isolate  8 workers spawned · ~156ms startup each (spawn + environment, per file)
+             at least ~1.09s faster with isolate: false — reuses workers across files instead of one per file
 
 JSON report written to <scratch-copy>/vitest-result.json
 
