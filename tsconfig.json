@@ -41,6 +41,7 @@
   "exclude": [
     "node_modules",
     "tests/fixtures/**",
-    ".guard-proof"
+    ".guard-proof",
+    ".pre-commit-snapshot"
   ]
 }

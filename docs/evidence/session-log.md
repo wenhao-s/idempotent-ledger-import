@@ -252,3 +252,11 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - README walkthrough table and `docs/rules.md` gain the guard.
 - Commit `6a4fd77` at 15:47:59. Pre-commit hook: 147 tests passed.
 - Correction to the N6 entry: the README table edit in that step did not apply (an unchecked string replace in the builder's edit script), so `6a4fd77` changed only `docs/rules.md`, not the README. Fixed in the next commit: the walkthrough table now lists five guards with 147 tests.
+- Commit `3b3187a` at 15:49:49. Pre-commit hook: 147 tests passed.
+
+### 15:50 N12: pre-commit checks the staged snapshot (builder subagent)
+
+- `scripts/lib/snapshot.mjs` exports the index with `git checkout-index --all` to `.pre-commit-snapshot/` (inside the repo, so it resolves the root `node_modules`; gitignored and lint-/tsc-ignored). `scripts/pre-commit.mjs` runs `npm run check` there, removes the snapshot, then runs gitleaks `git --pre-commit --staged` with the pinned image (the second half of N10). `package.json` points the `simple-git-hooks` pre-commit at it. `tests/pre-commit-snapshot.test.ts` uses a throwaway git repo: the export holds the staged version, not a broken unstaged edit or an untracked file, and still holds a broken staged file. One lint error on the way (`no-useless-assignment`), fixed; gate green at 15:53:04, 149 tests.
+- Live check, with a deliberately broken untracked file `src/ledger/tmp-unstaged-broken.ts` (a type error) in the working tree and only the N12 files staged:
+  - **Red, 15:53:20**, old hook still installed (`npm run check` on the working tree): the commit was rejected with `error TS2322` in the untracked file, which was not part of the commit.
+  - Then `npx simple-git-hooks` installed the new hook from `package.json`, and the same commit was retried with this entry staged. Its result is recorded in the next entry.

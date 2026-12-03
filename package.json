@@ -24,7 +24,7 @@
     "prepare": "simple-git-hooks"
   },
   "simple-git-hooks": {
-    "pre-commit": "npm run check",
+    "pre-commit": "node scripts/pre-commit.mjs",
     "commit-msg": "node scripts/check-commit-msg.mjs \"$1\""
   },
   "dependencies": {

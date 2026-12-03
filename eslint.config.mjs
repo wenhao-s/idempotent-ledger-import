@@ -40,7 +40,7 @@ export const ledgerRules = {
 
 export default tseslint.config(
   {
-    ignores: [".next/**", "node_modules/**", "next-env.d.ts", "tests/fixtures/**", ".guard-proof/**", "docs/**"],
+    ignores: [".next/**", "node_modules/**", "next-env.d.ts", "tests/fixtures/**", ".guard-proof/**", ".pre-commit-snapshot/**", "docs/**"],
   },
   js.configs.recommended,
   tseslint.configs.recommended,

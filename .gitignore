@@ -22,3 +22,6 @@ coverage/
 
 # guard-proof scratch copies
 .guard-proof/
+
+# pre-commit staged snapshot
+.pre-commit-snapshot/
