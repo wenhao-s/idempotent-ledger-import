@@ -77,3 +77,15 @@ The control is meant to be **server-side branch protection on `main`**: required
 **Why `git commit` is allowed, not "ask".** In a commit-as-you-go workflow, a prompt on every commit trains people to click yes without reading. The control on a commit is the pre-commit hook: it runs the full `npm run check` on the staged snapshot (since review round 1; before that it ran on the working tree, and until round 2 the runner itself came from the working tree), then gitleaks on the staged changes, and the commit-msg hook checks the subject. A commit stays local and is easy to undo. So commits are allowed, and the ways to skip the hook are denied instead. CI reruns the same gate, because hooks can still be skipped locally (for example via `core.hooksPath`).
 
 Known gap: permission rules match command patterns, so a differently spelled command can slip past them. That is acceptable only because they are not meant to be the control: branch protection on `main` is (planned: owner sets on first push), and CI reruns the gate on every pull request. Until branch protection exists, a spelling the local layers miss is a residual risk.
+
+## Residual risks
+
+What the local early stops do not cover, and the server-side control that does. Each one is accepted by the stopping rule in `docs/evidence/review-round-2.md`: a client-side filter cannot express it, or only partly. Server-side branch protection is planned (the owner sets it on the first push); until then these are open.
+
+| Residual | Why the local layers cannot close it | Covered by |
+|---|---|---|
+| Claude Code's real permission matcher is untested here: how it treats `$(…)`, newlines and compound commands | The repo tests its own approximation (`tests/helpers/permissions.ts`), under both readings of `:*`. Only Claude Code itself can settle this | Branch protection on `main` with the required CI checks (`check`, `guard-proof`, `gitleaks`) and a human merge: nothing reaches `main` because a local rule was mismatched |
+| An interpreter running a script file (`sh x.sh`, `node x.mjs`) outside a substitution only prompts, because writing a new file is allowed | Telling a harmless script from a harmful one needs the script's content; a command filter sees only its name | The same: branch protection, required checks and a human merge (as for R2-N2) |
+| `node_modules/` could be changed by other means than the Edit/Write tools, and the local gate resolves its tools from it | Edit/Write on `node_modules/**` is denied, which is a partial fix | The required CI `check` job, which runs `npm ci` on a clean checkout |
+| The commit-msg runner (`scripts/check-commit-msg.mjs`) runs from the working tree | Edit/Write on it is denied; CI does not re-check commit subjects | PR review before the human merge |
+| Spellings not listed in `tests/autonomy-line.test.ts` may only prompt | The hook does not parse shell in general (R2-N2, scoped) | Branch protection, required checks and a human merge |

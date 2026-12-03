@@ -511,3 +511,9 @@ A throwaway prototype was built earlier, with its commits made after the code al
 ### 17:50 R3-N4: how to actually purge the old history (builder subagent)
 
 - `history-rewrite.md` implied that deleting the backup ref removes the old history. Checked: the feature branch's reflog has 67 entries and still reaches the old head `98fbfb6`. Added that a purge needs, after deleting the ref, `git reflog expire --expire=now --all` and `git gc --prune=now`; neither was run. Docs only.
+- Commit `995a366` at 17:50:18. Pre-commit hook (runner from the snapshot): 315 tests passed; gitleaks (ghcr image): no leaks.
+
+### 17:51 Residuals 3 and 4: a "Residual risks" section (builder subagent)
+
+- `docs/rules.md` gains "Residual risks": Claude Code's real matcher is untested here (residual 3); interpreters running a script file only prompt (residual 4); the leftovers of residuals 1 and 2 after their deny rules; and spellings the test table does not list. Each names the server-side control that covers it (branch protection, required CI checks, the human merge, PR review) and says these are open until branch protection is set. Docs only.
+- **Red, 17:51:50:** the commit-msg hook rejected the first attempt for this step. The subject was longer than 72 characters (the pre-commit gate had passed, 315 tests). Retried with a shorter subject.
