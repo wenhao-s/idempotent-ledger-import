@@ -250,3 +250,5 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - New guard `payload-comparison` in `scripts/prove-guards.mjs`: removes `&& existing.description === request.description` from `import-event.ts`; expected red: "returns 409 when only the description differs".
 - Run at 15:47:27: baseline green (147 tests); `unique-constraint` 5 red, `unique-constraint-only` 7, `request-validation` 2, `payload-comparison` 1, `safe-integer-check` 1, each as expected and restored green; sources unchanged and `git status` outside `docs/evidence/` unchanged (the N1 check, first run); `PROVE-GUARDS: PASS`. Five guards now.
 - README walkthrough table and `docs/rules.md` gain the guard.
+- Commit `6a4fd77` at 15:47:59. Pre-commit hook: 147 tests passed.
+- Correction to the N6 entry: the README table edit in that step did not apply (an unchecked string replace in the builder's edit script), so `6a4fd77` changed only `docs/rules.md`, not the README. Fixed in the next commit: the walkthrough table now lists five guards with 147 tests.
