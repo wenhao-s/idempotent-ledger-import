@@ -453,3 +453,15 @@ A throwaway prototype was built earlier, with its commits made after the code al
 ### 17:18 Ready for round 3 (blocking fixes only) (builder subagent)
 
 - All accepted round-2 items are committed with their R2 IDs, red before green where a protection was added or tightened. The four R2 blocking fixes and the image swap are ready for the short round 3 that the stopping rule allows. The builder did not review its own fixes.
+- Commit `cf39724` at 17:18:07. Pre-commit hook (runner from the snapshot): 289 tests passed; gitleaks (ghcr image): no leaks.
+- After that commit the builder stopped the Postgres container (`docker compose stop db`), as it had at the end of every earlier round.
+
+### Review round 3, final (reviewer subagent, then main agent)
+
+- Narrow scope, set by the stopping rule: the four R2 blocking fixes, the image switch, the history-rewrite record, how honest the docs' claims are, and names. Verdict: **request changes**, 2 blocking and 5 non-blocking, plus 4 residual items outside the scope. R2-B1, R2-B2 and R2-B4 closed; R2-B3 partly closed. Report: `docs/evidence/review-round-3-reviewer-report.md` (verbatim); triage: `docs/evidence/review-round-3.md`.
+- Main agent's triage: all accepted. R3-B1 can be expressed client-side, so the residual clause does not apply to it. Residuals 1 and 2 get the cheap fix (deny rules); residuals 3 and 4 are documented as residual risks covered by server-side controls. This ends the review loop: no round 4. The main agent verifies the R3 fixes itself.
+- **Lesson: one shared container, two agents.** At the end of round 2 the builder stopped the shared Postgres container while the main agent was running its own verify against it. Both agents use the same Compose project, so the container is shared state, and stopping it raced with the other agent's run. From now on the builder leaves the container running at the end of its work; stopping it is left to whoever owns the session.
+
+### 17:40 Fixes for review round 3 (builder subagent)
+
+- Committed the two review files first. Each accepted item follows as its own commit with its R3 ID, red before green where a protection is added or tightened.
