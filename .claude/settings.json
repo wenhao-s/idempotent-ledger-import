@@ -76,7 +76,11 @@
       "Edit(./.npmrc)",
       "Write(./.npmrc)",
       "Edit(./.git/**)",
-      "Write(./.git/**)"
+      "Write(./.git/**)",
+      "Edit(./node_modules/**)",
+      "Write(./node_modules/**)",
+      "Edit(./scripts/check-commit-msg.mjs)",
+      "Write(./scripts/check-commit-msg.mjs)"
     ]
   },
   "hooks": {

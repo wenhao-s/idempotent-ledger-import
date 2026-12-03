@@ -486,3 +486,8 @@ A throwaway prototype was built earlier, with its commits made after the code al
 ### 17:45 R3-N5: `--outputFile.json=` (builder subagent)
 
 - Row `npm run test -- --outputFile.json=scripts/pre-commit.mjs` added first: red under both readings (the output-flag pattern required `=` or end of word). Fix: `(=|\.|$)`. Green. Times are in the command output above this entry's commit.
+- (R3-N5 exact times: red 17:45:51, green 17:45:55.) Commit `494e10a` at 17:45:56. Pre-commit hook (runner from the snapshot): 313 tests passed; gitleaks (ghcr image): no leaks.
+
+### 17:46 Residuals 1 and 2: `node_modules/` and the commit-msg runner (builder subagent)
+
+- The snapshot gate resolves its tools from the working-tree `node_modules/`, and the commit-msg hook runs the working-tree `scripts/check-commit-msg.mjs`; neither was Edit/Write-denied. Rows added to the deny table first: red (4 failures). Added `Edit`/`Write` deny rules for `./node_modules/**` and `./scripts/check-commit-msg.mjs`: green. This is the cheap partial fix. The guarantee for `node_modules/` stays the required CI `check` job, which runs `npm ci` on a clean checkout.

@@ -193,6 +193,8 @@ describe("autonomy line: the agent cannot edit its own guard rails (review round
     ["package.json"],
     [".npmrc"],
     [".git/**"],
+    ["node_modules/**"],
+    ["scripts/check-commit-msg.mjs"],
   ])("denies Edit and Write on %s", (file) => {
     expect(deny).toContain(`Edit(./${file})`);
     expect(deny).toContain(`Write(./${file})`);
