@@ -399,3 +399,8 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - Test first: `tests/verify-command.test.ts` requires CI to pin `ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:…`, and `scripts/verify.mjs` and `scripts/pre-commit.mjs` to extract exactly that pin from `ci.yml`. **Red, 16:50:41.** Changed `ci.yml` and both scripts' patterns. **Green, 16:51:09.**
 - The three historical mentions in this log (12:34 CI entry, B4 entry) and the one in the round-1 reviewer report now read `<Docker Hub namespace>/gitleaks`; the round-1 report says so in its header. `docs/evidence/verify-latest.txt` still holds the old string until the final `npm run verify` regenerates it; the draft report likewise until it is regenerated. Earlier commits keep the string in history for now; the author has decided to remove it from history as the last step of this round (see the history-rewrite entry below).
 - This commit is the first whose pre-commit gitleaks step runs the ghcr image.
+- Commit `332b22e` at 16:51:27. Pre-commit hook (runner from the snapshot): 288 tests passed; gitleaks (ghcr image): no leaks.
+
+### 16:52 R2-N9: the verify header states the stream order (builder subagent)
+
+- `scripts/verify.mjs` captures each step's stdout and stderr separately and prints stdout first, so "unedited" output is reordered against a terminal. The header now says so. The fresh run at the final HEAD is committed at the end of this round. Docs only; no red applies.

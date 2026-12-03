@@ -24,7 +24,8 @@ const steps = [
 
 const git = (...args) => spawnSync("git", args, { cwd: root, encoding: "utf8" }).stdout.trim();
 const lines = [
-  "# Output of `npm run verify` (scripts/verify.mjs), unedited except: the repo path is shown as <repo>, colour codes removed.",
+  "# Output of `npm run verify` (scripts/verify.mjs), unedited except: the repo path is shown as <repo>, colour codes removed,",
+  "# and for each step its stdout is printed first and its stderr after it (not interleaved as on a terminal).",
   `# Started ${new Date().toISOString()} on ${git("rev-parse", "--abbrev-ref", "HEAD")} at ${git("rev-parse", "--short", "HEAD")} (${git("rev-list", "--count", "--all")} commits in the repo). Node ${process.version}.`,
   "",
 ];
