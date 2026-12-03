@@ -417,3 +417,8 @@ A throwaway prototype was built earlier, with its commits made after the code al
 ### 16:55 Round-2 status note on N3: a `require()` fixture (builder subagent)
 
 - The round-2 report listed round-1 N3 as "mostly closed": the `require()` selector had no fixture, though `docs/rules.md` claimed it. Added `tests/fixtures/lint/require-db-driver.ts` and a row. **Red, 16:55:20,** with the selector removed temporarily; **green, 16:55:22,** restored.
+- Commit `c64a005` at 16:55:31. Pre-commit hook (runner from the snapshot): 289 tests passed; gitleaks (ghcr image): no leaks.
+
+### 16:56 README after review round 2 (builder subagent)
+
+- Walkthrough guard table: 8 guards with their red counts from the 16:47 run, and the 289-test restored run. Reference: 289 tests, 8 guards, guard proof about 1.5 minutes, and the review rounds with the main agent's triage, its two own mistakes and the stopping rule. The counts are checked against the final `npm run verify`, which runs next.

@@ -24,13 +24,18 @@ Every step is a file in this repo, so it can be inspected and rerun. The table u
 
 Green tests mean nothing if they would pass anyway. `npm run prove-guards` removes one protection at a time in a scratch copy with its own throwaway database, checks that exactly the expected tests turn red, then checks that an unmodified copy is green again. Latest real run ([`docs/evidence/guard-proof.md`](docs/evidence/guard-proof.md)):
 
-| Protection removed | Expected red | Actually red | Restored |
-|---|---:|---:|---|
-| Unique constraint and its `ON CONFLICT` clause | 5 | 5 | green, 149 tests |
-| Unique constraint only (insert code unchanged) | 7 | 7 | green, 149 tests |
-| Integer validation in the API | 2 | 2 | green, 149 tests |
-| Payload comparison (description dropped) | 1 | 1 | green, 149 tests |
-| Safe-integer `CHECK` on the table | 1 | 1 | green, 149 tests |
+| Protection removed | Tests that turned red |
+|---|---:|
+| Unique constraint and its `ON CONFLICT` clause | 5 |
+| Unique constraint only (insert code unchanged) | 7 |
+| Integer validation in the API | 2 |
+| Payload comparison (description dropped) | 1 |
+| Push wrapper's branch pattern (accepts anything) | 6 |
+| Hook's `-n` check for `git commit` | 8 |
+| Hook body runs the working-tree runner (round-1 body) | 2 |
+| Safe-integer `CHECK` on the table | 1 |
+
+Each count matched the expected tests exactly, and a fresh unmodified copy was green with all 289 tests.
 
 With the constraint gone, 20 concurrent identical deliveries produce 20 rows instead of 1 (`expected [ 201, 201, … ] to have a length of 1 but got 20`). With only the constraint gone, every import errors instead of silently duplicating: the insert fails closed. An unexpected red also fails the run. The script writes only `docs/evidence/`; it hashes the sources (including `package.json`) and compares `git status` outside `docs/evidence/` before and after.
 
@@ -79,7 +84,7 @@ The rules follow the five-tier trust pyramid for agent-written code from the AI 
 |---|---|
 | 1. Codebase | Idempotency is a database constraint, not app logic; money is a `Yen` integer type; one module talks to Postgres |
 | 2. Static analysis | ESLint errors that name the fix ("import it from '@/ledger/repository' instead", "use toYen()"); each rule proven on a bad fixture |
-| 3. Verification | 149 tests: 14 against real Postgres, the rest on money, lint rules, hooks and the autonomy line; the guard proof (5 guards) |
+| 3. Verification | 289 tests: 14 against real Postgres, the rest on money, lint rules, hooks, the gate runner and the autonomy line; the guard proof (8 guards) |
 | 4. Prose | `CLAUDE.md`, short, only what can't be checked, each line pointing to its enforcer |
 | 5. Human review | Read-only reviewer agent, PR evidence checklist, a human merges |
 
@@ -94,9 +99,9 @@ What happened in this repo ([session log](docs/evidence/session-log.md)):
 1. **Human (me):** wrote the plan, including the acceptance criterion and the mock data, and the rules for this rebuild.
 2. **Main agent:** turned the plan into a scoped brief for the builder.
 3. **Builder subagent:** built this branch step by step: a step, the gate, a commit, then the next step. It stopped at "ready for review" and did not review its own work.
-4. **Reviewer subagent:** a separate, read-only agent that the main agent ran on the branch diff, using `.claude/agents/reviewer.md`. Round 1 verdict: request changes, 6 blocking and 17 non-blocking ([verbatim report](docs/evidence/review-round-1-reviewer-report.md)).
-5. **Main agent:** triaged every finding ([decisions](docs/evidence/review-round-1.md)): accepted all 6 blocking and 15 non-blocking, partly accepted one (the name-scan denylist stays outside the repo, because it contains the names it keeps out), and recorded one finding as its own mistake (it had passed the reviewer an excerpt of the verify output).
-6. **Builder subagent:** fixed each accepted finding in its own commit, with the finding ID in the subject, showing a test or guard red against the old behaviour first.
+4. **Reviewer subagent:** a separate, read-only agent that the main agent ran on the branch diff, using `.claude/agents/reviewer.md`. Round 1: request changes, 6 blocking and 17 non-blocking ([report](docs/evidence/review-round-1-reviewer-report.md)). Round 2, on the round-1 fixes: request changes, 4 blocking and 10 non-blocking ([report](docs/evidence/review-round-2-reviewer-report.md)).
+5. **Main agent:** triaged every finding ([round 1](docs/evidence/review-round-1.md), [round 2](docs/evidence/review-round-2.md)). It partly accepted one (the name-scan denylist stays outside the repo, because it contains the names it keeps out), scoped one (no general shell parser), and recorded two findings as its own mistakes (an excerpt of the verify output; the "6–10 s" timing range). After round 2 it set a stopping rule: round 3 checks only the four round-2 blocking fixes and the image swap.
+6. **Builder subagent:** fixed each accepted finding in its own commit, with the finding ID in the subject, showing a test or guard red against the old behaviour first where a protection was added or tightened.
 7. **Human:** pushes, opens the PR, and merges with a merge commit.
 
 Model choice: in this run every agent used Claude Opus 5.5 because the budget allowed it. A team with a tighter budget would route by task. The main agent stays on the strongest model. Subagents doing narrow, well-checked work (scaffolding, docs, evidence formatting, repetitive fixes) can run on cheaper models, because the gates, not the model, decide whether their output lands. The reviewer can also come from a different model family for a second opinion.
@@ -133,8 +138,8 @@ Requires Node 26+ (the version tested here and in CI) and Docker.
 ```sh
 npm ci                   # also installs the git hooks
 npm run db:up            # postgres:17-alpine on localhost:54329
-npm run check            # typecheck + lint + 149 tests (14 against real Postgres)
-npm run prove-guards     # remove each protection, expect red, restore, expect green (about 2 minutes)
+npm run check            # typecheck + lint + 289 tests (14 against real Postgres)
+npm run prove-guards     # remove each protection, expect red, restore, expect green (about 1.5 minutes)
 npm run verify           # all of the above plus both gitleaks scans; full output in docs/evidence/verify-latest.txt
 
 cp .env.example .env.local
