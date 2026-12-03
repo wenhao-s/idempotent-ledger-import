@@ -22,7 +22,7 @@ Every step is a file in this repo, so it can be inspected and rerun. The table u
 
 ### 2. One proof: the checks bite
 
-Green tests mean nothing if they would pass anyway. `npm run prove-guards` removes one protection at a time in a scratch copy with its own throwaway database, checks that exactly the expected tests turn red, then checks that an unmodified copy is green again. Latest real run ([`docs/evidence/guard-proof.md`](docs/evidence/guard-proof.md)):
+Green tests mean nothing if they would pass anyway. `npm run prove-guards` removes one protection at a time in a scratch copy with its own throwaway database, requires every test the guard names to turn red and no other test, then checks that an unmodified copy is green again. (Until review round 3 it checked only that each name fragment matched some red test.) Latest real run ([`docs/evidence/guard-proof.md`](docs/evidence/guard-proof.md)):
 
 | Protection removed | Tests that turned red |
 |---|---:|

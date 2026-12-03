@@ -10,6 +10,7 @@ import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFi
 import path from "node:path";
 import pg from "pg";
 import { assertDisposable } from "./lib/database.mjs";
+import { evaluateGuard } from "./lib/guard-check.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const scratch = path.join(root, ".guard-proof");
@@ -236,9 +237,6 @@ async function runSuite(dir, label) {
   return { exitCode: run.status, output, tests };
 }
 
-function matches(testName, fragment) {
-  return testName.includes(fragment);
-}
 
 // The script writes docs/evidence/ on purpose. Everything else must be left
 // as it was: the copied sources (hashed, including package.json) and the rest
@@ -297,15 +295,22 @@ for (const [index, guard] of GUARDS.entries()) {
   writeFileSync(path.join(evidenceDir, `guard-proof/${guard.id}-red.txt`), red.output);
 
   const failed = red.tests.filter((t) => t.status === "failed");
-  const missing = guard.expectRed.filter((fragment) => !failed.some((t) => matches(t.name, fragment)));
-  const unexpected = failed.filter((t) => !guard.expectRed.some((fragment) => matches(t.name, fragment)));
-  const redOk = red.exitCode !== 0 && red.tests.length > 0 && missing.length === 0 && unexpected.length === 0;
-  console.log(`  removed  -> ${failed.length} red; expected ${guard.expectRed.length}: ${redOk ? "OK" : "MISMATCH"}`);
+  const check = evaluateGuard({
+    fragments: guard.expectRed,
+    baselineNames: baseline.tests.map((t) => t.name),
+    failedNames: failed.map((t) => t.name),
+    exitCode: red.exitCode,
+  });
+  const { expected, missing } = check;
+  const unexpected = failed.filter((t) => check.unexpected.includes(t.name));
+  const redOk = check.ok && red.tests.length > 0;
+  const fragmentsNote = `${guard.expectRed.length} fragment${guard.expectRed.length === 1 ? "" : "s"}`;
+  console.log(`  removed  -> ${failed.length} red; expected ${expected.length} (${fragmentsNote}): ${redOk ? "OK" : "MISMATCH"}`);
   for (const t of failed) console.log(`     red: ${t.name}\n          ${t.reason}`);
   for (const m of missing) console.log(`     expected red but passed: ${m}`);
   for (const t of unexpected) console.log(`     unexpected red: ${t.name}`);
 
-  results.push({ guard, red, failed, missing, unexpected, redOk });
+  results.push({ guard, red, failed, expected, missing, unexpected, redOk });
   allOk &&= redOk;
 }
 
@@ -334,12 +339,13 @@ const lines = [
   `- Restored (one fresh unmodified copy, byte-identical for every guard): ${greenOk ? "green" : "NOT green"}, ${restored.tests.length} tests. [Output](guard-proof/restored-green.txt)`,
   `- Overall: **${allOk ? "PASS" : "FAIL"}**`,
   "",
-  "Expected red counts test-name fragments; a fragment can match the same row under both readings of `:*`.",
+  "Expected red is every baseline test whose name contains one of the guard's fragments. All of them must turn red, and no other test may.",
   "",
-  "| Guard removed | Expected red (fragments) | Actually red (tests) | Result |",
+  "| Guard removed | Expected red (tests, from fragments) | Actually red | Result |",
   "|---|---:|---:|---|",
   ...results.map(
-    (r) => `| \`${r.guard.id}\`: ${r.guard.title} | ${r.guard.expectRed.length} | ${r.failed.length} | ${r.redOk ? "as expected" : "MISMATCH"} |`,
+    (r) =>
+      `| \`${r.guard.id}\`: ${r.guard.title} | ${r.expected.length} (${r.guard.expectRed.length} fragment${r.guard.expectRed.length === 1 ? "" : "s"}) | ${r.failed.length} | ${r.redOk ? "all expected red, nothing else" : "MISMATCH"} |`,
   ),
   "",
 ];
