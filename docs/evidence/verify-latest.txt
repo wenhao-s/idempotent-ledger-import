@@ -1,9 +1,9 @@
 # Output of `npm run verify` (scripts/verify.mjs), unedited except: the repo path is shown as <repo>, colour codes removed,
 # and for each step its stdout is printed first and its stderr after it (not interleaved as on a terminal).
-# Started 2026-12-03T07:57:45.626Z on feat/idempotent-import at 6f351f6 (55 commits in the repo). Node v26.7.0.
+# Started 2026-12-03T08:14:35.649Z on feat/idempotent-import at 6b2f736 (105 commits in the repo). Node v26.7.0.
 
 $ npm run db:up
-# started 2026-12-03T07:57:45.798Z, exit 0
+# started 2026-12-03T08:14:35.874Z, exit 0
 
 > idempotent-ledger-import@0.1.0 db:up
 > docker compose up -d --wait db
@@ -13,7 +13,7 @@ $ npm run db:up
  Container idempotent-ledger-import-db-1 Healthy
 
 $ npm run check
-# started 2026-12-03T07:57:47.009Z, exit 0
+# started 2026-12-03T08:14:37.667Z, exit 0
 
 > idempotent-ledger-import@0.1.0 check
 > npm run typecheck && npm run lint && npm run test
@@ -36,11 +36,11 @@ $ npm run check
 
  Test Files  9 passed (9)
       Tests  289 passed (289)
-   Start at  16:57:52
-   Duration  22.92s (tests 95%, import 3%, transform 2%)
+   Start at  17:14:46
+   Duration  25.30s (tests 98%, import 2%)
 
 $ npm run prove-guards
-# started 2026-12-03T07:58:15.002Z, exit 0
+# started 2026-12-03T08:15:11.575Z, exit 0
 
 > idempotent-ledger-import@0.1.0 prove-guards
 > node scripts/prove-guards.mjs
@@ -144,18 +144,18 @@ Evidence: docs/evidence/guard-proof.md
 PROVE-GUARDS: PASS
 
 $ docker run --rm -v <repo>:/repo -w /repo ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:691af3c7c5a48b16f187ce3446d5f194838f91238f27270ed36eef6359a574d9 dir --redact --no-banner --no-color /repo
-# started 2026-12-03T07:59:25.063Z, exit 0
-7:59AM INF scanned ~618680 bytes (618.68 KB) in 239ms
-7:59AM INF no leaks found
+# started 2026-12-03T08:16:28.933Z, exit 0
+8:16AM INF scanned ~661378 bytes (661.38 KB) in 267ms
+8:16AM INF no leaks found
 
 $ docker run --rm -v <repo>:/repo -w /repo ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:691af3c7c5a48b16f187ce3446d5f194838f91238f27270ed36eef6359a574d9 git --redact --no-banner --no-color /repo
-# started 2026-12-03T07:59:25.505Z, exit 0
-7:59AM INF 55 commits scanned.
-7:59AM INF scanned ~570087 bytes (570.09 KB) in 404ms
-7:59AM INF no leaks found
+# started 2026-12-03T08:16:29.394Z, exit 0
+8:16AM INF 105 commits scanned.
+8:16AM INF scanned ~1024914 bytes (1.02 MB) in 187ms
+8:16AM INF no leaks found
 
 $ git status --short
-# started 2026-12-03T07:59:26.059Z, exit 0
+# started 2026-12-03T08:16:29.739Z, exit 0
  M docs/evidence/guard-proof.md
  M docs/evidence/guard-proof/baseline-green.txt
  M docs/evidence/guard-proof/gate-skip-check-red.txt

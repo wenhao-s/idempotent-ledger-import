@@ -1,42 +1,42 @@
 
  RUN  v5.1.2 <scratch-copy>
 
- ✓ tests/autonomy-line.test.ts (245 tests) 7943ms
- ❯ tests/import.test.ts (12 tests | 1 failed) 98ms
+ ✓ tests/autonomy-line.test.ts (245 tests) 8149ms
+ ❯ tests/import.test.ts (12 tests | 1 failed) 122ms
    ❯ POST /api/import (12)
-     ✓ records a first delivery and returns 201 39ms
-     ✓ records all three mock transactions; the key is (source, event_id), not event_id alone 7ms
-     ✓ treats a sequential duplicate as a no-op and returns 200 with the stored row 6ms
-     ✓ records 20 concurrent identical deliveries exactly once 21ms
-     ✓ returns 409 for the same key with a different amount and keeps the original row 5ms
+     ✓ records a first delivery and returns 201 44ms
+     ✓ records all three mock transactions; the key is (source, event_id), not event_id alone 8ms
+     ✓ treats a sequential duplicate as a no-op and returns 200 with the stored row 7ms
+     ✓ records 20 concurrent identical deliveries exactly once 20ms
+     ✓ returns 409 for the same key with a different amount and keeps the original row 8ms
      × returns 409 when only the description differs and keeps the original row 6ms
-     ✓ rejects a non-integer amount with 400 and records nothing 3ms
-     ✓ rejects an amount above 2^53 - 1 with 400 and records nothing 2ms
-     ✓ rejects an amount sent as a string with 400 and records nothing 2ms
-     ✓ rejects a missing event_id with 400 and records nothing 2ms
-     ✓ rejects an unknown field with 400 and records nothing 2ms
-     ✓ rejects a body that is not JSON with 400 and records nothing 2ms
- ✓ tests/lint-rules.test.ts (11 tests) 510ms
+     ✓ rejects a non-integer amount with 400 and records nothing 6ms
+     ✓ rejects an amount above 2^53 - 1 with 400 and records nothing 6ms
+     ✓ rejects an amount sent as a string with 400 and records nothing 5ms
+     ✓ rejects a missing event_id with 400 and records nothing 6ms
+     ✓ rejects an unknown field with 400 and records nothing 3ms
+     ✓ rejects a body that is not JSON with 400 and records nothing 3ms
+ ✓ tests/lint-rules.test.ts (11 tests) 540ms
    ✓ custom lint rules (11)
-     ✓ blocks the DB driver outside the repository (imports-db-driver.ts) and names the fix 465ms
- ✓ tests/pre-commit-hook.test.ts (3 tests) 7434ms
+     ✓ blocks the DB driver outside the repository (imports-db-driver.ts) and names the fix 499ms
+ ✓ tests/pre-commit-hook.test.ts (3 tests) 8308ms
    ✓ pre-commit hook body (3)
-     ✓ fails when the staged file is broken, even if the working tree is fine 1689ms
-     ✓ still runs the staged gate when the working-tree runner was emptied 1975ms
-     ✓ passes when the staged file is fine, even if the working tree is broken 3769ms
+     ✓ fails when the staged file is broken, even if the working tree is fine 2372ms
+     ✓ still runs the staged gate when the working-tree runner was emptied 2075ms
+     ✓ passes when the staged file is fine, even if the working tree is broken 3860ms
  ✓ tests/verify-command.test.ts (6 tests) 4ms
- ✓ tests/pre-bash-hook.test.ts (5 tests) 235ms
- ✓ tests/commit-msg.test.ts (3 tests) 148ms
- ✓ tests/schema.test.ts (2 tests) 33ms
+ ✓ tests/pre-bash-hook.test.ts (5 tests) 198ms
+ ✓ tests/commit-msg.test.ts (3 tests) 144ms
+ ✓ tests/schema.test.ts (2 tests) 30ms
  ✓ tests/money.test.ts (2 tests) 2ms
 
  Test Files  1 failed | 8 passed (9)
       Tests  1 failed | 288 passed (289)
-   Start at  16:58:42
-   Duration  19.61s (tests 92%, import 6%, transform 2%)
+   Start at  17:15:39
+   Duration  21.16s (tests 91%, import 7%, transform 1%, worker 1%)
 
-    Isolate  9 workers spawned · ~144ms startup each (spawn + environment, per file)
-             at least ~1.15s faster with isolate: false — reuses workers across files instead of one per file
+    Isolate  9 workers spawned · ~161ms startup each (spawn + environment, per file)
+             at least ~1.29s faster with isolate: false — reuses workers across files instead of one per file
 
 JSON report written to <scratch-copy>/vitest-result.json
 

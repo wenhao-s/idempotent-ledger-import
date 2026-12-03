@@ -1,31 +1,33 @@
 
  RUN  v5.1.2 <scratch-copy>
 
- ✓ tests/autonomy-line.test.ts (245 tests) 11186ms
-   ✓ autonomy line: skipping the gate, `:*` read as legacy-prefix (review round 1, B3) (24)
-     ✓ stops git -C . push origin feat/x 343ms
- ✓ tests/import.test.ts (12 tests) 91ms
- ✓ tests/lint-rules.test.ts (11 tests) 404ms
+ ✓ tests/autonomy-line.test.ts (245 tests) 14233ms
+   ✓ autonomy line: pushes, `:*` read as legacy-prefix (review round 1, B1/B2) (10)
+     ✓ stops git push origin feat/x --force-with-lease 306ms
+   ✓ autonomy line: structural spellings fail closed, `:*` read as legacy-prefix (review round 2, R2-N2) (17)
+     ✓ stops sh -xc "git commit -n -m x" 427ms
+ ✓ tests/import.test.ts (12 tests) 111ms
+ ✓ tests/lint-rules.test.ts (11 tests) 759ms
    ✓ custom lint rules (11)
-     ✓ blocks the DB driver outside the repository (imports-db-driver.ts) and names the fix 366ms
- ✓ tests/pre-commit-hook.test.ts (3 tests) 5791ms
+     ✓ blocks the DB driver outside the repository (imports-db-driver.ts) and names the fix 716ms
+ ✓ tests/pre-commit-hook.test.ts (3 tests) 6196ms
    ✓ pre-commit hook body (3)
-     ✓ fails when the staged file is broken, even if the working tree is fine 2011ms
-     ✓ still runs the staged gate when the working-tree runner was emptied 1530ms
-     ✓ passes when the staged file is fine, even if the working tree is broken 2249ms
- ✓ tests/verify-command.test.ts (6 tests) 8ms
- ✓ tests/pre-bash-hook.test.ts (5 tests) 321ms
- ✓ tests/commit-msg.test.ts (3 tests) 134ms
- ❯ tests/schema.test.ts (2 tests | 1 failed) 33ms
+     ✓ fails when the staged file is broken, even if the working tree is fine 2520ms
+     ✓ still runs the staged gate when the working-tree runner was emptied 1491ms
+     ✓ passes when the staged file is fine, even if the working tree is broken 2184ms
+ ✓ tests/verify-command.test.ts (6 tests) 6ms
+ ✓ tests/pre-bash-hook.test.ts (5 tests) 272ms
+ ✓ tests/commit-msg.test.ts (3 tests) 221ms
+ ❯ tests/schema.test.ts (2 tests | 1 failed) 42ms
    ❯ ledger_entries constraints (2)
-     ✓ rejects a second row with the same (source, event_id) 21ms
-     × rejects an amount outside the JS safe-integer range 11ms
- ✓ tests/money.test.ts (2 tests) 2ms
+     ✓ rejects a second row with the same (source, event_id) 26ms
+     × rejects an amount outside the JS safe-integer range 15ms
+ ✓ tests/money.test.ts (2 tests) 3ms
 
  Test Files  1 failed | 8 passed (9)
       Tests  1 failed | 288 passed (289)
-   Start at  16:59:04
-   Duration  20.55s (tests 93%, import 5%, transform 1%)
+   Start at  17:16:02
+   Duration  25.70s (tests 91%, import 8%, transform 1%)
 
 JSON report written to <scratch-copy>/vitest-result.json
 
