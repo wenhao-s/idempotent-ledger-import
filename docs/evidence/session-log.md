@@ -129,3 +129,19 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - The same queued command then ran `npm run db:down` (`docker compose down`), which **removed** the Postgres container rather than only stopping it. That was the stopped container reused from the prototype (see 12:26); it held only mock data, and its anonymous data volume was not removed. `npm run db:up` at 14:58 created a fresh container. The prototype repository itself is untouched.
 - 15:00: README walkthrough pass: item 3 now says the hook checks the working tree and that `main` holds only the acceptance criterion. Gate: `npm run check` green, 23 tests.
 - Prepared a name scan (scratch script, not in the repo) over the working tree, every commit's files and messages, authors, branch names and the draft report. First run: the only raw hits were random base64 in `package-lock.json` integrity hashes; with those filtered, 0 hits over 14 commits.
+- Commit `2ed86fd` at 15:00:48. Pre-commit hook: 23 tests passed.
+
+### 15:01 Draft report (builder subagent)
+
+- Generated `docs/report-draft.html` with a scratch script (not in the repo) from real data: `git log`, the saved output of each real `git commit` run (hook test counts), the 12:48:18 guard-proof output, a fresh `npm run check`, and a gitleaks run. The five-minute walkthrough comes first; the reference sections are collapsible and open for printing. It includes the multi-agent workflow section with the model-choice note and a "Review round: pending" placeholder for the main agent. The report is not committed; `docs/report-draft.html` is listed in `.git/info/exclude`.
+- Rendered it in headless Chromium (desktop light, mobile dark at 390 px): no console errors, no horizontal scroll. Fixed one overflow (the step 6 box in the loop diagram) in the generator.
+
+### 15:06 Final scans (builder subagent)
+
+- gitleaks `git` mode over all 15 commits: `no leaks found`. `dir` mode over the working tree: `no leaks found`.
+- Name scan over the working tree, the files and messages of all 15 commits, authors, branch names and the report: 0 hits. Raw hits that were filtered as noise: random base64 in `package-lock.json` integrity hashes, and in the report's embedded screenshot (`data:` URI). Author and committer on every commit: `wenhao-s` (GitHub noreply address).
+
+### 15:07 Ready for review (builder subagent)
+
+- Branch `feat/idempotent-import`: `npm run check` green (23 tests in 5 files), `npm run prove-guards` PASS (12:48:18), gitleaks clean, every branch commit went through the real hooks, all commits carry the co-author trailer, and `main` still holds only the acceptance-criterion commit. Nothing was merged, no remote was added, nothing was pushed.
+- The builder stops here and does not review its own work. Next: the main agent runs the read-only reviewer subagent on `git diff main..feat/idempotent-import` with `.claude/agents/reviewer.md` and decides which findings go back to the builder.
