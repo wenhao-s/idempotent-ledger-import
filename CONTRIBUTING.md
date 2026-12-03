@@ -16,7 +16,8 @@ touch a protection (the unique constraint, the CHECK, request validation).
 - An agent may push those branches, only through `npm run push`
   (`scripts/push-branch.mjs`: the current branch, to the same name, no flags).
   Merging to `main` and deploying are done by a human.
-- Branch protection on the hosted `main` (set by the owner): require the CI
+- Branch protection on the hosted `main` (planned: the owner sets it on the
+  first push; it does not exist yet): require the CI
   checks `check`, `guard-proof` and `gitleaks`; require a pull request with an
   approving review; block force pushes and deletion; allow merge commits only.
   This is the real control. The local `.claude/settings.json` list is an early
@@ -36,7 +37,7 @@ touch a protection (the unique constraint, the CHECK, request validation).
   Keep it on every commit that lands on `main`. **Merge with a merge commit; do
   not squash**: squash merges can silently drop the trailer and collapse the
   step-by-step history, and then nobody can tell later how AI-written changes
-  fared (fix share, reverts, escaped defects). Enforce it in the hosted repo by
+  fared (fix share, reverts, escaped defects). Enforce it in the hosted repo (planned, set by the owner on the first push) by
   turning off squash and rebase merging.
 
 ## Review

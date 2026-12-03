@@ -34,7 +34,7 @@ Every rule has an enforcer and a proof that the enforcer actually fires. A rule 
 |---|---|---|
 | Every row of `docs/acceptance.md` has an integration test against real Postgres | `tests/import.test.ts`, `tests/schema.test.ts` | `prove-guards` removes each protection and checks that exactly the expected tests go red, then green again |
 | Request validation: integer, safe, strict object | zod schema in `src/ledger/import-request.ts` | `prove-guards`: guard `request-validation` (2 tests red) |
-| One gate: the same `npm run check` locally and in CI | `simple-git-hooks` pre-commit; `.github/workflows/ci.yml` job `check` | Both call the identical npm script; every commit on the feature branch went through the hook (session log) |
+| One gate: the same `npm run check` locally and in CI, run on what is committed | `simple-git-hooks` pre-commit runs `scripts/pre-commit.mjs` (`npm run check` on the staged snapshot, then gitleaks on staged changes); `.github/workflows/ci.yml` job `check` | `tests/pre-commit-snapshot.test.ts`; live: with a broken untracked file present, the old hook rejected a correct commit and the new one accepted it (session log, N12) |
 | No secrets in the repo | gitleaks `v8.30.0` pinned by tag and digest in CI; `.gitleaks.toml` allowlists only gitignored build output | Run locally over history and working tree; the allowlist was checked to still catch a planted token in source (session log) |
 | The page renders the entries | Manual: `docs/evidence/home-page.png`, `docs/evidence/api-smoke.txt` | Not automated; a Playwright check is the next step |
 
@@ -46,14 +46,14 @@ Every rule has an enforcer and a proof that the enforcer actually fires. A rule 
 |---|---|---|
 | Behaviour changes update `docs/acceptance.md` and its test together | Needs judgement about what counts as behaviour | Reviewer agent, PR checklist |
 | Keep "why" comments, delete "what" comments | A total ban would also delete real constraints | Reviewer agent |
-| Keep the AI co-author trailer; merge with a merge commit, never squash | Hosting settings, not repo code | PR checklist; squash and rebase merging turned off on the hosted repo |
+| Keep the AI co-author trailer; merge with a merge commit, never squash | Hosting settings, not repo code | PR checklist; squash and rebase merging to be turned off on the hosted repo (planned: owner sets on first push) |
 
 ## 5. Human review and the autonomy line
 
 | Rule | Enforcer |
 |---|---|
 | A separate, read-only reviewer judges agent-written changes | `.claude/agents/reviewer.md` (tools: Read, Grep, Glob only) |
-| A human merges; nothing touching money auto-merges | Branch protection on the hosted `main` (required PR review); PR template |
+| A human merges; nothing touching money auto-merges | Branch protection on the hosted `main` (required PR review; planned: owner sets on first push); PR template |
 | Evidence before diffs | `.github/pull_request_template.md` checklist; `/verify` command |
 | The agent gets instant feedback | `.claude/settings.json` PostToolUse hook runs ESLint on the edited file and `tsc --noEmit` |
 | Autonomy line: an agent may push unprotected branches; merging to `main` and deploying are done by a human | Server-side branch protection on `main`; `.claude/settings.json` as an early stop (below) |
@@ -62,7 +62,7 @@ Every rule has an enforcer and a proof that the enforcer actually fires. A rule 
 
 **An agent may push to branches that are not protected. Merging to `main` and deploying are done by a human.**
 
-The control is **server-side branch protection on `main`**, set by the owner on the hosted repo: required status checks (`check`, `guard-proof`, `gitleaks`), a pull request with an approving review, no force pushes, no deletion, and merge commits only. Nothing an agent runs locally can get around that.
+The control is meant to be **server-side branch protection on `main`**: required status checks (`check`, `guard-proof`, `gitleaks`), a pull request with an approving review, no force pushes, no deletion, and merge commits only. Nothing an agent runs locally can get around that. **Status: planned.** There is no hosted repo yet; the owner sets this on the first push. Until then, what is in place is local: the push wrapper, the PreToolUse hook and the permission list below.
 
 `.claude/settings.json` is an early stop that saves a round trip; it is not the control:
 
@@ -71,6 +71,6 @@ The control is **server-side branch protection on `main`**, set by the owner on 
 - **Blocked by the PreToolUse hook** `scripts/hooks/pre-bash.mjs` (`checkCommand` in `scripts/lib/autonomy.mjs`), because a pattern cannot parse flags: skipping the gate in any spelling (`-n` alone or in a bundle such as `-anm`, any prefix of `--no-verify` that git accepts, `-c core.hooksPath=…`, `git config … core.hooksPath`, `SKIP_SIMPLE_GIT_HOOKS` or `GIT_CONFIG_*` in the environment), direct pushes in any form (`git -C … push`), and the same checks inside `sh -c`, `bash -c` and `eval`. Until review round 1 the docs claimed the deny patterns covered these; they did not (`git commit -m msg -n`, `-anm`, `--no-verif` got through).
 - **Ask first:** destructive local operations: `git reset --hard`, `git clean`, `git branch -D`, `npm run db:reset`, `npm run db:down`, `docker compose down`, `docker rm`, `docker volume rm`, `docker system prune`, `dropdb`, `supabase db reset`. Rules use the `cmd*` form with no space before `*`, so the bare command matches too: in this run `npm run db:down` removed a container because only `docker compose down *` was listed (review round 1, N9).
 
-**Why `git commit` is allowed, not "ask".** In a commit-as-you-go workflow, a prompt on every commit trains people to click yes without reading. The control on a commit is the pre-commit hook: it runs the full `npm run check` on the snapshot, and the commit-msg hook checks the subject. A commit stays local and is easy to undo. So commits are allowed, and the ways to skip the hook are denied instead. CI reruns the same gate, because hooks can still be skipped locally (for example via `core.hooksPath`).
+**Why `git commit` is allowed, not "ask".** In a commit-as-you-go workflow, a prompt on every commit trains people to click yes without reading. The control on a commit is the pre-commit hook: it runs the full `npm run check` on the staged snapshot (`scripts/pre-commit.mjs`, since review round 1; before that it ran on the working tree), then gitleaks on the staged changes, and the commit-msg hook checks the subject. A commit stays local and is easy to undo. So commits are allowed, and the ways to skip the hook are denied instead. CI reruns the same gate, because hooks can still be skipped locally (for example via `core.hooksPath`).
 
 Known gap: permission rules match command patterns, so a differently spelled command can slip past them. That is acceptable only because they are not the control: branch protection on `main` is, and CI reruns the gate on every pull request.

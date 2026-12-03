@@ -260,3 +260,9 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - Live check, with a deliberately broken untracked file `src/ledger/tmp-unstaged-broken.ts` (a type error) in the working tree and only the N12 files staged:
   - **Red, 15:53:20**, old hook still installed (`npm run check` on the working tree): the commit was rejected with `error TS2322` in the untracked file, which was not part of the commit.
   - Then `npx simple-git-hooks` installed the new hook from `package.json`, and the same commit was retried with this entry staged. Its result is recorded in the next entry.
+- **Green:** commit `55f7d25` at 15:53:43, made with the new hook installed and the broken untracked file still present. The hook printed "npm run check on the staged snapshot", 149 tests passed, then "gitleaks on the staged changes": no leaks. The temporary file was deleted right after.
+
+### 15:55 N13/N14: say what exists and what is planned (builder subagent)
+
+- Branch protection and the merge settings were described as if active. They do not exist yet (no hosted repo). `docs/rules.md`, `CONTRIBUTING.md` and the README now mark them "planned: owner sets on first push" and say that until then the local stops are all there is.
+- `main` holds the acceptance criterion and a README stub, not only the criterion; README corrected. The N12 change is reflected in the README limits and `docs/rules.md`.

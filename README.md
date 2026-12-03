@@ -36,7 +36,7 @@ With the constraint gone, 20 concurrent identical deliveries produce 20 rows ins
 
 ### 3. One audit-trail fact: the history is real
 
-Every commit on `feat/idempotent-import` was made at the moment its step was done, and the real pre-commit hook ran `npm run check` before each one (on the working tree; see [Limits](#limits-and-what-has-not-been-exercised-yet)). `main` holds only the acceptance criterion, committed before any code. [`docs/evidence/commit-times.md`](docs/evidence/commit-times.md) lists, per commit, the author date, committer date and the time git wrote the commit object: each object trails its commit date by the hook's run time. [`docs/evidence/session-log.md`](docs/evidence/session-log.md) records each gate result as it happened, including the red runs:
+Every commit on `feat/idempotent-import` was made at the moment its step was done, and the real pre-commit hook ran `npm run check` before each one (on the working tree until review round 1, on the staged snapshot since; see [Limits](#limits-and-what-has-not-been-exercised-yet)). `main` holds only the acceptance criterion and a README stub, committed before any code. [`docs/evidence/commit-times.md`](docs/evidence/commit-times.md) lists, per commit, the author date, committer date and the time git wrote the commit object: each object trails its commit date by the hook's run time. [`docs/evidence/session-log.md`](docs/evidence/session-log.md) records each gate result as it happened, including the red runs:
 
 - 12:28:18, red: a commit with the subject `scaffold the project` passed the gate but was rejected by the commit-msg hook (`Commit subject is not a Conventional Commit`). Retried with a Conventional Commit subject.
 - 12:28:49, red: the schema tests were written before the migration and failed with `relation "ledger_entries" does not exist`. 12:29:00, green once the migration existed. Committed at 12:29:09, through the hook (5 tests).
@@ -46,7 +46,7 @@ Every commit on `feat/idempotent-import` was made at the moment its step was don
 
 **An agent may push to branches that are not protected. Merging to `main` and deploying are done by a human.**
 
-`.claude/settings.json` allows commits, and pushes only through `npm run push`, which pushes the current `feat/*`, `fix/*` or `docs/*` branch to the same name and takes no flags. It denies every direct `git push`, `git merge`, `gh pr merge` and deploy commands, and a PreToolUse hook (`scripts/hooks/pre-bash.mjs`) blocks every spelling of skipping the gate that review found (`-n` in a bundle, `--no-verif`, `core.hooksPath`, `SKIP_SIMPLE_GIT_HOOKS`). Destructive local operations ask first. That list is an early stop, not the control: the real enforcement is **server-side branch protection on `main`** (required checks, PR review, no force push, merge commits only).
+`.claude/settings.json` allows commits, and pushes only through `npm run push`, which pushes the current `feat/*`, `fix/*` or `docs/*` branch to the same name and takes no flags. It denies every direct `git push`, `git merge`, `gh pr merge` and deploy commands, and a PreToolUse hook (`scripts/hooks/pre-bash.mjs`) blocks every spelling of skipping the gate that review found (`-n` in a bundle, `--no-verif`, `core.hooksPath`, `SKIP_SIMPLE_GIT_HOOKS`). Destructive local operations ask first. These are early stops, not the control: the real enforcement is meant to be **server-side branch protection on `main`** (required checks, PR review, no force push, merge commits only). It is planned, not yet in place: the owner sets it on the first push, so for now the local stops are all there is.
 
 ---
 
@@ -62,7 +62,7 @@ Every commit on `feat/idempotent-import` was made at the moment its step was don
 | Prove the tests actually protect something | `npm run prove-guards` → [`docs/evidence/guard-proof.md`](docs/evidence/guard-proof.md) |
 | The author never judges its own work | `.claude/agents/reviewer.md` (Read, Grep, Glob only) |
 | Repeated steps as one command | `.claude/commands/verify.md` (`/verify`) |
-| Autonomy line | `.claude/settings.json`; branch protection on the hosted `main` |
+| Autonomy line | `npm run push`, `scripts/hooks/pre-bash.mjs`, `.claude/settings.json`; branch protection on the hosted `main` (planned) |
 | Every rule and what enforces it | [`docs/rules.md`](docs/rules.md) |
 | What happened, in order | [`docs/evidence/session-log.md`](docs/evidence/session-log.md) |
 
@@ -112,7 +112,7 @@ A human does not review every generated line. A detailed human review is trigger
 
 ### Git as an audit trail for AI work
 
-- **Branch model.** `main` holds only `docs: define the acceptance criterion before any code`. All agent work is on `feat/idempotent-import`. A human merges it into `main` with a merge commit (not squash) after review.
+- **Branch model.** `main` holds only `docs: define the acceptance criterion before any code` (the acceptance criterion and a README stub). All agent work is on `feat/idempotent-import`. A human merges it into `main` with a merge commit (not squash) after review.
 - **History.** The history is real: each commit was made when its step was done, after the pre-commit gate ran on that snapshot. A throwaway prototype preceded this repo. It was used as reference for code and configs, and its history was not reused.
 - Conventional Commits, enforced by a `commit-msg` hook that has its own test and rejected a real commit in this run.
 - Every agent-assisted commit ends with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. No squash merges, because they can drop the trailer, and then nobody can measure how AI-written changes fared (see `CONTRIBUTING.md`).
@@ -140,10 +140,10 @@ npm run build && npm run start   # http://localhost:3000 lists the entries
 ### Limits, and what has not been exercised yet
 
 - The GitHub Actions workflow has not run on GitHub (no remote exists yet); its steps were run locally with the same commands and the same pinned gitleaks image.
-- Branch protection on `main` is the real control for the autonomy line, and it does not exist yet: the owner sets it on the hosted repo.
+- Branch protection on `main` is meant to be the real control for the autonomy line, and it does not exist yet: the owner sets it on the first push. Until then the controls in place are local (push wrapper, PreToolUse hook, permission list).
 - The `.claude/` hook, permissions, reviewer agent and `/verify` command have not been exercised in a Claude Code session opened in this repo. The hook script was tested by feeding it input by hand.
 - Claude Code permission rules match command patterns; they are guard rails, not a security boundary. Git hooks can also be skipped locally, which is why CI reruns the same gate.
-- The pre-commit hook runs `npm run check` on the working tree, not on the staged snapshot. The two match only when everything is staged; in this run they differed once, by Markdown files only (session log, 12:45).
+- Until review round 1 the pre-commit hook ran `npm run check` on the working tree, not the staged snapshot; in that period they differed once, by Markdown files only (session log, 12:45). Since commit `55f7d25` it runs on the staged snapshot.
 - Supabase: migrations use the Supabase CLI layout (`supabase/migrations`, `seed.sql`, minimal `config.toml`), but `supabase db reset` is untested because the CLI was not available. Local dev and CI apply the same files to a plain Postgres container.
 - The page check is a manual screenshot (`docs/evidence/home-page.png`), not a Playwright test.
 - Tested with Node 26.7 and Postgres 17. Mock data only.
