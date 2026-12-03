@@ -422,3 +422,5 @@ A throwaway prototype was built earlier, with its commits made after the code al
 ### 16:56 README after review round 2 (builder subagent)
 
 - Walkthrough guard table: 8 guards with their red counts from the 16:47 run, and the 289-test restored run. Reference: 289 tests, 8 guards, guard proof about 1.5 minutes, and the review rounds with the main agent's triage, its two own mistakes and the stopping rule. The counts are checked against the final `npm run verify`, which runs next.
+- Commit `82f22f8` at 16:56:30. Pre-commit hook (runner from the snapshot): 289 tests passed; gitleaks (ghcr image): no leaks.
+- 16:57: the README autonomy paragraph said the hook "fails closed on anything it cannot parse", which overclaims. Corrected to the listed structural forms and its own errors, plus "it does not parse shell in general, so other spellings may only prompt".
