@@ -71,3 +71,11 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - `scripts/prove-guards.mjs` (`npm run prove-guards`): for each of 4 guards, copy the sources to `.guard-proof/`, remove one protection there, run the suite against its own throwaway database, check that exactly the expected tests turn red (no more, no fewer), then run an unmodified copy and expect green. It hashes the working tree before and after to show it was not touched.
 - Run at 12:33:06: baseline green (19 tests); `unique-constraint` 5 red as expected; `unique-constraint-only` 7 red (fails closed: `there is no unique or exclusion constraint matching the ON CONFLICT specification`); `request-validation` 2 red; `safe-integer-check` 1 red; each restored green; working tree untouched; `PROVE-GUARDS: PASS`. Evidence in `docs/evidence/guard-proof.md` and `docs/evidence/guard-proof/*.txt`.
 - Gate: `npm run check` green, 19 tests.
+- Commit `a1b2bf6` at 12:33:28. Pre-commit hook: 19 tests passed.
+
+### 12:33 Lint rules that name the fix (builder subagent)
+
+- Added the bad fixtures (`tests/fixtures/lint/`: a route importing `pg`, float money handling, an `eslint-disable` with no reason) and `tests/lint-rules.test.ts` before the rules.
+- **Red, 12:33:45:** `npm run check` failed at lint: ESLint linted the fixture itself and reported `Unused eslint-disable directive` as a warning, and `--max-warnings 0` turned that into a failure. (The red came from the fixture being linted, not from the new tests; the tests did not run.)
+- Added the rules to `eslint.config.mjs`: `no-restricted-imports` for DB drivers outside `src/ledger/repository.ts`; `parseFloat`, `Number.parseFloat`, `.toFixed()` and decimal literals banned in `src/ledger` and `src/app`; `eslint-disable` must carry a reason; unused disables are errors. Each message names the fix. Fixtures are ignored by the normal lint run and linted under a pretend path by the test.
+- **Green, 12:33:58:** `npm run check`, 23 tests in 5 files.
