@@ -83,7 +83,7 @@ A throwaway prototype was built earlier, with its commits made after the code al
 
 ### 12:34 CI and secret scan (builder subagent)
 
-- `.github/workflows/ci.yml`: job `check` runs the same `npm run check` as the pre-commit hook against a `postgres:17-alpine` service; job `guard-proof` runs `npm run prove-guards` and uploads `docs/evidence/`; job `gitleaks` scans the full history with `ghcr.io/gitleaks/gitleaks:v8.30.0` pinned by tag and digest. Actions are pinned by commit SHA. The workflow has not run on GitHub (no remote exists).
+- `.github/workflows/ci.yml`: job `check` runs the same `npm run check` as the pre-commit hook against a `postgres:17-alpine` service; job `guard-proof` runs `npm run prove-guards` and uploads `docs/evidence/`; job `gitleaks` scans the full history with `<Docker Hub namespace>/gitleaks:v8.30.0` pinned by tag and digest. Actions are pinned by commit SHA. The workflow has not run on GitHub (no remote exists).
 - gitleaks run locally with the same pinned image, 12:34: `git` mode over the 8 commits so far: `no leaks found`.
 - **Red, 12:34:36:** `dir` mode over the working tree: `leaks found: 8`. All 8 were `generic-api-key` hits in `.next/` (Next.js writes random preview keys into its gitignored build output after `npm run build`). None were in tracked files.
 - Fix: `.gitleaks.toml` keeps the default rules and allowlists only `.next/` and `node_modules/`. Rescan at 12:36:49: `dir` and `git` both `no leaks found`.
@@ -192,8 +192,8 @@ A throwaway prototype was built earlier, with its commits made after the code al
 ### 15:27 B4: pin the /verify docker rule (builder subagent)
 
 - Added `tests/verify-command.test.ts` first: every `docker` rule in the `/verify` allowed tools must contain the gitleaks image and digest that `.github/workflows/ci.yml` pins.
-- **Red, 15:27:57:** `expected 'Bash(docker run *)' to contain 'ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:6…'`.
-- Fix: the rule is now `Bash(docker run --rm -v * ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:691af3c7… *)`. Green: 141 tests.
+- **Red, 15:27:57:** `expected 'Bash(docker run *)' to contain '<Docker Hub namespace>/gitleaks:v8.30.0@sha256:6…'`.
+- Fix: the rule is now `Bash(docker run --rm -v * <Docker Hub namespace>/gitleaks:v8.30.0@sha256:691af3c7… *)`. Green: 141 tests.
 - Commit `150f574` at 15:28:36. Pre-commit hook: 141 tests passed.
 
 ### 15:29 B5: /verify keeps its full output (builder subagent)
@@ -390,3 +390,12 @@ A throwaway prototype was built earlier, with its commits made after the code al
 ### 16:50 R2-N7: no wording presents branch protection as active (builder subagent)
 
 - `CONTRIBUTING.md` ("`main` is protected") and two places in `docs/rules.md` (the autonomy-line enforcer, the known-gap paragraph) now say "planned: owner sets on first push", and name the local layers as early stops. Until branch protection exists, a spelling the local layers miss is a residual risk. Docs only; no red applies. The README diagram line "main is protected" is the author's wording from the brief and was left as is.
+- Commit `23466ca` at 16:49:52. Pre-commit hook (runner from the snapshot): 286 tests passed; gitleaks: no leaks.
+
+### 16:50 R2-names: the org-owned gitleaks image (builder subagent)
+
+- The Docker Hub namespace of the gitleaks image is derived from a person's handle, against the author's no-personal-names rule. Switched every reference to `ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:691af3c7c5a48b16f187ce3446d5f194838f91238f27270ed36eef6359a574d9`.
+- How the digest was obtained: `docker buildx imagetools inspect` is not available here (`docker: unknown command: docker buildx`). `docker pull ghcr.io/gitleaks/gitleaks:v8.30.0` printed `Digest: sha256:691af3c7…a574d9`, and `docker image inspect` listed the same digest under both registries in `RepoDigests`: it is one multi-arch index published to both. `docker pull ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:691af3c7…` resolved, and `docker run … version` printed `v8.30.0`. Same version and same digest as before, so the scans are unchanged.
+- Test first: `tests/verify-command.test.ts` requires CI to pin `ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:…`, and `scripts/verify.mjs` and `scripts/pre-commit.mjs` to extract exactly that pin from `ci.yml`. **Red, 16:50:41.** Changed `ci.yml` and both scripts' patterns. **Green, 16:51:09.**
+- The three historical mentions in this log (12:34 CI entry, B4 entry) and the one in the round-1 reviewer report now read `<Docker Hub namespace>/gitleaks`; the round-1 report says so in its header. `docs/evidence/verify-latest.txt` still holds the old string until the final `npm run verify` regenerates it; the draft report likewise until it is regenerated. Earlier commits keep the string in history for now; the author has decided to remove it from history as the last step of this round (see the history-rewrite entry below).
+- This commit is the first whose pre-commit gitleaks step runs the ghcr image.
