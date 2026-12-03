@@ -4,6 +4,8 @@ A small sample of **how I program with agentic AI** (Claude Code). The product i
 
 Personal project, mock data only.
 
+**Final report:** [`docs/report.html`](docs/report.html), a single self-contained file (open it in a browser; it works offline). It covers the walkthrough below, the full guard proof, the three review rounds and the audit trail.
+
 ## Five-minute walkthrough
 
 ### 1. The loop
@@ -100,8 +102,8 @@ What happened in this repo ([session log](docs/evidence/session-log.md)):
 1. **Human (me):** wrote the plan, including the acceptance criterion and the mock data, and the rules for this rebuild.
 2. **Main agent:** turned the plan into a scoped brief for the builder.
 3. **Builder subagent:** built this branch step by step: a step, the gate, a commit, then the next step. It stopped at "ready for review" and did not review its own work.
-4. **Reviewer subagent:** a separate, read-only agent that the main agent ran on the branch diff, using `.claude/agents/reviewer.md`. Round 1: request changes, 6 blocking and 17 non-blocking ([report](docs/evidence/review-round-1-reviewer-report.md)). Round 2, on the round-1 fixes: request changes, 4 blocking and 10 non-blocking ([report](docs/evidence/review-round-2-reviewer-report.md)).
-5. **Main agent:** triaged every finding ([round 1](docs/evidence/review-round-1.md), [round 2](docs/evidence/review-round-2.md)). It partly accepted one (the name-scan denylist stays outside the repo, because it contains the names it keeps out), scoped one (no general shell parser), and recorded two findings as its own mistakes (an excerpt of the verify output; the "6–10 s" timing range). After round 2 it set a stopping rule: round 3 checks only the four round-2 blocking fixes and the image swap.
+4. **Reviewer subagent:** a separate, read-only agent that the main agent ran on the branch diff, using `.claude/agents/reviewer.md`. Round 1: request changes, 6 blocking and 17 non-blocking ([report](docs/evidence/review-round-1-reviewer-report.md)). Round 2, on the round-1 fixes: request changes, 4 blocking and 10 non-blocking ([report](docs/evidence/review-round-2-reviewer-report.md)). Round 3, final and narrow: request changes, 2 blocking and 5 non-blocking, plus 4 residual items ([report](docs/evidence/review-round-3-reviewer-report.md)).
+5. **Main agent:** triaged every finding ([round 1](docs/evidence/review-round-1.md), [round 2](docs/evidence/review-round-2.md)). It partly accepted one (the name-scan denylist stays outside the repo, because it contains the names it keeps out), scoped one (no general shell parser), and recorded two findings as its own mistakes (an excerpt of the verify output; the "6–10 s" timing range). After round 2 it set a stopping rule: round 3 checks only the four round-2 blocking fixes and the image swap. After round 3 ([decisions](docs/evidence/review-round-3.md)) the loop ended by that rule, and the main agent verified the round-3 fixes itself.
 6. **Builder subagent:** fixed each accepted finding in its own commit, with the finding ID in the subject, showing a test or guard red against the old behaviour first where a protection was added or tightened.
 7. **Human:** pushes, opens the PR, and merges with a merge commit.
 
