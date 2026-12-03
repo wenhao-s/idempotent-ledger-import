@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(npm run check)",
+      "Bash(npm run typecheck)",
+      "Bash(npm run lint *)",
+      "Bash(npm run test *)",
+      "Bash(npm run prove-guards)",
+      "Bash(npm run db:up)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git switch -c *)",
+      "Bash(git push -u origin feat/*)",
+      "Bash(git push origin feat/*)",
+      "Bash(git push -u origin fix/*)",
+      "Bash(git push origin fix/*)",
+      "Bash(git push -u origin docs/*)",
+      "Bash(git push origin docs/*)"
+    ],
+    "ask": [
+      "Bash(git reset --hard *)",
+      "Bash(git clean *)",
+      "Bash(git branch -D *)",
+      "Bash(npm run db:reset *)",
+      "Bash(docker compose down *)",
+      "Bash(dropdb *)",
+      "Bash(supabase db reset *)"
+    ],
+    "deny": [
+      "Bash(git push)",
+      "Bash(git push origin main*)",
+      "Bash(git push -u origin main*)",
+      "Bash(git push *:main*)",
+      "Bash(git push * main)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)",
+      "Bash(git push * +*)",
+      "Bash(git push * --delete*)",
+      "Bash(git push * -d *)",
+      "Bash(git push * :*)",
+      "Bash(git push --mirror*)",
+      "Bash(git push --all*)",
+      "Bash(git -C * push *)",
+      "Bash(git commit --no-verify*)",
+      "Bash(git commit -n*)",
+      "Bash(git commit * --no-verify*)",
+      "Bash(SKIP_SIMPLE_GIT_HOOKS=*)",
+      "Bash(git merge *)",
+      "Bash(gh pr merge *)",
+      "Bash(git remote add *)",
+      "Bash(git remote set-url *)",
+      "Bash(vercel *)",
+      "Bash(npx vercel *)",
+      "Bash(supabase db push *)",
+      "Bash(supabase functions deploy *)",
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/post-edit.mjs\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

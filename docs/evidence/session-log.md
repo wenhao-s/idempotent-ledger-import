@@ -89,3 +89,11 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - Fix: `.gitleaks.toml` keeps the default rules and allowlists only `.next/` and `node_modules/`. Rescan at 12:36:49: `dir` and `git` both `no leaks found`.
 - Checked that the allowlist is narrow: in a throwaway directory, a planted GitHub-style token was found in both `src/a.ts` and `.next/a.ts` without the config (2 leaks), and only in `src/a.ts` with it (1 leak). First attempt at this check used a directory Docker Desktop cannot mount (`/private/tmp`), which silently scanned an empty directory; repeated in a mountable path.
 - Gate: `npm run check` green, 23 tests.
+- Commit `26ae1f2` at 12:39:38. Pre-commit hook: 23 tests passed.
+
+### 12:39 Agent configuration and the autonomy line (builder subagent)
+
+- `.claude/settings.json`, the autonomy line as the author set it: *an agent may push to branches that are not protected; merging to `main` and deploying are done by a human.* Allowed: the gate commands, `git add`, `git commit`, and pushes of `feat/*`, `fix/*`, `docs/*`. Denied: bare `git push`, any push to `main` (including `<ref>:main`), force pushes (`--force`, `-f`, `--force-with-lease`, `+ref`), remote branch deletion, `--mirror` / `--all`, skipping the hook (`--no-verify`, `-n`, `SKIP_SIMPLE_GIT_HOOKS=`), `git merge`, `gh pr merge`, remote changes, and deploy commands. Destructive local operations (`reset --hard`, `clean`, `branch -D`, `db:reset`, `compose down`, `dropdb`, `supabase db reset`) ask first. Rationale in `docs/rules.md`.
+- `.claude/agents/reviewer.md`: read-only reviewer (Read, Grep, Glob), with a new check for changes to the autonomy line. `.claude/commands/verify.md`: `/verify` runs the gate, the guard proof and both gitleaks scans, then hands off to the reviewer.
+- `scripts/hooks/post-edit.mjs` (PostToolUse hook): lints the edited file and typechecks. Exercised by hand at 12:40, not in a live Claude Code session: a temporary `src/ledger/tmp-hook-check.ts` with `parseFloat` returned exit 2 and the message "Use the Yen type and toYen() from '@/ledger/money'"; `src/ledger/money.ts` returned exit 0. The temporary file was deleted.
+- Gate: `npm run check` green, 23 tests.
