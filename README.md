@@ -41,6 +41,7 @@ Every commit on `feat/idempotent-import` was made at the moment its step was don
 - 12:28:18, red: a commit with the subject `scaffold the project` passed the gate but was rejected by the commit-msg hook (`Commit subject is not a Conventional Commit`). Retried with a Conventional Commit subject.
 - 12:28:49, red: the schema tests were written before the migration and failed with `relation "ledger_entries" does not exist`. 12:29:00, green once the migration existed. Committed at 12:29:09, through the hook (5 tests).
 - 12:34:36, red: the working-tree secret scan found 8 hits, all random preview keys in Next.js's gitignored `.next/` output. Fixed with a narrow allowlist that was checked to still catch a planted token in source.
+- 15:20:42, red, after review round 1: the reviewer's evasion strings became a test table, and against the old permission list 6 pushes (including `feat/x:refs/heads/main` and a bundled `-uf` force push) were auto-allowed. 15:21:12, green once pushes go only through `npm run push`. Every accepted finding went the same way: a test or guard first, red against the old behaviour, then the fix ([review round 1](docs/evidence/review-round-1.md)).
 
 ### 4. The autonomy line
 
@@ -78,7 +79,7 @@ The rules follow the five-tier trust pyramid for agent-written code from the AI 
 |---|---|
 | 1. Codebase | Idempotency is a database constraint, not app logic; money is a `Yen` integer type; one module talks to Postgres |
 | 2. Static analysis | ESLint errors that name the fix ("import it from '@/ledger/repository' instead", "use toYen()"); each rule proven on a bad fixture |
-| 3. Verification | 23 tests, 14 of them against real Postgres; the guard proof |
+| 3. Verification | 149 tests: 14 against real Postgres, the rest on money, lint rules, hooks and the autonomy line; the guard proof (5 guards) |
 | 4. Prose | `CLAUDE.md`, short, only what can't be checked, each line pointing to its enforcer |
 | 5. Human review | Read-only reviewer agent, PR evidence checklist, a human merges |
 
@@ -93,8 +94,10 @@ What happened in this repo ([session log](docs/evidence/session-log.md)):
 1. **Human (me):** wrote the plan, including the acceptance criterion and the mock data, and the rules for this rebuild.
 2. **Main agent:** turned the plan into a scoped brief for the builder.
 3. **Builder subagent:** built this branch step by step: a step, the gate, a commit, then the next step. It stopped at "ready for review" and did not review its own work.
-4. **Reviewer subagent:** a separate, read-only agent that the main agent runs on the branch diff, using `.claude/agents/reviewer.md`. Its findings go to the main agent, which decides what goes back to the builder.
-5. **Human:** pushes, opens the PR, and merges with a merge commit.
+4. **Reviewer subagent:** a separate, read-only agent that the main agent ran on the branch diff, using `.claude/agents/reviewer.md`. Round 1 verdict: request changes, 6 blocking and 17 non-blocking ([verbatim report](docs/evidence/review-round-1-reviewer-report.md)).
+5. **Main agent:** triaged every finding ([decisions](docs/evidence/review-round-1.md)): accepted all 6 blocking and 15 non-blocking, partly accepted one (the name-scan denylist stays outside the repo, because it contains the names it keeps out), and recorded one finding as its own mistake (it had passed the reviewer an excerpt of the verify output).
+6. **Builder subagent:** fixed each accepted finding in its own commit, with the finding ID in the subject, showing a test or guard red against the old behaviour first.
+7. **Human:** pushes, opens the PR, and merges with a merge commit.
 
 Model choice: in this run every agent used Claude Opus 5.5 because the budget allowed it. A team with a tighter budget would route by task. The main agent stays on the strongest model. Subagents doing narrow, well-checked work (scaffolding, docs, evidence formatting, repetitive fixes) can run on cheaper models, because the gates, not the model, decide whether their output lands. The reviewer can also come from a different model family for a second opinion.
 
@@ -116,7 +119,8 @@ A human does not review every generated line. A detailed human review is trigger
 - **History.** The history is real: each commit was made when its step was done, after the pre-commit gate ran on that snapshot. A throwaway prototype preceded this repo. It was used as reference for code and configs, and its history was not reused.
 - Conventional Commits, enforced by a `commit-msg` hook that has its own test and rejected a real commit in this run.
 - Every agent-assisted commit ends with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. No squash merges, because they can drop the trailer, and then nobody can measure how AI-written changes fared (see `CONTRIBUTING.md`).
-- One gate: the pre-commit hook runs the same `npm run check` as CI. gitleaks (pinned by tag and digest) scans the history in CI.
+- One gate: the pre-commit hook runs the same `npm run check` as CI, on the staged snapshot, then gitleaks on the staged changes. gitleaks (pinned by tag and digest) scans the history in CI.
+- Evidence is kept whole: `npm run verify` writes its full output to [`docs/evidence/verify-latest.txt`](docs/evidence/verify-latest.txt).
 
 ### Lesson learned the hard way
 
@@ -129,8 +133,9 @@ Requires Node 26+ (the version tested here and in CI) and Docker.
 ```sh
 npm ci                   # also installs the git hooks
 npm run db:up            # postgres:17-alpine on localhost:54329
-npm run check            # typecheck + lint + 23 tests (14 against real Postgres)
-npm run prove-guards     # remove each protection, expect red, restore, expect green
+npm run check            # typecheck + lint + 149 tests (14 against real Postgres)
+npm run prove-guards     # remove each protection, expect red, restore, expect green (about 2 minutes)
+npm run verify           # all of the above plus both gitleaks scans; full output in docs/evidence/verify-latest.txt
 
 cp .env.example .env.local
 npm run db:reset         # recreate the dev database, apply migrations, load 3 mock events
@@ -141,7 +146,8 @@ npm run build && npm run start   # http://localhost:3000 lists the entries
 
 - The GitHub Actions workflow has not run on GitHub (no remote exists yet); its steps were run locally with the same commands and the same pinned gitleaks image.
 - Branch protection on `main` is meant to be the real control for the autonomy line, and it does not exist yet: the owner sets it on the first push. Until then the controls in place are local (push wrapper, PreToolUse hook, permission list).
-- The `.claude/` hook, permissions, reviewer agent and `/verify` command have not been exercised in a Claude Code session opened in this repo. The hook script was tested by feeding it input by hand.
+- The `.claude/` hooks, permissions and `/verify` command have not been exercised in a Claude Code session opened in this repo. The post-edit and pre-bash hook scripts were tested by feeding them input by hand; the permission list is tested through an approximation of Claude Code's matcher (`tests/helpers/permissions.ts`), under both readings of a trailing `:*`. `npm run push` is covered by unit tests only, since no remote exists. The reviewer agent ran once, from the main agent's session, on this branch.
+- The name scan for third-party and employer names runs locally with a denylist that is kept outside the repo on purpose (it contains the names it keeps out); only its result line is committed (`docs/evidence/name-scan.txt`).
 - Claude Code permission rules match command patterns; they are guard rails, not a security boundary. Git hooks can also be skipped locally, which is why CI reruns the same gate.
 - Until review round 1 the pre-commit hook ran `npm run check` on the working tree, not the staged snapshot; in that period they differed once, by Markdown files only (session log, 12:45). Since commit `55f7d25` it runs on the staged snapshot.
 - Supabase: migrations use the Supabase CLI layout (`supabase/migrations`, `seed.sql`, minimal `config.toml`), but `supabase db reset` is untested because the CLI was not available. Local dev and CI apply the same files to a plain Postgres container.

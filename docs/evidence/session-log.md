@@ -271,3 +271,8 @@ A throwaway prototype was built earlier, with its commits made after the code al
 ### 15:56 N16: engines match what was tested (builder subagent)
 
 - `package.json` said `engines: node >=22`, but only Node 26.7 was tested and CI uses 26. Raised to `>=26` (the lockfile's root `engines` field follows); README "Requires Node 26+". Adding Node 22 to the CI matrix instead was not chosen: it has never run here.
+- Commit `85794b2` at 15:55:54. Pre-commit hook (staged snapshot): 149 tests passed; gitleaks: no leaks.
+
+### 15:57 README after review round 1 (builder subagent)
+
+- Walkthrough: the guard table shows 5 guards and 147 tests (the count of the 15:47 run); item 3 gains the review-round red→green (15:20:42 → 15:21:12); item 4 describes the push wrapper, the PreToolUse hook and that branch protection is planned. Reference: test count 149, the multi-agent sequence now includes the review round and the triage, `npm run verify`, and new limits (matcher approximation, push wrapper unit-tested only, name-scan denylist kept outside the repo).
