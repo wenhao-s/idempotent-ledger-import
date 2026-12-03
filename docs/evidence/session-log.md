@@ -212,3 +212,10 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - Result: author date equals committer date for 22 of 22. Each object was written 1 to 92 s after its commit date. 1 s for the `main` commit (no hook), 5 to 11 s for most commits (the hook run), and longer for some later ones: `adab155` 92 s (the first gate run after the 2-hour pause), `888f086` 43 s, `a8a8f13` 36 s, `150f574` 25 s, `427a7a6` 19 s, `58573d8` 16 s (the gate grew with the permission tests). `543a5db` (12:41:00) is 11 s and `b0d2783` (12:45:00) is 6 s, which is consistent with the main agent's check. This is evidence, not proof: object times change on repack, clone or copy.
 - Using this file, the builder found that four commit times it had written in this round's entries were off by 13 to 36 s, again estimated from the hook's end rather than read from `git log` (`888f086`, `427a7a6`, `a8a8f13`, `150f574`). Corrected in place above. From here on, each time is read from `git log` before the entry is written.
 - README cites the file in walkthrough item 3.
+- Commit `58fcfdc` at 15:39:28. Pre-commit hook: 141 tests passed.
+
+### 15:40 N1: the guard proof's "untouched" claim (builder subagent)
+
+- "The working tree is never modified" was false: the script rewrites the evidence files under `docs/evidence/`, and its hash left out `package.json`. Now it hashes all copied sources including `package.json`, also compares `git status --porcelain` outside `docs/evidence/` before and after, fails if either changed, and says "writes only `docs/evidence/`". README walkthrough item 2 reworded.
+- No red shown for this one: it tightens the script's self-check and wording, not a product protection. The new check first runs in the N6 step below.
+- Gate: `npm run check` green, 141 tests.

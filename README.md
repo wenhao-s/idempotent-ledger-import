@@ -31,7 +31,7 @@ Green tests mean nothing if they would pass anyway. `npm run prove-guards` remov
 | Integer validation in the API | 2 | 2 | green, 23 tests |
 | Safe-integer `CHECK` on the table | 1 | 1 | green, 23 tests |
 
-With the constraint gone, 20 concurrent identical deliveries produce 20 rows instead of 1 (`expected [ 201, 201, … ] to have a length of 1 but got 20`). With only the constraint gone, every import errors instead of silently duplicating: the insert fails closed. An unexpected red also fails the run, and the working tree is hashed before and after to show it was not touched.
+With the constraint gone, 20 concurrent identical deliveries produce 20 rows instead of 1 (`expected [ 201, 201, … ] to have a length of 1 but got 20`). With only the constraint gone, every import errors instead of silently duplicating: the insert fails closed. An unexpected red also fails the run. The script writes only `docs/evidence/`; it hashes the sources (including `package.json`) and compares `git status` outside `docs/evidence/` before and after.
 
 ### 3. One audit-trail fact: the history is real
 
