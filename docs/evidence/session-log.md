@@ -379,3 +379,9 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - First run, 16:45:49: PASS with 8 guards and 285 tests, but it took 4 min 10 s.
 - Runtime: the restored run is a fresh unmodified copy, byte-identical for every guard, so it now runs once instead of once per guard. Baseline, restored and all guard runs execute 4 at a time (each has its own copy and database); results print in a fixed order. Second run: PASS, same reds, **1 min 27 s**.
 - `docs/rules.md` rows name the new guards.
+- Commit `5865961` at 16:48:02. Pre-commit hook (runner from the snapshot): 285 tests passed; gitleaks: no leaks.
+
+### 16:48 R2-N5: the /verify test sees multi-word wildcards (builder subagent)
+
+- Weakness shown first: with the round-1 `verify.md` swapped in temporarily (it allowed `Bash(docker run *)`), the old wildcard test passed.
+- New tests: the allowed tools must equal an explicit list (`Bash(npm run verify)`), and no rule may end in a wildcard, multi-word rules included (`/^Bash\([^*]+ \*\)$/`). **Red, 16:48:51,** against the round-1 file: 3 failures (with the R2-B2 test). Current file restored: green.

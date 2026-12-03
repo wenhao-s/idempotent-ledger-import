@@ -20,7 +20,11 @@ describe("/verify allowed tools", () => {
     expect(allowedTools.filter((t) => t.startsWith("Bash(docker"))).toEqual([]);
   });
 
-  it("does not allow a bare wildcard for any command", () => {
-    expect(allowedTools.filter((t) => /^Bash\([a-z-]+ \*\)$/.test(t) && !/^Bash\(git (status|diff) \*\)$/.test(t))).toEqual([]);
+  it("allows exactly the commands on this list (review round 2, R2-N5)", () => {
+    expect(allowedTools).toEqual(["Bash(npm run verify)"]);
+  });
+
+  it("has no trailing-wildcard rule, multi-word ones included", () => {
+    expect(allowedTools.filter((t) => /^Bash\([^*]+ \*\)$/.test(t))).toEqual([]);
   });
 });
