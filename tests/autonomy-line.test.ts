@@ -103,6 +103,7 @@ describe.each(READINGS)("autonomy line: approvals, merges, deploys, force-add, `
     ["git add -f .env.local"],
     ["git add --force .env.local"],
     ["git add -fA"],
+    ["git add --f .env.local"],
   ])("stops %s", (command) => {
     expect(STOPPED).toContain(decide(command, reading));
   });

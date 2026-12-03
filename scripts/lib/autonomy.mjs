@@ -127,7 +127,7 @@ function checkGit(args) {
   if (sub === "add") {
     for (const a of rest) {
       if (a === "--") break;
-      if (a.startsWith("--") ? isPrefixOf("--force", a.split("=")[0], 4) : a.startsWith("-") && a.slice(1).includes("f")) {
+      if (a.startsWith("--") ? isPrefixOf("--force", a.split("=")[0], 3) : a.startsWith("-") && a.slice(1).includes("f")) {
         return "git add --force stages ignored files such as .env.local. Do not force-add; fix .gitignore if a file is wrongly ignored.";
       }
     }

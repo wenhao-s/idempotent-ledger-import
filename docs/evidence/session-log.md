@@ -358,3 +358,8 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - Fix, scoped as triaged (no general shell parser): leading shell keywords are skipped; a leading `(` or `{`, `command`, `exec`, `xargs`, `-exec`, interpreters with inline-code flags and `git -c alias.*` fail closed; a path to a command is reduced to its name; `env` options with values are skipped; `gh` and `supabase` subcommands are read from positional words. `sh -c` and `bash -c` are no longer looked into; they now fail closed. **Green, 16:36:01:** 207 autonomy tests.
 - Docs reworded from "any spelling" and "any form" to "the spellings listed in `tests/autonomy-line.test.ts`", with the early-stop vs guarantee principle in `docs/rules.md` and the README.
 - **Red, 16:36:39,** the real pre-commit hook rejected the first commit attempt for this step: ESLint `no-useless-escape` on the `find … -exec git push \;` row. In a JS string `\;` is just `;`, so that row had been testing `git push ;`. The builder had run only Vitest and a single-file ESLint check before committing, not the full gate. Fixed to `\;` (a literal backslash) and retried.
+- Commit `a69e2d8` at 16:37:06 (second attempt). Pre-commit hook (runner from the snapshot): 247 tests passed; gitleaks: no leaks.
+
+### 16:37 R2-N3: `git add --f` (builder subagent)
+
+- Row `git add --f .env.local` added first. Red at 16:37 under both readings (git accepts `--f` as an unambiguous prefix of `--force`; the hook required 4 characters, and the deny patterns did not match). Fix: minimum prefix length 3. Green.
