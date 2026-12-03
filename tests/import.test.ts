@@ -77,11 +77,16 @@ describe("POST /api/import", () => {
     expect(replay.entry.amountYen).toBe(120000);
   });
 
-  it("returns 409 when only the description differs", async () => {
+  it("returns 409 when only the description differs and keeps the original row", async () => {
     await post(deposit);
     const response = await post({ ...deposit, description: "Edited on retry" });
 
     expect(response.status).toBe(409);
+    const body = await response.json();
+    expect(body.status).toBe("conflict");
+    expect(body.entry.description).toBe("Fictional customer deposit");
+    expect(body.attempted.description).toBe("Edited on retry");
+    expect(await countRows("mock-bank", "evt-0001")).toBe(1);
   });
 
   it.each([
@@ -94,13 +99,17 @@ describe("POST /api/import", () => {
     const response = await post(body);
 
     expect(response.status).toBe(400);
-    expect((await response.json()).status).toBe("invalid");
+    const json = await response.json();
+    expect(json.status).toBe("invalid");
+    expect(json.issues.length).toBeGreaterThan(0);
     expect(await countRows("mock-bank", "evt-0001")).toBe(0);
   });
 
-  it("rejects a body that is not JSON with 400", async () => {
+  it("rejects a body that is not JSON with 400 and records nothing", async () => {
     const response = await post("{not json");
 
     expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ status: "invalid", issues: [{ message: "Body must be JSON." }] });
+    expect(await countRows("mock-bank", "evt-0001")).toBe(0);
   });
 });

@@ -236,3 +236,10 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - Weakness shown first (15:42–15:43): with the range check in `yenFromBigintColumn` removed (temporary edit), the existing test stayed green, because `toYen` throws a `RangeError` for `2^53` anyway.
 - Tightened the test to expect the range check's own message, for both signs. **Red, 15:43:** 1 failure with the check still removed. Restored the check: green.
 - The comment "without going through floats" contradicted the `Number()` call; reworded to say what the code does (BigInt, range check, then convert).
+- Commit `f471d27` at 15:43:29. Pre-commit hook: 147 tests passed.
+
+### 15:43 N7/N8: tests assert the whole acceptance row (builder subagent)
+
+- Weakness shown first, 15:43–15:44: with the non-JSON branch of the route returning `{ status: "invalid" }` without `issues` (temporary edit), the existing import tests stayed green (12 passed).
+- Tightened: the description-only conflict now asserts `status`, the kept description, the attempted description and the row count; every 400 case asserts `issues`; the non-JSON case asserts the exact body and the row count. **Red, 15:44:** 1 failure with the edit in place. Restored the route: green.
+- N8: `docs/acceptance.md` gains rows for a string amount and an unknown field (strict object), which were already tested but missing from the table. Table and tests changed together.

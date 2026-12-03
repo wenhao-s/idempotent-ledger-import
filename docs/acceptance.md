@@ -31,6 +31,8 @@ Three fictional transactions. All names are made up.
 | Same key, different `amount_yen` (or `description`) | `409 Conflict` | `{ status: "conflict", entry, attempted }`, `entry` is the kept row | unchanged |
 | `amount_yen` not an integer (e.g. `100.5`) | `400 Bad Request` | `{ status: "invalid", issues }` | unchanged |
 | `amount_yen` outside the safe-integer range (e.g. `2^53 + 1`) | `400 Bad Request` | `{ status: "invalid", issues }` | unchanged |
+| `amount_yen` sent as a string (e.g. `"120000"`) | `400 Bad Request` | `{ status: "invalid", issues }` | unchanged |
+| An unknown field (e.g. `currency`); the request is a strict object | `400 Bad Request` | `{ status: "invalid", issues }` | unchanged |
 | Body is not JSON, or a field is missing | `400 Bad Request` | `{ status: "invalid", issues }` | unchanged |
 
 "Identical payload" means `amount_yen` and `description` both match the stored row. A retry that silently changed the description would otherwise be reported as a harmless duplicate.
