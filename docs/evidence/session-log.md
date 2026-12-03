@@ -121,3 +121,11 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - **Remaining when work resumes:** regenerate `docs/report-draft.html` (uncommitted, listed in `.git/info/exclude`) from this repo's real data, with the five-minute walkthrough first, the multi-agent workflow section and a "Review round: pending" placeholder; a final pass over the README walkthrough once the report exists; gitleaks over all commits and the name scan over tree, history and report; then "ready for review". The reviewer round (reviewer subagent, then the main agent) has not started.
 - Commit `bd2336f` at 12:48:29. Pre-commit hook: 23 tests passed.
 - Correction, 12:49: seven commit times in this log were 1 to 4 seconds off, because they were written from the hook's end time instead of read from `git log`. They now match the author dates in `git log`.
+- Correction to the line above: the time-correction edit and its commit did not happen at 12:49. The command was queued during the pause and ran when the session resumed; it wrote the edit and created commit `adab155` at 14:55:46 (pre-commit hook: 23 tests passed). The "12:49" in that line is wrong.
+
+### 14:55 Resumed (builder subagent, on the main agent's instruction)
+
+- The author is back online; the main agent asked the builder to finish the remaining items from the checkpoint entry.
+- The same queued command then ran `npm run db:down` (`docker compose down`), which **removed** the Postgres container rather than only stopping it. That was the stopped container reused from the prototype (see 12:26); it held only mock data, and its anonymous data volume was not removed. `npm run db:up` at 14:58 created a fresh container. The prototype repository itself is untouched.
+- 15:00: README walkthrough pass: item 3 now says the hook checks the working tree and that `main` holds only the acceptance criterion. Gate: `npm run check` green, 23 tests.
+- Prepared a name scan (scratch script, not in the repo) over the working tree, every commit's files and messages, authors, branch names and the draft report. First run: the only raw hits were random base64 in `package-lock.json` integrity hashes; with those filtered, 0 hits over 14 commits.
