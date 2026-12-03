@@ -1,0 +1,138 @@
+
+ RUN  v5.1.2 <scratch-copy>
+
+ ✓ tests/autonomy-line.test.ts (267 tests) 12730ms
+ ✓ tests/import.test.ts (12 tests) 107ms
+ ✓ tests/lint-rules.test.ts (11 tests) 590ms
+   ✓ custom lint rules (11)
+     ✓ blocks the DB driver outside the repository (imports-db-driver.ts) and names the fix 504ms
+ ✓ tests/pre-commit-hook.test.ts (3 tests) 5127ms
+   ✓ pre-commit hook body (3)
+     ✓ fails when the staged file is broken, even if the working tree is fine 1265ms
+     ✓ still runs the staged gate when the working-tree runner was emptied 1720ms
+     ✓ passes when the staged file is fine, even if the working tree is broken 2141ms
+ ✓ tests/guard-check.test.ts (4 tests) 5ms
+ ✓ tests/verify-command.test.ts (6 tests) 11ms
+ ✓ tests/pre-bash-hook.test.ts (5 tests) 329ms
+ ✓ tests/commit-msg.test.ts (3 tests) 363ms
+ ❯ tests/schema.test.ts (2 tests | 1 failed) 37ms
+   ❯ ledger_entries constraints (2)
+     ✓ rejects a second row with the same (source, event_id) 23ms
+     × rejects an amount outside the JS safe-integer range 13ms
+ ✓ tests/money.test.ts (2 tests) 2ms
+
+ Test Files  1 failed | 9 passed (10)
+      Tests  1 failed | 314 passed (315)
+   Start at  17:56:25
+   Duration  23.99s (tests 88%, import 10%, transform 1%, worker 1%)
+
+    Isolate  10 workers spawned · ~181ms startup each (spawn + environment, per file)
+             at least ~1.63s faster with isolate: false — reuses workers across files instead of one per file
+
+JSON report written to <scratch-copy>/vitest-result.json
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/schema.test.ts > ledger_entries constraints > rejects an amount outside the JS safe-integer range
+AssertionError: promise resolved "Result{ command: 'INSERT', …(9) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ Result {
++   "RowCtor": null,
++   "_parsers": undefined,
++   "_prebuiltEmptyResultObject": null,
++   "_types": TypeOverrides {
++     "_types": {
++       "arrayParser": {
++         "create": [Function create],
++       },
++       "builtins": {
++         "ABSTIME": 702,
++         "ACLITEM": 1033,
++         "BIT": 1560,
++         "BOOL": 16,
++         "BPCHAR": 1042,
++         "BYTEA": 17,
++         "CHAR": 18,
++         "CID": 29,
++         "CIDR": 650,
++         "CIRCLE": 718,
++         "DATE": 1082,
++         "FLOAT4": 700,
++         "FLOAT8": 701,
++         "GTSVECTOR": 3642,
++         "INET": 869,
++         "INT2": 21,
++         "INT4": 23,
++         "INT8": 20,
++         "INTERVAL": 1186,
++         "JSON": 114,
++         "JSONB": 3802,
++         "MACADDR": 829,
++         "MACADDR8": 774,
++         "MONEY": 790,
++         "NUMERIC": 1700,
++         "OID": 26,
++         "PATH": 602,
++         "PG_DEPENDENCIES": 3402,
++         "PG_LSN": 3220,
++         "PG_NDISTINCT": 3361,
++         "PG_NODE_TREE": 194,
++         "POLYGON": 604,
++         "REFCURSOR": 1790,
++         "REGCLASS": 2205,
++         "REGCONFIG": 3734,
++         "REGDICTIONARY": 3769,
++         "REGNAMESPACE": 4089,
++         "REGOPER": 2203,
++         "REGOPERATOR": 2204,
++         "REGPROC": 24,
++         "REGPROCEDURE": 2202,
++         "REGROLE": 4096,
++         "REGTYPE": 2206,
++         "RELTIME": 703,
++         "SMGR": 210,
++         "TEXT": 25,
++         "TID": 27,
++         "TIME": 1083,
++         "TIMESTAMP": 1114,
++         "TIMESTAMPTZ": 1184,
++         "TIMETZ": 1266,
++         "TINTERVAL": 704,
++         "TSQUERY": 3615,
++         "TSVECTOR": 3614,
++         "TXID_SNAPSHOT": 2970,
++         "UUID": 2950,
++         "VARBIT": 1562,
++         "VARCHAR": 1043,
++         "XID": 28,
++         "XML": 142,
++       },
++       "getTypeParser": [Function getTypeParser],
++       "setTypeParser": [Function setTypeParser],
++     },
++     "binary": {},
++     "text": {},
++   },
++   "command": "INSERT",
++   "fields": [],
++   "oid": 0,
++   "rowAsArray": false,
++   "rowCount": 1,
++   "rows": [],
+  }
+
+ ❯ tests/schema.test.ts:22:6
+     20|     await expect(
+     21|       testPool().query(insert, ["mock-bank", "evt-0001", "900719925474…
+     22|     ).rejects.toMatchObject({ code: "23514" });
+       |      ^
+     23|   });
+     24| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

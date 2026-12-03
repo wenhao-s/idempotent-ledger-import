@@ -1,0 +1,30 @@
+# dependencies
+node_modules/
+
+# build output
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# env files (only .env.example is committed)
+.env
+.env.*
+!.env.example
+
+# local tooling
+.DS_Store
+coverage/
+.vercel/
+.claude/settings.local.json
+
+# guard-proof scratch copies
+.guard-proof/
+
+# pre-commit staged snapshot
+.pre-commit-snapshot/
+
+# pre-commit hook test repos
+.pre-commit-test/

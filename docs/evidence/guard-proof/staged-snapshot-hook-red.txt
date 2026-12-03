@@ -1,0 +1,66 @@
+
+ RUN  v5.1.2 <scratch-copy>
+
+ ✓ tests/autonomy-line.test.ts (267 tests) 12694ms
+   ✓ autonomy line: pushes, `:*` read as legacy-prefix (review round 1, B1/B2) (10)
+     ✓ stops git push -u origin feat/x 421ms
+ ✓ tests/import.test.ts (12 tests) 97ms
+ ✓ tests/lint-rules.test.ts (11 tests) 441ms
+   ✓ custom lint rules (11)
+     ✓ blocks the DB driver outside the repository (imports-db-driver.ts) and names the fix 402ms
+ ❯ tests/pre-commit-hook.test.ts (3 tests | 2 failed) 2446ms
+   ❯ pre-commit hook body (3)
+     ✓ fails when the staged file is broken, even if the working tree is fine 905ms
+     × still runs the staged gate when the working-tree runner was emptied 841ms
+     × passes when the staged file is fine, even if the working tree is broken 699ms
+ ✓ tests/guard-check.test.ts (4 tests) 2ms
+ ✓ tests/verify-command.test.ts (6 tests) 5ms
+ ✓ tests/pre-bash-hook.test.ts (5 tests) 281ms
+ ✓ tests/commit-msg.test.ts (3 tests) 186ms
+ ✓ tests/schema.test.ts (2 tests) 37ms
+ ✓ tests/money.test.ts (2 tests) 2ms
+
+ Test Files  1 failed | 9 passed (10)
+      Tests  2 failed | 313 passed (315)
+   Start at  17:56:23
+   Duration  19.43s (tests 92%, import 7%, transform 1%)
+
+    Isolate  10 workers spawned · ~147ms startup each (spawn + environment, per file)
+             at least ~1.33s faster with isolate: false — reuses workers across files instead of one per file
+
+JSON report written to <scratch-copy>/vitest-result.json
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/pre-commit-hook.test.ts > pre-commit hook body > still runs the staged gate when the working-tree runner was emptied
+AssertionError: expected +0 not to be +0 // Object.is equality
+ ❯ tests/pre-commit-hook.test.ts:53:37
+     51|     write("scripts/pre-commit.mjs", "");
+     52|
+     53|     expect(sh(hookBody).status).not.toBe(0);
+       |                                     ^
+     54|   });
+     55|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/pre-commit-hook.test.ts > pre-commit hook body > passes when the staged file is fine, even if the working tree is broken
+AssertionError: expected 'Run the gate through the installed gi…' to contain 'no leaks found'
+
+- Expected
++ Received
+
+- no leaks found
++ Run the gate through the installed git hook (npm ci installs it), not from the working tree.
++
+
+ ❯ tests/pre-commit-hook.test.ts:63:37
+     61|
+     62|     const run = sh(hookBody);
+     63|     expect(run.stdout + run.stderr).toContain("no leaks found");
+       |                                     ^
+     64|     expect(run.status).toBe(0);
+     65|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

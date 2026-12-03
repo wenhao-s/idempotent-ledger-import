@@ -1,0 +1,19 @@
+# Manual smoke run against `npm run build && npm run start` (port 3107), after `npm run db:reset`.
+# Recorded 2026-12-03T03:32:03Z. Real output, unedited.
+
+$ curl -X POST /api/import -d '{"source":"mock-shop","event_id":"evt-0100","amount_yen":9800,"description":"Fictional shop purchase"}'   # first delivery
+{"status":"created","entry":{"id":4,"source":"mock-shop","eventId":"evt-0100","amountYen":9800,"description":"Fictional shop purchase","recordedAt":"2026-12-03T03:32:03.419Z"}}
+HTTP 201
+
+$ curl -X POST /api/import -d '{"source":"mock-shop","event_id":"evt-0100","amount_yen":9800,"description":"Fictional shop purchase"}'   # same event again
+{"status":"duplicate","entry":{"id":4,"source":"mock-shop","eventId":"evt-0100","amountYen":9800,"description":"Fictional shop purchase","recordedAt":"2026-12-03T03:32:03.419Z"}}
+HTTP 200
+
+$ curl -X POST /api/import -d '{"source":"mock-shop","event_id":"evt-0100","amount_yen":9900,"description":"Fictional shop purchase"}'   # same key, different amount
+{"status":"conflict","entry":{"id":4,"source":"mock-shop","eventId":"evt-0100","amountYen":9800,"description":"Fictional shop purchase","recordedAt":"2026-12-03T03:32:03.419Z"},"attempted":{"source":"mock-shop","event_id":"evt-0100","amount_yen":9900,"description":"Fictional shop purchase"}}
+HTTP 409
+
+$ curl -X POST /api/import -d '{"source":"mock-shop","event_id":"evt-0101","amount_yen":98.5}'   # non-integer amount
+{"status":"invalid","issues":[{"expected":"int","format":"safeint","code":"invalid_type","path":["amount_yen"],"message":"Invalid input: expected int, received number"}]}
+HTTP 400
+

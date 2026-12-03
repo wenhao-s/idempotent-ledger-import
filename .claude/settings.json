@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(npm run check)",
+      "Bash(npm run typecheck)",
+      "Bash(npm run lint)",
+      "Bash(npm run test)",
+      "Bash(npm run prove-guards)",
+      "Bash(npm run verify)",
+      "Bash(npm run db:up)",
+      "Bash(git status)",
+      "Bash(git status --short)",
+      "Bash(git diff)",
+      "Bash(git diff --cached)",
+      "Bash(git diff --stat)",
+      "Bash(git log --oneline)",
+      "Bash(git log --oneline -20)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git switch -c *)",
+      "Bash(npm run push)"
+    ],
+    "ask": [
+      "Bash(git reset --hard*)",
+      "Bash(git clean*)",
+      "Bash(git branch -D*)",
+      "Bash(npm run db:reset*)",
+      "Bash(npm run db:down*)",
+      "Bash(docker compose down*)",
+      "Bash(docker rm*)",
+      "Bash(docker volume rm*)",
+      "Bash(docker system prune*)",
+      "Bash(dropdb*)",
+      "Bash(supabase db reset*)"
+    ],
+    "deny": [
+      "Bash(git push*)",
+      "Bash(git -C * push*)",
+      "Bash(git commit --no-verify*)",
+      "Bash(git commit -n*)",
+      "Bash(git commit * --no-verify*)",
+      "Bash(SKIP_SIMPLE_GIT_HOOKS=*)",
+      "Bash(git merge*)",
+      "Bash(gh pr merge*)",
+      "Bash(git remote add*)",
+      "Bash(git remote set-url*)",
+      "Bash(vercel*)",
+      "Bash(npx vercel*)",
+      "Bash(supabase db push*)",
+      "Bash(supabase functions deploy*)",
+      "Bash(git add -f*)",
+      "Bash(git add --force*)",
+      "Bash(gh pr review*--approve*)",
+      "Bash(gh pr review* -a*)",
+      "Bash(gh api*merge*)",
+      "Bash(npm exec vercel*)",
+      "Bash(bunx vercel*)",
+      "Bash(pnpm dlx vercel*)",
+      "Bash(npx supabase db push*)",
+      "Bash(npx supabase functions deploy*)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Edit(./scripts/push-branch.mjs)",
+      "Write(./scripts/push-branch.mjs)",
+      "Edit(./scripts/lib/**)",
+      "Write(./scripts/lib/**)",
+      "Edit(./scripts/hooks/**)",
+      "Write(./scripts/hooks/**)",
+      "Edit(./scripts/pre-commit.mjs)",
+      "Write(./scripts/pre-commit.mjs)",
+      "Edit(./.claude/**)",
+      "Write(./.claude/**)",
+      "Edit(./package.json)",
+      "Write(./package.json)",
+      "Edit(./.npmrc)",
+      "Write(./.npmrc)",
+      "Edit(./.git/**)",
+      "Write(./.git/**)",
+      "Edit(./node_modules/**)",
+      "Write(./node_modules/**)",
+      "Edit(./scripts/check-commit-msg.mjs)",
+      "Write(./scripts/check-commit-msg.mjs)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/pre-bash.mjs\" || exit 2",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/post-edit.mjs\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

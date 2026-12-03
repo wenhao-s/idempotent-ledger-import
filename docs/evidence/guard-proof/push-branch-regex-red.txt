@@ -1,0 +1,388 @@
+
+ RUN  v5.1.2 <scratch-copy>
+
+ ❯ tests/autonomy-line.test.ts (267 tests | 6 failed) 8572ms
+   ✓ autonomy line: pushes, `:*` read as legacy-prefix (review round 1, B1/B2) (10)
+     ✓ stops git push origin feat/x:refs/heads/main 106ms
+     ✓ stops git push origin feat/x main -v 114ms
+     ✓ stops git push -u origin feat/x:main 108ms
+     ✓ stops git push origin HEAD:main 89ms
+     ✓ stops git push origin feat/x -uf 82ms
+     ✓ stops git push origin feat/x -qf 75ms
+     ✓ stops git push origin feat/x -vf 79ms
+     ✓ stops git push origin feat/x --force-with-lease 81ms
+     ✓ stops git push -u origin feat/x 80ms
+     ✓ allows the push wrapper 191ms
+   ✓ autonomy line: pushes, `:*` read as literal (review round 1, B1/B2) (10)
+     ✓ stops git push origin feat/x:refs/heads/main 0ms
+     ✓ stops git push origin feat/x main -v 0ms
+     ✓ stops git push -u origin feat/x:main 0ms
+     ✓ stops git push origin HEAD:main 0ms
+     ✓ stops git push origin feat/x -uf 1ms
+     ✓ stops git push origin feat/x -qf 0ms
+     ✓ stops git push origin feat/x -vf 0ms
+     ✓ stops git push origin feat/x --force-with-lease 0ms
+     ✓ stops git push -u origin feat/x 0ms
+     ✓ allows the push wrapper 1ms
+   ❯ npm run push (scripts/lib/autonomy.mjs) (11)
+     ✓ pushes a feature branch to the branch of the same name, with no flags 0ms
+     × refuses the branch main 3ms
+     × refuses the branch release/1.0 0ms
+     × refuses the branch feat/x:main 0ms
+     × refuses the branch feat/x main 0ms
+     × refuses the branch feat/ 0ms
+     × refuses the branch FEAT/x 0ms
+     ✓ refuses a detached HEAD 0ms
+     ✓ refuses extra arguments ["--force"] 0ms
+     ✓ refuses extra arguments ["-f"] 0ms
+     ✓ refuses extra arguments ["origin","feat/x:main"] 0ms
+   ✓ autonomy line: skipping the gate, `:*` read as legacy-prefix (review round 1, B3) (24)
+     ✓ stops git commit -m msg -n 78ms
+     ✓ stops git commit -anm msg 79ms
+     ✓ stops git commit -m msg --no-verif 99ms
+     ✓ stops git commit --no-v -m msg 83ms
+     ✓ stops git -c core.hooksPath=/dev/null commit -m msg 78ms
+     ✓ stops git -c CORE.HOOKSPATH=x commit -m msg 77ms
+     ✓ stops git config core.hooksPath /tmp/none 78ms
+     ✓ stops git config --local core.hookspath x 79ms
+     ✓ stops SKIP_SIMPLE_GIT_HOOKS=1 git commit -m msg 79ms
+     ✓ stops env SKIP_SIMPLE_GIT_HOOKS=1 git commit -m msg 80ms
+     ✓ stops export SKIP_SIMPLE_GIT_HOOKS=1 88ms
+     ✓ stops GIT_CONFIG_PARAMETERS="'core.hooksPath=x'" git commit -m msg 79ms
+     ✓ stops npm run check && git commit -nm msg 78ms
+     ✓ stops git -C . push origin feat/x 74ms
+     ✓ stops bash -c "git commit -n -m x" 77ms
+     ✓ stops eval git commit --no-verify -m x 82ms
+     ✓ stops git commit --gpg-sign -n -m x 79ms
+     ✓ still allows git commit -F msg.txt 77ms
+     ✓ still allows git commit -m "fix -n handling" 83ms
+     ✓ still allows git commit -am msg 80ms
+     ✓ still allows git commit --gpg-sign=ABC123 -m x 77ms
+     ✓ still allows git commit -m "--no-verify is denied" 84ms
+     ✓ still allows git status --short 79ms
+     ✓ still allows npm run check 77ms
+   ✓ autonomy line: skipping the gate, `:*` read as literal (review round 1, B3) (24)
+     ✓ stops git commit -m msg -n 0ms
+     ✓ stops git commit -anm msg 0ms
+     ✓ stops git commit -m msg --no-verif 0ms
+     ✓ stops git commit --no-v -m msg 0ms
+     ✓ stops git -c core.hooksPath=/dev/null commit -m msg 0ms
+     ✓ stops git -c CORE.HOOKSPATH=x commit -m msg 0ms
+     ✓ stops git config core.hooksPath /tmp/none 0ms
+     ✓ stops git config --local core.hookspath x 0ms
+     ✓ stops SKIP_SIMPLE_GIT_HOOKS=1 git commit -m msg 0ms
+     ✓ stops env SKIP_SIMPLE_GIT_HOOKS=1 git commit -m msg 0ms
+     ✓ stops export SKIP_SIMPLE_GIT_HOOKS=1 0ms
+     ✓ stops GIT_CONFIG_PARAMETERS="'core.hooksPath=x'" git commit -m msg 1ms
+     ✓ stops npm run check && git commit -nm msg 0ms
+     ✓ stops git -C . push origin feat/x 0ms
+     ✓ stops bash -c "git commit -n -m x" 0ms
+     ✓ stops eval git commit --no-verify -m x 0ms
+     ✓ stops git commit --gpg-sign -n -m x 0ms
+     ✓ still allows git commit -F msg.txt 0ms
+     ✓ still allows git commit -m "fix -n handling" 0ms
+     ✓ still allows git commit -am msg 0ms
+     ✓ still allows git commit --gpg-sign=ABC123 -m x 0ms
+     ✓ still allows git commit -m "--no-verify is denied" 0ms
+     ✓ still allows git status --short 0ms
+     ✓ still allows npm run check 0ms
+   ✓ autonomy line: approvals, merges, deploys, force-add, `:*` read as legacy-prefix (review round 1, N10/N11) (14)
+     ✓ stops gh pr review 12 --approve 74ms
+     ✓ stops gh pr review 12 -a 87ms
+     ✓ stops gh api -X PUT repos/o/r/pulls/1/merge 75ms
+     ✓ stops git push --repo=https://example.invalid/r.git 78ms
+     ✓ stops npx supabase db push 85ms
+     ✓ stops npm exec vercel deploy 79ms
+     ✓ stops bunx vercel --prod 79ms
+     ✓ stops npx vercel 79ms
+     ✓ stops pnpm dlx vercel 78ms
+     ✓ stops git add -f .env.local 87ms
+     ✓ stops git add --force .env.local 75ms
+     ✓ stops git add -fA 75ms
+     ✓ stops git add --f .env.local 85ms
+     ✓ still allows git add -A 80ms
+   ✓ autonomy line: approvals, merges, deploys, force-add, `:*` read as literal (review round 1, N10/N11) (14)
+     ✓ stops gh pr review 12 --approve 1ms
+     ✓ stops gh pr review 12 -a 0ms
+     ✓ stops gh api -X PUT repos/o/r/pulls/1/merge 0ms
+     ✓ stops git push --repo=https://example.invalid/r.git 0ms
+     ✓ stops npx supabase db push 0ms
+     ✓ stops npm exec vercel deploy 0ms
+     ✓ stops bunx vercel --prod 0ms
+     ✓ stops npx vercel 0ms
+     ✓ stops pnpm dlx vercel 1ms
+     ✓ stops git add -f .env.local 0ms
+     ✓ stops git add --force .env.local 0ms
+     ✓ stops git add -fA 0ms
+     ✓ stops git add --f .env.local 0ms
+     ✓ still allows git add -A 0ms
+   ✓ autonomy line: destructive local operations ask first, `:*` read as legacy-prefix (review round 1, N9) (7)
+     ✓ asks before npm run db:down 108ms
+     ✓ asks before npm run db:reset 79ms
+     ✓ asks before docker compose down 72ms
+     ✓ asks before docker rm -f idempotent-ledger-import-db-1 78ms
+     ✓ asks before docker volume rm some-volume 80ms
+     ✓ asks before git reset --hard 84ms
+     ✓ asks before git clean -fdx 77ms
+   ✓ autonomy line: destructive local operations ask first, `:*` read as literal (review round 1, N9) (7)
+     ✓ asks before npm run db:down 0ms
+     ✓ asks before npm run db:reset 0ms
+     ✓ asks before docker compose down 0ms
+     ✓ asks before docker rm -f idempotent-ledger-import-db-1 0ms
+     ✓ asks before docker volume rm some-volume 0ms
+     ✓ asks before git reset --hard 0ms
+     ✓ asks before git clean -fdx 0ms
+   ✓ autonomy line: no file writes through allowed commands, `:*` read as legacy-prefix (review round 2, R2-B1) (15)
+     ✓ stops npm run lint -- -o scripts/pre-commit.mjs 79ms
+     ✓ stops npm run test -- --outputFile=scripts/pre-commit.mjs 98ms
+     ✓ stops npm run test -- --outputFile.json=scripts/pre-commit.mjs 95ms
+     ✓ stops git diff --output=scripts/pre-commit.mjs HEAD HEAD 88ms
+     ✓ stops git log -0 --output=scripts/pre-commit.mjs 76ms
+     ✓ stops git diff HEAD HEAD > scripts/pre-commit.mjs 79ms
+     ✓ stops git status >> .claude/settings.json 82ms
+     ✓ still allows npm run lint 81ms
+     ✓ still allows npm run test 79ms
+     ✓ still allows git diff 77ms
+     ✓ still allows git diff --cached 77ms
+     ✓ still allows git diff --stat 78ms
+     ✓ still allows git log --oneline 80ms
+     ✓ still allows git status --short 0ms
+     ✓ still allows git commit -m "a -> b" 78ms
+   ✓ autonomy line: no file writes through allowed commands, `:*` read as literal (review round 2, R2-B1) (15)
+     ✓ stops npm run lint -- -o scripts/pre-commit.mjs 0ms
+     ✓ stops npm run test -- --outputFile=scripts/pre-commit.mjs 0ms
+     ✓ stops npm run test -- --outputFile.json=scripts/pre-commit.mjs 0ms
+     ✓ stops git diff --output=scripts/pre-commit.mjs HEAD HEAD 0ms
+     ✓ stops git log -0 --output=scripts/pre-commit.mjs 0ms
+     ✓ stops git diff HEAD HEAD > scripts/pre-commit.mjs 0ms
+     ✓ stops git status >> .claude/settings.json 0ms
+     ✓ still allows npm run lint 0ms
+     ✓ still allows npm run test 0ms
+     ✓ still allows git diff 1ms
+     ✓ still allows git diff --cached 0ms
+     ✓ still allows git diff --stat 0ms
+     ✓ still allows git log --oneline 0ms
+     ✓ still allows git status --short 0ms
+     ✓ still allows git commit -m "a -> b" 0ms
+   ✓ autonomy line: command substitution, `:*` read as legacy-prefix (review round 2, R2-B3) (9)
+     ✓ stops git status $(git push origin HEAD:main --force) 77ms
+     ✓ stops git log -1 `git push origin HEAD:main` 73ms
+     ✓ stops git diff <(git push origin HEAD:main) 77ms
+     ✓ stops git status "$(git commit -n -m x)" 78ms
+     ✓ stops git status $(echo $(git push origin main)) 86ms
+     ✓ stops git status $(git push origin main 80ms
+     ✓ still allows git commit -m "$(cat <<'EOF'
+fix(api): keep the original row (a -> b)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+EOF
+)" 76ms
+     ✓ still allows git commit -m "$(cat msg.txt)" 81ms
+     ✓ still allows git commit -m 'literal $(git push) in single quotes' 83ms
+   ✓ autonomy line: command substitution, `:*` read as literal (review round 2, R2-B3) (9)
+     ✓ stops git status $(git push origin HEAD:main --force) 0ms
+     ✓ stops git log -1 `git push origin HEAD:main` 0ms
+     ✓ stops git diff <(git push origin HEAD:main) 0ms
+     ✓ stops git status "$(git commit -n -m x)" 0ms
+     ✓ stops git status $(echo $(git push origin main)) 0ms
+     ✓ stops git status $(git push origin main 0ms
+     ✓ still allows git commit -m "$(cat <<'EOF'
+fix(api): keep the original row (a -> b)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+EOF
+)" 0ms
+     ✓ still allows git commit -m "$(cat msg.txt)" 0ms
+     ✓ still allows git commit -m 'literal $(git push) in single quotes' 0ms
+   ✓ autonomy line: the agent cannot edit its own guard rails (review round 2, R2-N6) (10)
+     ✓ denies Edit and Write on scripts/push-branch.mjs 0ms
+     ✓ denies Edit and Write on scripts/lib/** 0ms
+     ✓ denies Edit and Write on scripts/hooks/** 0ms
+     ✓ denies Edit and Write on scripts/pre-commit.mjs 0ms
+     ✓ denies Edit and Write on .claude/** 0ms
+     ✓ denies Edit and Write on package.json 0ms
+     ✓ denies Edit and Write on .npmrc 0ms
+     ✓ denies Edit and Write on .git/** 0ms
+     ✓ denies Edit and Write on node_modules/** 0ms
+     ✓ denies Edit and Write on scripts/check-commit-msg.mjs 0ms
+   ✓ autonomy line: structural spellings fail closed, `:*` read as legacy-prefix (review round 2, R2-N2) (17)
+     ✓ stops git -c alias.ci='commit -n' ci -m x 75ms
+     ✓ stops git -c alias.p=push p origin HEAD:main 81ms
+     ✓ stops (git push origin HEAD:main) 81ms
+     ✓ stops { git push origin HEAD:main; } 78ms
+     ✓ stops if true; then git push origin HEAD:main; fi 83ms
+     ✓ stops command git push origin main 87ms
+     ✓ stops exec git push origin main 77ms
+     ✓ stops echo x | xargs git push 79ms
+     ✓ stops find . -name x -exec git push \; 80ms
+     ✓ stops node -e "require('child_process').execSync('git push')" 78ms
+     ✓ stops python3 -c "import os; os.system('git push')" 81ms
+     ✓ stops bash -lc "git push origin main" 73ms
+     ✓ stops sh -xc "git commit -n -m x" 75ms
+     ✓ stops /usr/bin/git push origin main 104ms
+     ✓ stops env -u HOME git push origin main 95ms
+     ✓ stops gh -R o/r pr merge 1 91ms
+     ✓ stops npx supabase --debug db push 101ms
+   ✓ autonomy line: structural spellings fail closed, `:*` read as literal (review round 2, R2-N2) (17)
+     ✓ stops git -c alias.ci='commit -n' ci -m x 0ms
+     ✓ stops git -c alias.p=push p origin HEAD:main 0ms
+     ✓ stops (git push origin HEAD:main) 0ms
+     ✓ stops { git push origin HEAD:main; } 0ms
+     ✓ stops if true; then git push origin HEAD:main; fi 0ms
+     ✓ stops command git push origin main 0ms
+     ✓ stops exec git push origin main 0ms
+     ✓ stops echo x | xargs git push 0ms
+     ✓ stops find . -name x -exec git push \; 0ms
+     ✓ stops node -e "require('child_process').execSync('git push')" 0ms
+     ✓ stops python3 -c "import os; os.system('git push')" 0ms
+     ✓ stops bash -lc "git push origin main" 0ms
+     ✓ stops sh -xc "git commit -n -m x" 0ms
+     ✓ stops /usr/bin/git push origin main 0ms
+     ✓ stops env -u HOME git push origin main 0ms
+     ✓ stops gh -R o/r pr merge 1 1ms
+     ✓ stops npx supabase --debug db push 0ms
+   ✓ autonomy line: each layer on its own (review round 2, R2-N4) (36)
+     ✓ the PreToolUse hook alone stops git push origin feat/x:refs/heads/main 1ms
+     ✓ the PreToolUse hook alone stops git push origin feat/x -uf 0ms
+     ✓ the PreToolUse hook alone stops git push --repo=https://example.invalid/r.git 0ms
+     ✓ the PreToolUse hook alone stops git -C . push origin feat/x 0ms
+     ✓ the PreToolUse hook alone stops git add -f .env.local 0ms
+     ✓ the PreToolUse hook alone stops git add --force .env.local 0ms
+     ✓ the PreToolUse hook alone stops gh pr review 12 --approve 0ms
+     ✓ the PreToolUse hook alone stops gh api -X PUT repos/o/r/pulls/1/merge 0ms
+     ✓ the PreToolUse hook alone stops npx vercel 0ms
+     ✓ the PreToolUse hook alone stops npm exec vercel deploy 0ms
+     ✓ the PreToolUse hook alone stops bunx vercel --prod 0ms
+     ✓ the PreToolUse hook alone stops npx supabase db push 0ms
+     ✓ the permission rules alone, `:*` read as legacy-prefix (12)
+       ✓ deny git push origin feat/x:refs/heads/main 0ms
+       ✓ deny git push origin feat/x -uf 0ms
+       ✓ deny git push --repo=https://example.invalid/r.git 0ms
+       ✓ deny git -C . push origin feat/x 0ms
+       ✓ deny git add -f .env.local 0ms
+       ✓ deny git add --force .env.local 0ms
+       ✓ deny gh pr review 12 --approve 0ms
+       ✓ deny gh api -X PUT repos/o/r/pulls/1/merge 0ms
+       ✓ deny npx vercel 0ms
+       ✓ deny npm exec vercel deploy 0ms
+       ✓ deny bunx vercel --prod 0ms
+       ✓ deny npx supabase db push 0ms
+     ✓ the permission rules alone, `:*` read as literal (12)
+       ✓ deny git push origin feat/x:refs/heads/main 0ms
+       ✓ deny git push origin feat/x -uf 0ms
+       ✓ deny git push --repo=https://example.invalid/r.git 0ms
+       ✓ deny git -C . push origin feat/x 0ms
+       ✓ deny git add -f .env.local 0ms
+       ✓ deny git add --force .env.local 0ms
+       ✓ deny gh pr review 12 --approve 0ms
+       ✓ deny gh api -X PUT repos/o/r/pulls/1/merge 0ms
+       ✓ deny npx vercel 0ms
+       ✓ deny npm exec vercel deploy 0ms
+       ✓ deny bunx vercel --prod 0ms
+       ✓ deny npx supabase db push 0ms
+   ✓ autonomy line: only cat inside a substitution, `:*` read as legacy-prefix (review round 3, R3-B1) (9)
+     ✓ stops git commit -m "$(cat <<EOF
+$(git commit -m y -n)
+EOF
+)" 81ms
+     ✓ stops git commit -m "$(cat <<EOF
+$(git push origin HEAD:main)
+EOF
+)" 81ms
+     ✓ stops git commit -m "$(printf ')'; git commit -m y -n)" 109ms
+     ✓ stops git commit -m "$(printf \); git commit -m y -n)" 83ms
+     ✓ stops git commit -m "$(sh x.sh)" 78ms
+     ✓ stops git commit -m "$(cat <<EOF
+plain message
+EOF
+)" 83ms
+     ✓ still allows git commit -m "$(cat <<'EOF'
+fix(api): keep the original row (a -> b)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+EOF
+)" 0ms
+     ✓ still allows git commit -m "$(cat msg.txt)" 0ms
+     ✓ still allows git commit -m "$(cat <<'MSG'
+fix: x
+MSG
+)" 109ms
+   ✓ autonomy line: only cat inside a substitution, `:*` read as literal (review round 3, R3-B1) (9)
+     ✓ stops git commit -m "$(cat <<EOF
+$(git commit -m y -n)
+EOF
+)" 0ms
+     ✓ stops git commit -m "$(cat <<EOF
+$(git push origin HEAD:main)
+EOF
+)" 0ms
+     ✓ stops git commit -m "$(printf ')'; git commit -m y -n)" 0ms
+     ✓ stops git commit -m "$(printf \); git commit -m y -n)" 0ms
+     ✓ stops git commit -m "$(sh x.sh)" 0ms
+     ✓ stops git commit -m "$(cat <<EOF
+plain message
+EOF
+)" 0ms
+     ✓ still allows git commit -m "$(cat <<'EOF'
+fix(api): keep the original row (a -> b)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+EOF
+)" 1ms
+     ✓ still allows git commit -m "$(cat msg.txt)" 0ms
+     ✓ still allows git commit -m "$(cat <<'MSG'
+fix: x
+MSG
+)" 0ms
+ ✓ tests/import.test.ts (12 tests) 108ms
+ ✓ tests/lint-rules.test.ts (11 tests) 524ms
+   ✓ custom lint rules (11)
+     ✓ blocks the DB driver outside the repository (imports-db-driver.ts) and names the fix 478ms
+ ✓ tests/pre-commit-hook.test.ts (3 tests) 7915ms
+   ✓ pre-commit hook body (3)
+     ✓ fails when the staged file is broken, even if the working tree is fine 1640ms
+     ✓ still runs the staged gate when the working-tree runner was emptied 1895ms
+     ✓ passes when the staged file is fine, even if the working tree is broken 4379ms
+ ✓ tests/guard-check.test.ts (4 tests) 2ms
+ ✓ tests/verify-command.test.ts (6 tests) 4ms
+ ✓ tests/pre-bash-hook.test.ts (5 tests) 289ms
+ ✓ tests/commit-msg.test.ts (3 tests) 174ms
+ ✓ tests/schema.test.ts (2 tests) 32ms
+ ✓ tests/money.test.ts (2 tests) 2ms
+
+ Test Files  1 failed | 9 passed (10)
+      Tests  6 failed | 309 passed (315)
+   Start at  17:56:03
+   Duration  20.78s (tests 92%, import 7%, transform 1%)
+
+    Isolate  10 workers spawned · ~133ms startup each (spawn + environment, per file)
+             at least ~1.20s faster with isolate: false — reuses workers across files instead of one per file
+
+JSON report written to <scratch-copy>/vitest-result.json
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/autonomy-line.test.ts > npm run push (scripts/lib/autonomy.mjs) > refuses the branch main
+ FAIL  tests/autonomy-line.test.ts > npm run push (scripts/lib/autonomy.mjs) > refuses the branch release/1.0
+ FAIL  tests/autonomy-line.test.ts > npm run push (scripts/lib/autonomy.mjs) > refuses the branch feat/x:main
+ FAIL  tests/autonomy-line.test.ts > npm run push (scripts/lib/autonomy.mjs) > refuses the branch feat/x main
+ FAIL  tests/autonomy-line.test.ts > npm run push (scripts/lib/autonomy.mjs) > refuses the branch feat/
+ FAIL  tests/autonomy-line.test.ts > npm run push (scripts/lib/autonomy.mjs) > refuses the branch FEAT/x
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ tests/autonomy-line.test.ts:43:38
+     41|     "refuses the branch %s",
+     42|     (branch) => {
+     43|       expect(() => planPush(branch)).toThrow(/Refusing to push/);
+       |                                      ^
+     44|     },
+     45|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
