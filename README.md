@@ -45,7 +45,7 @@ Every commit on `feat/idempotent-import` was made at the moment its step was don
 
 **An agent may push to branches that are not protected. Merging to `main` and deploying are done by a human.**
 
-`.claude/settings.json` allows commits, and pushes only through `npm run push`, which pushes the current `feat/*`, `fix/*` or `docs/*` branch to the same name and takes no flags. It denies every direct `git push`, skipping the hook, `git merge`, `gh pr merge` and deploy commands. Destructive local operations ask first. That list is an early stop, not the control: the real enforcement is **server-side branch protection on `main`** (required checks, PR review, no force push, merge commits only).
+`.claude/settings.json` allows commits, and pushes only through `npm run push`, which pushes the current `feat/*`, `fix/*` or `docs/*` branch to the same name and takes no flags. It denies every direct `git push`, `git merge`, `gh pr merge` and deploy commands, and a PreToolUse hook (`scripts/hooks/pre-bash.mjs`) blocks every spelling of skipping the gate that review found (`-n` in a bundle, `--no-verif`, `core.hooksPath`, `SKIP_SIMPLE_GIT_HOOKS`). Destructive local operations ask first. That list is an early stop, not the control: the real enforcement is **server-side branch protection on `main`** (required checks, PR review, no force push, merge commits only).
 
 ---
 

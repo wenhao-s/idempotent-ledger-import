@@ -52,3 +52,37 @@ describe("npm run push (scripts/lib/autonomy.mjs)", () => {
     expect(() => planPush("feat/x", args)).toThrow(/takes no arguments/);
   });
 });
+
+describe.each(READINGS)("autonomy line: skipping the gate, `:*` read as %s (review round 1, B3)", (reading) => {
+  it.each([
+    ["git commit -m msg -n"],
+    ["git commit -anm msg"],
+    ["git commit -m msg --no-verif"],
+    ["git commit --no-v -m msg"],
+    ["git -c core.hooksPath=/dev/null commit -m msg"],
+    ["git -c CORE.HOOKSPATH=x commit -m msg"],
+    ["git config core.hooksPath /tmp/none"],
+    ["git config --local core.hookspath x"],
+    ["SKIP_SIMPLE_GIT_HOOKS=1 git commit -m msg"],
+    ["env SKIP_SIMPLE_GIT_HOOKS=1 git commit -m msg"],
+    ["export SKIP_SIMPLE_GIT_HOOKS=1"],
+    ["GIT_CONFIG_PARAMETERS=\"'core.hooksPath=x'\" git commit -m msg"],
+    ["npm run check && git commit -nm msg"],
+    ["git -C . push origin feat/x"],
+    ['bash -c "git commit -n -m x"'],
+    ["eval git commit --no-verify -m x"],
+  ])("stops %s", (command) => {
+    expect(STOPPED).toContain(decide(command, reading));
+  });
+
+  it.each([
+    ["git commit -F msg.txt"],
+    ['git commit -m "fix -n handling"'],
+    ["git commit -am msg"],
+    ['git commit -m "--no-verify is denied"'],
+    ["git status --short"],
+    ["npm run check"],
+  ])("still allows %s", (command) => {
+    expect(decide(command, reading)).toBe("allow");
+  });
+});
