@@ -288,3 +288,10 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - `npm run verify` started 15:58:48 at `3b55085`, finished 16:01:47: `VERIFY: PASS`. `npm run check` 149 tests in 8 files; `npm run prove-guards` baseline green (149), all 5 guards red exactly as expected (5, 7, 2, 1, 1) and restored green, sources unchanged, `git status` outside `docs/evidence/` unchanged, PASS; gitleaks `dir` no leaks; gitleaks `git` 34 commits, no leaks; `git status --short` shows only the regenerated guard-proof evidence. Full output: `docs/evidence/verify-latest.txt` (committed with this entry, unedited).
 - README guard table updated to this run (149 tests). `docs/evidence/commit-times.md` regenerated over 34 commits.
 - Branch ready for the next review. The builder does not review its own fixes.
+- Commit `99aaa81` at 16:02:09. Pre-commit hook (staged snapshot): 149 tests passed; gitleaks: no leaks.
+
+### 16:03 Draft report after review round 1 (builder subagent)
+
+- Regenerated `docs/report-draft.html` (still uncommitted, in `.git/info/exclude`). The guard output now comes from `docs/evidence/verify-latest.txt`; the "Review round: pending" placeholder became a short "Review round 1" section: who reviewed, the verdict and counts, the triage (including N15 partly accepted and B5 as the main agent's own mistake), and a table of the findings that became rules or tests, with their red runs. Rendered in headless Chromium at 390 px: no console errors, no horizontal scroll.
+- Name scan (local script, denylist outside the repo) over the working tree, all commits and the report: 0 hits.
+- Branch ready for the next review round. The builder did not review its own fixes.
