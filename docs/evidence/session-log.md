@@ -97,3 +97,8 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - `.claude/agents/reviewer.md`: read-only reviewer (Read, Grep, Glob), with a new check for changes to the autonomy line. `.claude/commands/verify.md`: `/verify` runs the gate, the guard proof and both gitleaks scans, then hands off to the reviewer.
 - `scripts/hooks/post-edit.mjs` (PostToolUse hook): lints the edited file and typechecks. Exercised by hand at 12:40, not in a live Claude Code session: a temporary `src/ledger/tmp-hook-check.ts` with `parseFloat` returned exit 2 and the message "Use the Yen type and toYen() from '@/ledger/money'"; `src/ledger/money.ts` returned exit 0. The temporary file was deleted.
 - Gate: `npm run check` green, 23 tests.
+- Commit `543a5db` at 12:41:04. Pre-commit hook: 23 tests passed.
+
+### 12:41 Guard proof rerun (builder subagent)
+
+- Reran `npm run prove-guards` at 12:41 because the suite grew to 23 tests (lint-rule tests). Baseline green (23 tests); all 4 guards red exactly as expected and restored green; working tree untouched; `PROVE-GUARDS: PASS`. Committed the refreshed evidence on its own.

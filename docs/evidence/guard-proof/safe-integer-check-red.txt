@@ -1,21 +1,24 @@
 
  RUN  v5.1.2 <scratch-copy>
 
- ✓ tests/import.test.ts (12 tests) 107ms
- ✓ tests/commit-msg.test.ts (3 tests) 228ms
- ❯ tests/schema.test.ts (2 tests | 1 failed) 47ms
+ ✓ tests/import.test.ts (12 tests) 109ms
+ ✓ tests/lint-rules.test.ts (4 tests) 703ms
+   ✓ custom lint rules (4)
+     ✓ blocks the DB driver outside the repository and names the fix 685ms
+ ✓ tests/commit-msg.test.ts (3 tests) 240ms
+ ❯ tests/schema.test.ts (2 tests | 1 failed) 50ms
    ❯ ledger_entries constraints (2)
-     ✓ rejects a second row with the same (source, event_id) 31ms
-     × rejects an amount outside the JS safe-integer range 15ms
+     ✓ rejects a second row with the same (source, event_id) 33ms
+     × rejects an amount outside the JS safe-integer range 16ms
  ✓ tests/money.test.ts (2 tests) 2ms
 
- Test Files  1 failed | 3 passed (4)
-      Tests  1 failed | 18 passed (19)
-   Start at  12:33:01
-   Duration  2.33s (import 60%, tests 28%, transform 11%, worker 1%)
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 22 passed (23)
+   Start at  12:41:58
+   Duration  3.57s (import 49%, tests 42%, transform 8%, worker 1%)
 
-    Isolate  4 workers spawned · ~159ms startup each (spawn + environment, per file)
-             at least ~477ms faster with isolate: false — reuses workers across files instead of one per file
+    Isolate  5 workers spawned · ~142ms startup each (spawn + environment, per file)
+             at least ~567ms faster with isolate: false — reuses workers across files instead of one per file
 
 JSON report written to <scratch-copy>/vitest-result.json
 
