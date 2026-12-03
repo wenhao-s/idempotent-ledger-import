@@ -35,3 +35,11 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - Gate before commit, 12:27:58: `npm run check` green (typecheck, lint, 1 test file, 3 tests).
 - **Red, 12:28:18:** first commit attempt used the subject `scaffold the project`. The pre-commit gate passed (3 tests), then the commit-msg hook rejected it: `Commit subject is not a Conventional Commit` (exit 1). Nothing was committed. This shows the hook live, not only its unit test.
 - Green: retried with `chore: scaffold Next.js, TypeScript, local Postgres and git hooks`.
+- Commit `d852b59` at 12:28:28. Its pre-commit hook ran `npm run check`: 3 tests passed. The commit-msg hook accepted the subject.
+
+### 12:28 Database schema, test first (builder subagent)
+
+- Added the test harness first: `tests/global-setup.ts` recreates `ledger_test` and applies `supabase/migrations/*.sql`; `tests/schema.test.ts` inserts directly into the table and expects the constraints to reject a duplicate key (`23505`) and an unsafe amount (`23514`). The migrations directory was still empty.
+- **Red, 12:28:49:** `npm run check` failed, 2 of 5 tests: `relation "ledger_entries" does not exist`.
+- Added `supabase/migrations/20261203000000_create_ledger_entries.sql` (`UNIQUE (source, event_id)`, safe-integer `CHECK` on `amount_yen bigint`, RLS on with no policies), `supabase/seed.sql` and a minimal `supabase/config.toml`.
+- **Green, 12:29:00:** `npm run check`, 5 of 5 tests.
