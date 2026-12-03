@@ -192,11 +192,65 @@ function checkWords(words, depth) {
   return null;
 }
 
+/** Removes heredoc bodies: they are data for the command, not commands. */
+function stripHeredocs(command) {
+  return command.replace(/<<-?[ \t]*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\1[^\n]*\n[\s\S]*?\n[ \t]*\2[ \t]*(?=\n|$)/g, "<<HEREDOC");
+}
+
+/**
+ * Finds the bodies of $(…), `…`, <(…) and >(…) outside single quotes, so they
+ * can be checked like any other command. Returns null if one is unbalanced.
+ */
+export function substitutions(command) {
+  const bodies = [];
+  let quote = null;
+  for (let i = 0; i < command.length; i++) {
+    const c = command[i];
+    if (quote === "'") {
+      if (c === "'") quote = null;
+      continue;
+    }
+    if (c === "\\") {
+      i++;
+      continue;
+    }
+    if (c === "'" && quote !== '"') {
+      quote = "'";
+    } else if (c === '"') {
+      quote = quote === '"' ? null : '"';
+    } else if (c === "`") {
+      const end = command.indexOf("`", i + 1);
+      if (end === -1) return null;
+      bodies.push(command.slice(i + 1, end));
+      i = end;
+    } else if ((c === "$" || c === "<" || c === ">") && command[i + 1] === "(") {
+      let depth = 0;
+      let j = i + 1;
+      for (; j < command.length; j++) {
+        if (command[j] === "(") depth++;
+        else if (command[j] === ")" && --depth === 0) break;
+      }
+      if (depth !== 0) return null;
+      bodies.push(command.slice(i + 2, j));
+      i = j;
+    }
+  }
+  return bodies;
+}
+
 /**
  * Returns a reason string if the command crosses the autonomy line (skips the
  * gate, pushes, merges, approves or deploys), or null if it may run.
  */
-export function checkCommand(command, depth = 0) {
+export function checkCommand(rawCommand, depth = 0) {
+  const command = stripHeredocs(rawCommand);
+  const bodies = substitutions(command);
+  if (bodies === null) return "Unbalanced command substitution; cannot check it. Rewrite the command without it.";
+  if (bodies.length && depth > 3) return "Command substitution nested too deep to check.";
+  for (const body of bodies) {
+    const reason = checkCommand(body, depth + 1);
+    if (reason) return `Inside a command substitution: ${reason}`;
+  }
   if (writesThroughRedirect(command)) {
     return "Redirecting output into a file (> or >>) can overwrite the gate or its config. Read the output instead.";
   }

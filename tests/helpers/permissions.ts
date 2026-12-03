@@ -33,8 +33,8 @@ function bashPatterns(rules: string[], reading: ColonStar): RegExp[] {
       const legacy = reading === "legacy-prefix" && p.endsWith(":*");
       const prefix = legacy ? p.slice(0, -2) : p;
       const body = prefix.split("*").map(escape).join(".*");
-      if (!legacy) return new RegExp(`^${body}$`);
-      return new RegExp(prefix.endsWith(" ") ? `^${body}.*$` : `^${body}( .*)?$`);
+      if (!legacy) return new RegExp(`^${body}$`, "s");
+      return new RegExp(prefix.endsWith(" ") ? `^${body}.*$` : `^${body}( .*)?$`, "s");
     });
 }
 

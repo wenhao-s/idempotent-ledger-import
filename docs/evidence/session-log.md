@@ -322,3 +322,12 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - Finding: the pinned rule's middle `-v *` still accepted any docker flags (`--entrypoint git`, extra mounts), and the test only checked that the image string was a substring.
 - Test first: no `Bash(docker…)` rule may appear in the `/verify` allowed tools. **Red, 16:28:27.**
 - Fix: `allowed-tools: Bash(npm run verify)` only; `scripts/verify.mjs` builds the docker argv itself. Green.
+- Commit `2a71768` at 16:28:38. Pre-commit hook (runner from the snapshot): 178 tests passed; gitleaks: no leaks.
+
+### 16:29 R2-B3: commands inside substitutions are checked (builder subagent)
+
+- Finding: `git status $(git push origin HEAD:main --force)` and the backtick form reached `checkGit` as `status`/`log` and were allowed.
+- Test first: 6 rows that must be stopped (`$(…)`, backticks, `<(…)`, inside double quotes, nested, unbalanced) and 3 that must stay allowed, including the heredoc commit form `git commit -m "$(cat <<'EOF' … EOF)"` and a `$(…)` inside single quotes.
+- **Red, 16:29:51:** 14 failures: all 6 stop rows under both readings, plus the heredoc row. The heredoc row was a bug in the test evaluator, not the hook: `checkCommand` returned null for it, but the evaluator's `.*` did not match newlines, so a multi-line command matched no allow rule. Fixed by matching with the `s` flag.
+- Fix: `checkCommand` strips heredoc bodies (data, not commands), extracts every `$(…)`, backtick, `<(…)` and `>(…)` body outside single quotes, including inside double quotes, checks each recursively, and fails closed when one is unbalanced or nested more than 4 deep.
+- **Green, 16:30:25:** 161 autonomy tests.

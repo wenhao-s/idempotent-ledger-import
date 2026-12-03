@@ -149,3 +149,30 @@ describe.each(READINGS)("autonomy line: no file writes through allowed commands,
     expect(decide(command, reading)).toBe("allow");
   });
 });
+
+const HEREDOC_COMMIT = `git commit -m "$(cat <<'EOF'
+fix(api): keep the original row (a -> b)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+EOF
+)"`;
+
+describe.each(READINGS)("autonomy line: command substitution, `:*` read as %s (review round 2, R2-B3)", (reading) => {
+  it.each([
+    ["git status $(git push origin HEAD:main --force)"],
+    ["git log -1 `git push origin HEAD:main`"],
+    ["git diff <(git push origin HEAD:main)"],
+    ['git status "$(git commit -n -m x)"'],
+    ["git status $(echo $(git push origin main))"],
+    ["git status $(git push origin main"],
+  ])("stops %s", (command) => {
+    expect(STOPPED).toContain(decide(command, reading));
+  });
+
+  it.each([[HEREDOC_COMMIT], ['git commit -m "$(cat msg.txt)"'], ["git commit -m 'literal $(git push) in single quotes'"]])(
+    "still allows %s",
+    (command) => {
+      expect(decide(command, reading)).toBe("allow");
+    },
+  );
+});
