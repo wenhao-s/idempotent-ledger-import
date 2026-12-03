@@ -12,6 +12,7 @@
     "start": "next start",
     "db:up": "docker compose up -d --wait db",
     "db:down": "docker compose down",
+    "db:reset": "node scripts/db-reset.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint --max-warnings 0 .",
     "test": "vitest run",

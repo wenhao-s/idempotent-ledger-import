@@ -57,3 +57,10 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - **Red, 12:29:47:** `npm run check` stopped at typecheck: `Cannot find module '@/app/api/import/route'` and `'@/ledger/repository'`.
 - Implemented `src/ledger/repository.ts` (the only module with a Postgres pool; `insertIfAbsent` uses `ON CONFLICT (source, event_id) DO NOTHING ... RETURNING`), `import-request.ts` (zod strict object, `amount_yen` int + safe), `import-event.ts` (insert first, then read back and compare; no "check, then insert") and `src/app/api/import/route.ts` (201 / 200 / 409 / 400).
 - **Green, 12:30:05:** `npm run check`, 19 tests in 4 files.
+- Commit `f2a5fa3` at 12:30:16. Pre-commit hook: 19 tests passed.
+
+### 12:30 Entries page and local reset (builder subagent)
+
+- `src/app/page.tsx` lists the entries via `listEntries()`; `scripts/db-reset.mjs` (`npm run db:reset`) is the local equivalent of `supabase db reset`: recreate the database, apply migrations, load `seed.sql`. Both helpers refuse a non-local database URL.
+- Gate, 12:31: `npm run check` green, 19 tests. `npm run db:reset` applied the migration and loaded 3 mock events; `npm run build` succeeded.
+- Manual smoke run against `next start` on port 3107 at 12:32: 201, 200, 409 (kept row returned), 400. Saved unedited as `docs/evidence/api-smoke.txt`. Screenshot of `/` with four rows saved as `docs/evidence/home-page.png` (Playwright, headless Chromium). This page check is manual, not a test.
