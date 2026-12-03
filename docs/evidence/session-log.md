@@ -581,3 +581,9 @@ All facts in this entry were checked by the main agent through the GitHub API an
 - `commit-times.md` regenerated: 75 commits, author date = committer date for 75 of 75, 59 known write times (1 to 92 s), 16 unknown. The merge commit was made on GitHub, so its write time is when the fetch stored it.
 - Name scan (denylist sha256 `e6af4398…eafb3`, embedded base64 stripped) over the working tree, all 75 commits on the three local branches, and the draft report: 0 hits. Result line regenerated.
 - `docs/report.html` regenerated from the final data: 315 tests, 8 guards, 71 of 71 commits after the first one through the real hook, 73 of 73 with the trailer (the merge commit included). Re-rendered at 1440 px light and at 390 px light and dark: no console errors, no network requests, no page-level horizontal scroll; all in-page links resolve.
+- Commit `6e086ba` at 19:32:56. Pre-commit hook (runner from the snapshot): 315 tests passed; gitleaks (ghcr image): no leaks.
+- Correction to the entry above: the regenerated report counts the two new commits on this branch too. It shows 73 of 73 commits after the first one through the real hook and 75 of 75 with the trailer, not 71 and 73; the builder had written the numbers from the earlier build. The report is right; this line corrects the log.
+
+### 19:35 Push (builder subagent)
+
+- Next: `npm run push` pushes `docs/ci-first-run` to the branch of the same name on `origin`. The main agent opens the pull request against `main`. The result of the push is reported to the main agent, not recorded in this commit.
