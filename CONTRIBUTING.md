@@ -12,17 +12,18 @@ touch a protection (the unique constraint, the CHECK, request validation).
 
 ## Branches
 
-- `main` is to be protected on the hosted repo (planned: the owner sets it on the
-  first push). Until then the early stops are local: the push wrapper, the
-  PreToolUse hook and the permission list. Work happens on `feat/*`, `fix/*` or
-  `docs/*` branches.
+- `main` is protected on GitHub (since 2026-12-03). The local early stops (the
+  push wrapper, the PreToolUse hook and the permission list) come first. Work
+  happens on `feat/*`, `fix/*` or `docs/*` branches.
 - An agent may push those branches, only through `npm run push`
   (`scripts/push-branch.mjs`: the current branch, to the same name, no flags).
   Merging to `main` and deploying are done by a human.
-- Branch protection on the hosted `main` (planned: the owner sets it on the
-  first push; it does not exist yet): require the CI
-  checks `check`, `guard-proof` and `gitleaks`; require a pull request with an
-  approving review; block force pushes and deletion; allow merge commits only.
+- Branch protection on `main` (active): the three CI checks are required and
+  must be up to date (`npm run check (same gate as pre-commit)`,
+  `npm run prove-guards`, `gitleaks (pinned)`); a pull request is required, with
+  0 approvals because the sole owner cannot approve their own pull request; stale
+  reviews are dismissed; conversations must be resolved; it applies to admins;
+  force pushes and deletions are off. The repository allows merge commits only.
   This is the real control. The local `.claude/settings.json` list is an early
   stop.
 
@@ -40,8 +41,7 @@ touch a protection (the unique constraint, the CHECK, request validation).
   Keep it on every commit that lands on `main`. **Merge with a merge commit; do
   not squash**: squash merges can silently drop the trailer and collapse the
   step-by-step history, and then nobody can tell later how AI-written changes
-  fared (fix share, reverts, escaped defects). Enforce it in the hosted repo (planned, set by the owner on the first push) by
-  turning off squash and rebase merging.
+  fared (fix share, reverts, escaped defects). Enforced on GitHub: squash and rebase merging are disabled.
 
 ## Review
 

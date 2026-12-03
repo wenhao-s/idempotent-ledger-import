@@ -212,14 +212,14 @@ figure.shot figcaption{font-size:14px;color:var(--ink2);margin-top:8px}
     <div class="stat"><div class="v good">8 / 8</div><div class="l">guards turn every named test red, then green</div></div>
     <div class="stat"><div class="v">315</div><div class="l">tests passing, in 10 files</div></div>
     <div class="stat"><div class="v ev">3</div><div class="l">review rounds by a read-only reviewer agent</div></div>
-    <div class="stat"><div class="v">70 / 70</div><div class="l">branch commits made through the real pre-commit gate</div></div>
+    <div class="stat"><div class="v">71 / 71</div><div class="l">branch commits made through the real pre-commit gate</div></div>
   </div>
   <div class="howto">
     <div><b>Five minutes</b>Read section 1: the loop, one proof, one audit-trail fact, the autonomy line.</div>
     <div><b>Want the evidence</b>Section 4 has the full guard-proof output; section 8 the commit trail.</div>
     <div><b>How agents are governed</b>Sections 5 and 6: who did what, and what each review changed.</div>
   </div>
-  <p class="meta">Final report. Every number comes from git and from the repository's committed evidence, mainly the committed full verify at <code>ba547a4</code>, started 2026-12-03 17:54 JST. Branch <code>feat/idempotent-import</code>, 71 commits including <code>main</code>.</p>
+  <p class="meta">Final report. Every number comes from git and from the repository's committed evidence, mainly the committed full verify at <code>ba547a4</code>, started 2026-12-03 17:54 JST. Branch <code>docs/ci-first-run</code>: 73 commits, including the merge of pull request #1.</p>
 </header>
 
 <section class="ch" id="walk">
@@ -264,7 +264,7 @@ figure.shot figcaption{font-size:14px;color:var(--ink2);margin-top:8px}
         <text class="t1" x="18" y="454">5 · Separate reviewer</text><text class="t2" x="18" y="478">read-only agent judges diff + evidence</text>
         <text class="who" x="382" y="442" text-anchor="end" fill="var(--ev)">AGENT</text>
         <rect class="bx hu" x="0" y="528" width="400" height="100" rx="4"/>
-        <text class="t1" x="18" y="558">6 · Human merges to main, deploys</text><text class="t2" x="18" y="584">agents push feature branches only</text><text class="t2" x="18" y="606">main protection: planned, first push</text>
+        <text class="t1" x="18" y="558">6 · Human merges to main, deploys</text><text class="t2" x="18" y="584">agents push feature branches only</text><text class="t2" x="18" y="606">main protected since 2026-12-03</text>
         <text class="who" x="382" y="546" text-anchor="end" fill="var(--ink)">HUMAN</text>
         <path class="ln" d="M200 80V108" marker-end="url(#ah)"/>
         <path class="ln" d="M200 184V212" marker-end="url(#ah)"/>
@@ -288,7 +288,7 @@ figure.shot figcaption{font-size:14px;color:var(--ink2);margin-top:8px}
     <li class="au"><span class="w">AUTOMATED</span><b>3 · Instant feedback</b>hook: ESLint + tsc after every edit<span class="back fb">fails → back to step 2, fix now</span></li>
     <li class="au"><span class="w">AUTOMATED</span><b>4 · Verification</b>check · prove-guards · gitleaks<span class="back fb">fails → back to step 2, fix now</span></li>
     <li class="ag"><span class="w">AGENT</span><b>5 · Separate reviewer</b>read-only agent judges diff + evidence<span class="back ru">repeated correction → new rule, back to step 2</span></li>
-    <li class="hu"><span class="w">HUMAN</span><b>6 · Human merges to main, deploys</b>agents push feature branches only; main protection is planned, set on the first push</li>
+    <li class="hu"><span class="w">HUMAN</span><b>6 · Human merges to main, deploys</b>agents push feature branches only; main is protected (since 2026-12-03)</li>
   </ol>
   <div class="legend"><span><i style="background:var(--paper);border:2px solid var(--ink)"></i>human decides</span><span><i style="background:var(--ev-soft);border:2px solid var(--ev)"></i>agent</span><span><i style="background:var(--good-soft);border:2px solid var(--good)"></i>automated gate</span></div>
   <p class="cap">Two loops. A failed check goes straight back to the builder. A correction that repeats becomes a lint rule, a type or a test. Steps 3 to 5 exist so the human in step 6 reviews evidence, not every line.</p>
@@ -311,7 +311,7 @@ figure.shot figcaption{font-size:14px;color:var(--ink2);margin-top:8px}
   <p class="cap">From the committed full verify at <code>ba547a4</code>, started 2026-12-03 17:54 JST: baseline green with 315 tests, all 8 guards OK, <code>PROVE-GUARDS: PASS</code>. The main agent then ran <code>npm run verify</code> on its own at <code>0c0bb82</code>, with the same result. Section 4 has the full output.</p>
 
   <h3 class="h3"><span class="k">1.3</span>One fact from the audit trail: the history is real</h3>
-  <p class="lead">Each commit on the feature branch was made when its step was done, and the real pre-commit gate ran first (70 of 70). The session log was written as the work went, and it keeps the red runs.</p>
+  <p class="lead">Each commit on the feature branch was made when its step was done, and the real pre-commit gate ran first (71 of 71). The session log was written as the work went, and it keeps the red runs.</p>
   <ol class="tl">
     <li><span class="t">12:28:49</span><span class="tag red">RED</span><span>Schema tests written before the migration fail: <code>relation "ledger_entries" does not exist</code>.</span></li>
     <li><span class="t">12:29:00</span><span class="tag green">GREEN</span><span>With the migration in place, 5 tests pass.</span></li>
@@ -338,7 +338,7 @@ figure.shot figcaption{font-size:14px;color:var(--ink2);margin-top:8px}
   </div>
   <div class="layers">
     <div class="early"><b>Local layers: an early stop</b>Permission rules, a pre-command hook and the pre-commit gate stop mistakes early, and fail closed. Three review rounds showed they are always one shell trick behind, so they are not the guarantee.</div>
-    <div class="guar"><b>Server side: the guarantee</b>Branch protection on <code>main</code>, required CI checks and human-only merges. Planned: the owner sets them on the first push.</div>
+    <div class="guar"><b>Server side: the guarantee</b>Branch protection on <code>main</code>, active since 2026-12-03: three required CI checks, a pull request, no force push, merge commits only. CI first ran on GitHub as run 47079544611, all green.</div>
   </div>
 
 </section>
@@ -349,7 +349,7 @@ figure.shot figcaption{font-size:14px;color:var(--ink2);margin-top:8px}
 
   <p class="lead">An agent is only as good as its target. Before any code, the target was written down in a form a test can check.</p>
   <div class="callout"><b>The criterion.</b> The same mock ledger event, delivered twice, sequentially or concurrently, is recorded exactly once. An event with the same <code>(source, event_id)</code> but a different amount is a conflict: the API says so and the original row is kept unchanged.</div>
-  <p class="lead">Who wrote it: the criterion and the three fictional transactions come from the author's prep plan. The builder agent wrote them down as the table in <code>docs/acceptance.md</code>. It is the only commit on <code>main</code> (<code>56b870f</code>, 12:25:24, with a README stub), made before any code and before the hooks existed.</p>
+  <p class="lead">Who wrote it: the criterion and the three fictional transactions come from the author's prep plan. The builder agent wrote them down as the table in <code>docs/acceptance.md</code>. It was the first commit on <code>main</code> (<code>56b870f</code>, 12:25:24, with a README stub), made before any code and before the hooks existed.</p>
   <div class="tw"><table>
     <thead><tr><th>Situation</th><th>Status</th><th>Rows in ledger_entries</th></tr></thead>
     <tbody>
@@ -527,8 +527,8 @@ PROVE-GUARDS: PASS</code></pre>
     <li><b>Main agent:</b> turned the plan into a scoped brief for the builder, paused it at a clean checkpoint when the author lost network access, and resumed it.</li>
     <li><b>Builder subagent:</b> built the branch step by step (a step, the gate, a commit), wrote the session log as it went, and stopped at "ready for review" each time. It never reviewed its own work.</li>
     <li><b>Reviewer subagent:</b> a separate, read-only agent that the main agent ran three times on the branch diff, using <code>.claude/agents/reviewer.md</code> (<a href="#reviews">section 6</a>).</li>
-    <li><b>Main agent:</b> triaged every finding, recorded its own mistakes as such, set the stopping rule, and finally verified the round-3 fixes itself.</li>
-    <li><b>Human:</b> pushes, opens the pull request, and merges with a merge commit.</li>
+    <li><b>Main agent:</b> triaged every finding, recorded its own mistakes as such, set the stopping rule, verified the round-3 fixes itself, and pushed the feature branch with <code>npm run push</code>.</li>
+    <li><b>Human:</b> made the hosting decisions (the repository was made public so that branch protection could be set) and decided to merge pull request #1, which the main agent then executed with <code>gh pr merge --merge</code>.</li>
   </ol>
   <div class="callout"><b>Model choice.</b> In this run every agent used Claude Opus 5.5 because the budget allowed it. A team with a tighter budget would route by task. The main agent stays on the strongest model. Subagents doing narrow, well-checked work (scaffolding, docs, evidence formatting, repetitive fixes) can run on cheaper models, because the gates, not the model, decide whether their output lands. The reviewer can also come from a different model family for a second opinion.</div>
   <div class="callout"><b>Lesson: one shared container, two agents.</b> At the end of round 2 the builder stopped the shared Postgres container while the main agent was running its own verify against it. Both agents used the same Compose project, so the container was shared state. Since then the builder leaves it running, and stopping it is up to whoever owns the session.</div>
@@ -610,14 +610,14 @@ PROVE-GUARDS: PASS</code></pre>
   <div class="callout"><b>The autonomy line.</b> An agent may push to branches that are not protected. Merging to <code>main</code> and deploying are done by a human.</div>
   <div class="layers">
     <div class="early"><b>Early stops, in place now</b><code>npm run push</code> (the current feature branch, to the same name, no flags); every direct <code>git push</code>, <code>git merge</code>, <code>gh pr merge</code>, approvals and deploys denied; the PreToolUse hook; the guard rails not editable by the agent; destructive local operations ask first.</div>
-    <div class="guar"><b>The guarantee, planned</b>Branch protection on <code>main</code>: required checks <code>check</code>, <code>guard-proof</code> and <code>gitleaks</code>, a pull request with an approving review, no force push, merge commits only. The owner sets it on the first push; until then the local stops are all there is.</div>
+    <div class="guar"><b>The guarantee, active since 2026-12-03</b>Branch protection on <code>main</code>: required status checks, strict, on the three CI jobs; a pull request required, with 0 approvals (the sole owner cannot approve their own pull request); stale reviews dismissed; conversation resolution required; enforced for admins; force pushes and deletions off. The repository allows merge commits only. GitHub refused protection on the private repository (HTTP 403, a paid-plan feature); on the author's decision the repository was made public, and protection was then set.</div>
   </div>
   <h3 class="h3"><span class="k">7.1</span>Why commits are allowed</h3>
   <p class="lead">In a commit-as-you-go workflow, a prompt on every commit trains people to click yes without reading. The control on a commit is the pre-commit hook, which runs the full gate on the staged snapshot. A commit stays local and is easy to undo. So commits are allowed, and the ways to skip the hook are blocked instead. CI reruns the same gate.</p>
   <h3 class="h3"><span class="k">7.2</span>What a human reviews</h3>
   <div class="quote"><p>A human does not review every generated line. A detailed human review is triggered when a guardrail or the governance misses a case that causes a functional or security problem in the local mock or dev environment. Then the human reviews in depth and chooses the fix using the same method: fix the cause at the highest tier of the pyramid that works, usually a new rule or test that is first proven to fail on the original mistake.</p><span class="who">The author</span></div>
   <h3 class="h3"><span class="k">7.3</span>Branch model</h3>
-  <p class="lead"><code>main</code> holds only the acceptance criterion and a README stub. All agent work is on <code>feat/idempotent-import</code>. No remote exists yet. The author will push, open a pull request and merge with a merge commit (not squash), so the step-by-step history and the co-author trailers land on <code>main</code> unchanged.</p>
+  <p class="lead"><code>main</code> started with only the acceptance criterion and a README stub. All agent work was on <code>feat/idempotent-import</code>. Pull request #1 merged it on 2026-12-03 at 10:23:57 UTC as merge commit <code>0308fdb</code> (squash and rebase merging are disabled), so the step-by-step history and the co-author trailers landed on <code>main</code> unchanged. The author decided and told the main agent to merge; the main agent executed it with <code>gh pr merge --merge</code>. An agent never decides a merge. CI then ran on <code>main</code> as run 47085653109, all green. Follow-up work, such as this CI update, goes on its own branch and pull request.</p>
   <h3 class="h3"><span class="k">7.4</span>Residual risks</h3>
   <div class="tw"><table>
     <thead><tr><th>Residual</th><th>Why the local layers cannot close it</th><th>Covered by</th></tr></thead>
@@ -627,9 +627,10 @@ PROVE-GUARDS: PASS</code></pre>
       <tr><td><code>node_modules/</code> changed by other means</td><td>Edit/Write denial is a partial fix</td><td>The CI <code>check</code> job runs <code>npm ci</code> on a clean checkout</td></tr>
       <tr><td>The commit-msg runner runs from the working tree</td><td>Edit/Write is denied; CI does not re-check subjects</td><td>Pull request review</td></tr>
       <tr><td>Spellings not in the test table may only prompt</td><td>The hook does not parse shell in general</td><td>Branch protection, required checks, human merge</td></tr>
+      <tr><td>With 0 required approvals, anyone holding the owner's credentials, including an agent on the owner's machine, can merge once the checks pass</td><td>The sole owner cannot approve their own pull request</td><td>Not covered server-side: the local deny rules (<code>gh pr merge</code>, the merge API) and the author's practice. A second account with review rights would close it</td></tr>
     </tbody>
   </table></div>
-  <p class="cap">All of these stay open until branch protection exists.</p>
+  <p class="cap">Branch protection on <code>main</code> is active, so the server-side controls named here are in place. The last row is the one gap they do not close.</p>
 
 </section>
 <section class="ch" id="git">
@@ -637,8 +638,8 @@ PROVE-GUARDS: PASS</code></pre>
 
   <p class="lead">If AI writes a large share of the code, the history must make that visible, and each step must have passed the gate when it was made.</p>
   <div class="stats">
-    <div class="stat"><div class="v good">70 / 70</div><div class="l">branch commits passed the real pre-commit hook when made</div></div>
-    <div class="stat"><div class="v">71 / 71</div><div class="l">commits carry the co-author trailer</div></div>
+    <div class="stat"><div class="v good">71 / 71</div><div class="l">branch commits passed the real pre-commit hook when made</div></div>
+    <div class="stat"><div class="v">73 / 73</div><div class="l">commits carry the co-author trailer, the merge commit included</div></div>
     <div class="stat"><div class="v ev">117</div><div class="l">commits scanned by gitleaks at <code>ba547a4</code> (all refs, including the local backup): no leaks</div></div>
     <div class="stat"><div class="v">4</div><div class="l">commits the real hooks rejected, all logged</div></div>
   </div>
@@ -657,9 +658,12 @@ PROVE-GUARDS: PASS</code></pre>
 <li><span class="t">16:52:11</span><span class="tag red">LOST</span><span><code>git gc --auto</code> packs the loose objects, and 16 write times that no run had recorded are gone.</span></li>
 <li><span class="t">17:08:57</span><span class="tag commit">REWRITE</span><span>History rewrite: the namespace is removed; identities and dates are unchanged.</span></li>
 <li><span class="t">17:51:50</span><span class="tag rej">REJECTED</span><span>The commit-msg hook rejects a summary of 77 characters (the limit is 72).</span></li>
+<li><span class="t">18:47:37</span><span class="tag green">CI</span><span>First CI run on GitHub, run 47079544611 on pull request #1: all three jobs green. Branch protection on <code>main</code> was set afterwards.</span></li>
+<li><span class="t">19:23:57</span><span class="tag commit">MERGE</span><span>Pull request #1 merged as <code>0308fdb</code>: the author decided and told the main agent to merge; the main agent ran <code>gh pr merge --merge</code>.</span></li>
+<li><span class="t">19:24:03</span><span class="tag green">CI</span><span>Post-merge CI on <code>main</code>, run 47085653109: all three jobs green.</span></li>
   </ol>
   <h3 class="h3"><span class="k">8.3</span>Every commit</h3>
-  <details><summary>71 commits with their gate result<span class="m">"HOOK · N" means the real pre-commit hook ran and N tests passed</span></summary>
+  <details><summary>73 commits with their gate result<span class="m">"HOOK · N" means the real pre-commit hook ran and N tests passed</span></summary>
   <div class="tw"><table>
     <thead><tr><th>Commit</th><th>Time</th><th>Subject</th><th>Gate when made</th><th>Rewrite</th></tr></thead>
     <tbody>
@@ -734,6 +738,8 @@ PROVE-GUARDS: PASS</code></pre>
 <tr><td><code>ba547a4</code></td><td class="num">17:54:26</td><td>docs: README numbers after review round 3</td><td><span class="tag green">HOOK · 315</span></td><td>unchanged</td></tr>
 <tr><td><code>056f2f9</code></td><td class="num">17:58:41</td><td>docs(evidence): verify, commit times and name scan; review loop closed</td><td><span class="tag green">HOOK · 315</span></td><td>unchanged</td></tr>
 <tr><td><code>0c0bb82</code></td><td class="num">18:04:09</td><td>docs(evidence): log the empty guard table in the round-2 draft report</td><td><span class="tag green">HOOK · 315</span></td><td>unchanged</td></tr>
+<tr><td><code>18192d4</code></td><td class="num">18:27:30</td><td>docs: final report in the handbook design</td><td><span class="tag green">HOOK · 315</span></td><td>unchanged</td></tr>
+<tr><td><code>0308fdb</code></td><td class="num">19:23:56</td><td>Merge pull request #1: idempotent ledger import, built and reviewed with an agentic workflow</td><td><span class="tag commit">MERGE · PR #1</span></td><td>merge on GitHub</td></tr>
     </tbody>
   </table></div>
   </details>
@@ -829,11 +835,10 @@ npm run verify           # all of the above plus both gitleaks scans, full outpu
 cp .env.example .env.local
 npm run db:reset         # migrations + 3 mock events
 npm run build &amp;&amp; npm run start   # http://localhost:3000</code></pre>
-  <h3 class="h3"><span class="k">10.1</span>Not yet exercised</h3>
+  <h3 class="h3"><span class="k">10.1</span>What has been exercised, and what has not</h3>
   <ul class="list">
-    <li>The GitHub Actions workflow has not run on GitHub (no remote yet). Its steps were run locally with the same commands and the same pinned image.</li>
-    <li>Branch protection, meant to be the guarantee, does not exist yet.</li>
-    <li>The <code>.claude/</code> hooks, permissions and <code>/verify</code> have not run inside a Claude Code session opened in this repository. The hook scripts were tested by feeding them input by hand; <code>npm run push</code> is covered by unit tests only.</li>
+    <li>Exercised since the review loop: CI ran on GitHub as run 47079544611 (pull request #1), all green: <code>npm run check</code> 40 s, <code>npm run prove-guards</code> 1 min 24 s, <code>gitleaks</code> 5 s; and after the merge as run 47085653109 on <code>main</code>, all green: 33 s, 1 min 1 s, 7 s. Branch protection on <code>main</code> is active. <code>npm run push</code> pushed <code>feat/idempotent-import</code> to the live remote once (main agent) and succeeded.</li>
+    <li>The <code>.claude/</code> hooks, permissions and <code>/verify</code> have not run inside a Claude Code session opened in this repository. The hook scripts were tested by feeding them input by hand, and Claude Code's real permission matcher is still untested.</li>
     <li><code>supabase db reset</code> is untested (no Supabase CLI). Local dev and CI apply the same migrations to plain Postgres.</li>
     <li>The page check is a manual screenshot, not a Playwright test.</li>
   </ul>
