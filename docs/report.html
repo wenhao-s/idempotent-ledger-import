@@ -212,14 +212,14 @@ figure.shot figcaption{font-size:14px;color:var(--ink2);margin-top:8px}
     <div class="stat"><div class="v good">8 / 8</div><div class="l">guards turn every named test red, then green</div></div>
     <div class="stat"><div class="v">315</div><div class="l">tests passing, in 10 files</div></div>
     <div class="stat"><div class="v ev">3</div><div class="l">review rounds by a read-only reviewer agent</div></div>
-    <div class="stat"><div class="v">71 / 71</div><div class="l">branch commits made through the real pre-commit gate</div></div>
+    <div class="stat"><div class="v">73 / 73</div><div class="l">branch commits made through the real pre-commit gate</div></div>
   </div>
   <div class="howto">
     <div><b>Five minutes</b>Read section 1: the loop, one proof, one audit-trail fact, the autonomy line.</div>
     <div><b>Want the evidence</b>Section 4 has the full guard-proof output; section 8 the commit trail.</div>
     <div><b>How agents are governed</b>Sections 5 and 6: who did what, and what each review changed.</div>
   </div>
-  <p class="meta">Final report. Every number comes from git and from the repository's committed evidence, mainly the committed full verify at <code>ba547a4</code>, started 2026-12-03 17:54 JST. Branch <code>docs/ci-first-run</code>: 73 commits, including the merge of pull request #1.</p>
+  <p class="meta">Final report. Every number comes from git and from the repository's committed evidence, mainly the committed full verify at <code>adf63a3</code>, started 2026-12-03 19:29 JST. Branch <code>docs/ci-first-run</code>: 75 commits, including the merge of pull request #1.</p>
 </header>
 
 <section class="ch" id="walk">
@@ -308,10 +308,10 @@ figure.shot figcaption{font-size:14px;color:var(--ink2);margin-top:8px}
 <tr><td class="f">Safe-integer CHECK<span class="m">safe-integer-check</span></td><td data-l="Expected red" class="n">1<span class="m">1 fragment</span></td><td data-l="Actual red" class="n bad">1</td><td data-l="Restored (tests green)" class="n good">315</td><td class="w">Only the test that bypasses the API notices. The API tests alone would not.</td></tr>
     </tbody>
   </table></div>
-  <p class="cap">From the committed full verify at <code>ba547a4</code>, started 2026-12-03 17:54 JST: baseline green with 315 tests, all 8 guards OK, <code>PROVE-GUARDS: PASS</code>. The main agent then ran <code>npm run verify</code> on its own at <code>0c0bb82</code>, with the same result. Section 4 has the full output.</p>
+  <p class="cap">From the committed full verify at <code>adf63a3</code>, started 2026-12-03 19:29 JST: baseline green with 315 tests, all 8 guards OK, <code>PROVE-GUARDS: PASS</code>. The main agent then ran <code>npm run verify</code> on its own at <code>0c0bb82</code>, with the same result. Section 4 has the full output.</p>
 
   <h3 class="h3"><span class="k">1.3</span>One fact from the audit trail: the history is real</h3>
-  <p class="lead">Each commit on the feature branch was made when its step was done, and the real pre-commit gate ran first (71 of 71). The session log was written as the work went, and it keeps the red runs.</p>
+  <p class="lead">Each commit on the feature branch was made when its step was done, and the real pre-commit gate ran first (73 of 73). The session log was written as the work went, and it keeps the red runs.</p>
   <ol class="tl">
     <li><span class="t">12:28:49</span><span class="tag red">RED</span><span>Schema tests written before the migration fail: <code>relation "ledger_entries" does not exist</code>.</span></li>
     <li><span class="t">12:29:00</span><span class="tag green">GREEN</span><span>With the migration in place, 5 tests pass.</span></li>
@@ -638,9 +638,9 @@ PROVE-GUARDS: PASS</code></pre>
 
   <p class="lead">If AI writes a large share of the code, the history must make that visible, and each step must have passed the gate when it was made.</p>
   <div class="stats">
-    <div class="stat"><div class="v good">71 / 71</div><div class="l">branch commits passed the real pre-commit hook when made</div></div>
-    <div class="stat"><div class="v">73 / 73</div><div class="l">commits carry the co-author trailer, the merge commit included</div></div>
-    <div class="stat"><div class="v ev">117</div><div class="l">commits scanned by gitleaks at <code>ba547a4</code> (all refs, including the local backup): no leaks</div></div>
+    <div class="stat"><div class="v good">73 / 73</div><div class="l">branch commits passed the real pre-commit hook when made</div></div>
+    <div class="stat"><div class="v">75 / 75</div><div class="l">commits carry the co-author trailer, the merge commit included</div></div>
+    <div class="stat"><div class="v ev">122</div><div class="l">commits scanned by gitleaks at <code>adf63a3</code> (all refs, including the local backup): no leaks</div></div>
     <div class="stat"><div class="v">4</div><div class="l">commits the real hooks rejected, all logged</div></div>
   </div>
   <h3 class="h3"><span class="k">8.1</span>The author's statement on the history</h3>
@@ -663,7 +663,7 @@ PROVE-GUARDS: PASS</code></pre>
 <li><span class="t">19:24:03</span><span class="tag green">CI</span><span>Post-merge CI on <code>main</code>, run 47085653109: all three jobs green.</span></li>
   </ol>
   <h3 class="h3"><span class="k">8.3</span>Every commit</h3>
-  <details><summary>73 commits with their gate result<span class="m">"HOOK · N" means the real pre-commit hook ran and N tests passed</span></summary>
+  <details><summary>75 commits with their gate result<span class="m">"HOOK · N" means the real pre-commit hook ran and N tests passed</span></summary>
   <div class="tw"><table>
     <thead><tr><th>Commit</th><th>Time</th><th>Subject</th><th>Gate when made</th><th>Rewrite</th></tr></thead>
     <tbody>
@@ -740,6 +740,8 @@ PROVE-GUARDS: PASS</code></pre>
 <tr><td><code>0c0bb82</code></td><td class="num">18:04:09</td><td>docs(evidence): log the empty guard table in the round-2 draft report</td><td><span class="tag green">HOOK · 315</span></td><td>unchanged</td></tr>
 <tr><td><code>18192d4</code></td><td class="num">18:27:30</td><td>docs: final report in the handbook design</td><td><span class="tag green">HOOK · 315</span></td><td>unchanged</td></tr>
 <tr><td><code>0308fdb</code></td><td class="num">19:23:56</td><td>Merge pull request #1: idempotent ledger import, built and reviewed with an agentic workflow</td><td><span class="tag commit">MERGE · PR #1</span></td><td>merge on GitHub</td></tr>
+<tr><td><code>c03bb8f</code></td><td class="num">19:27:09</td><td>docs: CI has run on GitHub, main is protected, PR #1 is merged</td><td><span class="tag green">HOOK · 315</span></td><td>unchanged</td></tr>
+<tr><td><code>adf63a3</code></td><td class="num">19:28:49</td><td>docs(evidence): log the push, CI runs, protection and the PR #1 merge</td><td><span class="tag green">HOOK · 315</span></td><td>unchanged</td></tr>
     </tbody>
   </table></div>
   </details>
@@ -753,7 +755,7 @@ PROVE-GUARDS: PASS</code></pre>
     <li>The full old-to-new map is in <code>docs/evidence/history-rewrite.md</code>.</li>
   </ul>
   <h3 class="h3"><span class="k">8.5</span>Commit times as evidence</h3>
-  <ul class="list"><li>Author date equals committer date: 69 of 69 commits.</li><li>Object written after the commit date by 1 to 92 s (53 commits with a known write time).</li><li>Write time unknown: 16 commits, packed by git gc --auto before any run recorded them (see the session log).</li></ul>
+  <ul class="list"><li>Author date equals committer date: 75 of 75 commits.</li><li>Object written after the commit date by 1 to 92 s (59 commits with a known write time).</li><li>Write time unknown: 16 commits, packed by git gc --auto before any run recorded them (see the session log).</li></ul>
   <p class="cap">Git writes a commit object after the pre-commit hook runs, so the object's write time trails the commit date. 16 write times were lost when git packed the objects before any run recorded them. For rewritten commits, the original times are kept in <code>commit-times-pre-rewrite.md</code>. This is evidence, not proof.</p>
   <h3 class="h3"><span class="k">8.6</span>Rules for the trail</h3>
   <ul class="list">
@@ -763,15 +765,15 @@ PROVE-GUARDS: PASS</code></pre>
   </ul>
   <details><summary>Real output: gitleaks and npm run check<span class="m">from docs/evidence/verify-latest.txt</span></summary>
 <pre><code>$ docker run --rm -v &lt;repo&gt;:/repo -w /repo ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:691af3c7… dir --redact --no-banner --no-color /repo
-# started 2026-12-03T08:56:50.177Z, exit 0
-8:56AM INF scanned ~705197 bytes (705.20 KB) in 625ms
-8:56AM INF no leaks found
+# started 2026-12-03T10:31:44.276Z, exit 0
+10:31AM INF scanned ~929058 bytes (929.06 KB) in 606ms
+10:31AM INF no leaks found
 
 $ docker run --rm -v &lt;repo&gt;:/repo -w /repo ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:691af3c7… git --redact --no-banner --no-color /repo
-# started 2026-12-03T08:56:51.004Z, exit 0
-8:56AM INF 117 commits scanned.
-8:56AM INF scanned ~1101860 bytes (1.10 MB) in 2.37s
-8:56AM INF no leaks found
+# started 2026-12-03T10:31:45.058Z, exit 0
+10:31AM INF 122 commits scanned.
+10:31AM INF scanned ~1363946 bytes (1.36 MB) in 5.21s
+10:31AM INF no leaks found
 </code></pre>
 <pre><code>$ npm run check
 &gt; idempotent-ledger-import@0.1.0 check
@@ -795,9 +797,8 @@ $ docker run --rm -v &lt;repo&gt;:/repo -w /repo ghcr.io/gitleaks/gitleaks:v8.30
 
  Test Files  10 passed (10)
       Tests  315 passed (315)
-   Start at  17:55:01
-   Duration  28.16s (tests 90%, import 6%, transform 4%)
-</code></pre>
+   Start at  19:29:53
+   Duration  24.82s (tests 93%, transform 4%, import 4%)</code></pre>
   </details>
 
 </section>
