@@ -1,20 +1,30 @@
 
  RUN  v5.1.2 <scratch-copy>
 
- ✓ tests/import.test.ts (12 tests) 120ms
- ✓ tests/lint-rules.test.ts (4 tests) 492ms
+ ✓ tests/autonomy-line.test.ts (115 tests) 8892ms
+   ✓ autonomy line: pushes, `:*` read as legacy-prefix (review round 1, B1/B2) (10)
+     ✓ allows the push wrapper 397ms
+   ✓ autonomy line: skipping the gate, `:*` read as legacy-prefix (review round 1, B3) (22)
+     ✓ stops GIT_CONFIG_PARAMETERS="'core.hooksPath=x'" git commit -m msg 536ms
+   ✓ autonomy line: approvals, merges, deploys, force-add, `:*` read as legacy-prefix (review round 1, N10/N11) (13)
+     ✓ stops gh pr review 12 -a 469ms
+   ✓ autonomy line: destructive local operations ask first, `:*` read as legacy-prefix (review round 1, N9) (7)
+     ✓ asks before git clean -fdx 408ms
+ ✓ tests/import.test.ts (12 tests) 111ms
+ ✓ tests/lint-rules.test.ts (4 tests) 473ms
    ✓ custom lint rules (4)
-     ✓ blocks the DB driver outside the repository and names the fix 475ms
- ✓ tests/commit-msg.test.ts (3 tests) 212ms
- ✓ tests/schema.test.ts (2 tests) 34ms
+     ✓ blocks the DB driver outside the repository and names the fix 455ms
+ ✓ tests/verify-command.test.ts (3 tests) 2ms
+ ✓ tests/commit-msg.test.ts (3 tests) 271ms
+ ✓ tests/schema.test.ts (2 tests) 40ms
  ✓ tests/money.test.ts (2 tests) 2ms
 
- Test Files  5 passed (5)
-      Tests  23 passed (23)
-   Start at  12:48:10
-   Duration  3.13s (import 48%, tests 41%, transform 10%, worker 1%)
+ Test Files  7 passed (7)
+      Tests  141 passed (141)
+   Start at  15:37:40
+   Duration  12.12s (tests 89%, import 9%, transform 1%)
 
-    Isolate  5 workers spawned · ~149ms startup each (spawn + environment, per file)
-             at least ~595ms faster with isolate: false — reuses workers across files instead of one per file
+    Isolate  7 workers spawned · ~122ms startup each (spawn + environment, per file)
+             at least ~733ms faster with isolate: false — reuses workers across files instead of one per file
 
 JSON report written to <scratch-copy>/vitest-result.json

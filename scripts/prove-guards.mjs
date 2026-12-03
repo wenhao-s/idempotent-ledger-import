@@ -16,7 +16,7 @@ const evidenceDir = path.join(root, "docs/evidence");
 const baseUrl = new URL(
   process.env.TEST_DATABASE_URL ?? "postgres://postgres:postgres@localhost:54329/ledger_test",
 );
-const COPIED = ["src", "tests", "supabase", "scripts", "vitest.config.ts", "tsconfig.json", "eslint.config.mjs", "package.json"];
+const COPIED = ["src", "tests", "supabase", "scripts", ".claude", ".github", "vitest.config.ts", "tsconfig.json", "eslint.config.mjs", "package.json"];
 const MIGRATION = "supabase/migrations/20261203000000_create_ledger_entries.sql";
 
 const GUARDS = [

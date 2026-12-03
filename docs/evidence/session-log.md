@@ -194,3 +194,13 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - Added `tests/verify-command.test.ts` first: every `docker` rule in the `/verify` allowed tools must contain the gitleaks image and digest that `.github/workflows/ci.yml` pins.
 - **Red, 15:27:57:** `expected 'Bash(docker run *)' to contain 'ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:6…'`.
 - Fix: the rule is now `Bash(docker run --rm -v * ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:691af3c7… *)`. Green: 141 tests.
+- Commit `150f574` at 15:28:55. Pre-commit hook: 141 tests passed.
+
+### 15:29 B5: /verify keeps its full output (builder subagent)
+
+- Context: the verify output the reviewer saw was an excerpt. The main agent recorded this as its own mistake: it passed a `tail` excerpt, and restored the regenerated evidence files with `git checkout`, so the evidence timestamp did not move. The builder's earlier gitleaks runs were real but their output was only in the builder's report, not in the repo.
+- Added `scripts/verify.mjs` (`npm run verify`): runs `db:up`, `npm run check`, `npm run prove-guards`, gitleaks `dir` and `git` (image read from `ci.yml`, so there is one pin), and `git status --short`; stops at the first failure; writes the full, unedited output of every step to `docs/evidence/verify-latest.txt`. `/verify` now runs it and hands the whole file to the reviewer. `npm run verify` is allowed in `.claude/settings.json`.
+- A lint error on the first try (`no-control-regex` for the ANSI-stripping regex), fixed by building the regex from `String.fromCharCode(27)`.
+- **Red, 15:31:31,** first `npm run verify`: `PROVE-GUARDS: FAIL`. Baseline not green and 109 tests red, because the guard proof's scratch copy did not include `.claude/` and `.github/`, which the new autonomy and `/verify` tests read. Fix: add both to the copied paths in `scripts/prove-guards.mjs`. **Green, 15:34:58:** baseline 141 tests, 4 guards as expected.
+- The guard proof had grown to about 3.5 minutes because each permission-table row started a node process for the hook; the result is now cached per command (each command was evaluated twice, once per reading).
+- **Green, 15:38:02,** `npm run verify`: `VERIFY: PASS`. check 141 tests; prove-guards PASS; gitleaks `dir` no leaks; gitleaks `git` 21 commits, no leaks. `git status --short` in the file shows this step's uncommitted changes. The file is committed with this step and will be regenerated at the end.

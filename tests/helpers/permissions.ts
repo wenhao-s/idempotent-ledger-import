@@ -42,7 +42,18 @@ function splitCompound(command: string): string[] {
   return command.split(/\s*(?:&&|\|\||;|\|)\s*/).filter(Boolean);
 }
 
+const hookCache = new Map<string, boolean>();
+
 function runPreToolUseHooks(settings: Settings, command: string): boolean {
+  const key = JSON.stringify([settings.hooks?.PreToolUse ?? [], command]);
+  const cached = hookCache.get(key);
+  if (cached !== undefined) return cached;
+  const blocked = runHooksUncached(settings, command);
+  hookCache.set(key, blocked);
+  return blocked;
+}
+
+function runHooksUncached(settings: Settings, command: string): boolean {
   for (const entry of settings.hooks?.PreToolUse ?? []) {
     if (!new RegExp(`^(${entry.matcher})$`).test("Bash")) continue;
     for (const hook of entry.hooks) {
