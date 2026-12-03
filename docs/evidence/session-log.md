@@ -496,3 +496,8 @@ A throwaway prototype was built earlier, with its commits made after the code al
 ### 17:47 R3-B2: the README says what the rewrite did to the gate claim (builder subagent)
 
 - "The real pre-commit hook ran `npm run check` before each one" and "after the pre-commit gate ran on that snapshot" were no longer true as written for the 48 rewritten commits. README walkthrough item 3 and the History bullet now each add one sentence: the 17:08 `git filter-repo` rewrite replaced a person-derived image namespace in 48 commits; their content passed the gate before the rewrite; the rewritten objects were not re-gated; link to `history-rewrite.md`. Docs only; no red applies.
+- Commit `d2b6d5e` at 17:47:41. Pre-commit hook (runner from the snapshot): 315 tests passed; gitleaks (ghcr image): no leaks.
+
+### 17:48 R3-N2: the diagram says "planned" (builder subagent)
+
+- The README diagram's "main is protected" contradicted "planned" elsewhere. It was the author's wording from the brief, and the main agent decided to change it while the author's reply is pending. It now reads "main is protected (planned: set on first push)", in the README and in the report's SVG. The author may revert it. Docs only.

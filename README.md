@@ -14,6 +14,7 @@ Personal project, mock data only.
  docs/            builder sub-      lint + typecheck     (pre-commit and CI)     judges the diff        and deploys
  acceptance.md    agent, run by     on every edit        npm run prove-guards    and the evidence       agent may push feature
                   a main agent                           gitleaks                                       branches; main is protected
+                                                                                                        (planned: set on first push)
                        ▲                                                                │
                        └─────── a repeated correction becomes a lint rule, type or test ◀┘
 ```
