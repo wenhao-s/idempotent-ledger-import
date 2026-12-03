@@ -35,7 +35,7 @@ With the constraint gone, 20 concurrent identical deliveries produce 20 rows ins
 
 ### 3. One audit-trail fact: the history is real
 
-Every commit on `feat/idempotent-import` was made at the moment its step was done, and the real pre-commit hook ran `npm run check` before each one (on the working tree; see [Limits](#limits-and-what-has-not-been-exercised-yet)). `main` holds only the acceptance criterion, committed before any code. [`docs/evidence/session-log.md`](docs/evidence/session-log.md) records each gate result as it happened, including the red runs:
+Every commit on `feat/idempotent-import` was made at the moment its step was done, and the real pre-commit hook ran `npm run check` before each one (on the working tree; see [Limits](#limits-and-what-has-not-been-exercised-yet)). `main` holds only the acceptance criterion, committed before any code. [`docs/evidence/commit-times.md`](docs/evidence/commit-times.md) lists, per commit, the author date, committer date and the time git wrote the commit object: each object trails its commit date by the hook's run time. [`docs/evidence/session-log.md`](docs/evidence/session-log.md) records each gate result as it happened, including the red runs:
 
 - 12:28:18, red: a commit with the subject `scaffold the project` passed the gate but was rejected by the commit-msg hook (`Commit subject is not a Conventional Commit`). Retried with a Conventional Commit subject.
 - 12:28:49, red: the schema tests were written before the migration and failed with `relation "ledger_entries" does not exist`. 12:29:00, green once the migration existed. Committed at 12:29:09, through the hook (5 tests).

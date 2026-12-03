@@ -19,6 +19,7 @@
     "check": "npm run typecheck && npm run lint && npm run test",
     "prove-guards": "node scripts/prove-guards.mjs",
     "verify": "node scripts/verify.mjs",
+    "evidence:commit-times": "node scripts/commit-times.mjs",
     "push": "node scripts/push-branch.mjs",
     "prepare": "simple-git-hooks"
   },

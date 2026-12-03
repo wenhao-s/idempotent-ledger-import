@@ -156,7 +156,7 @@ A throwaway prototype was built earlier, with its commits made after the code al
 ### 15:18 Fixes for review round 1 (builder subagent)
 
 - Committed the two review files as their own step. Each accepted finding follows as its own commit through the real hook, with the finding ID in the subject. Where a fix adds or tightens a protection, the test or guard row is added first and shown red against the old behaviour.
-- Commit `888f086` at 15:18:39 (review files). Pre-commit hook: 23 tests passed.
+- Commit `888f086` at 15:18:03 (review files). Pre-commit hook: 23 tests passed.
 
 ### 15:19 B1/B2: push wrapper (builder subagent)
 
@@ -178,7 +178,7 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - **Green, 15:23:49:** 94 tests. Then added `bash -c "git commit -n -m x"` and `eval git commit --no-verify -m x` (green on first run, added after the fix): 98 tests.
 - By hand: the hook returned exit 2 for `git commit -anm wip` with the message "-n (--no-verify) skips the pre-commit gate". Not exercised inside a Claude Code session opened in this repo.
 - Docs corrected where they claimed the deny patterns covered these cases: `docs/rules.md` (moved to a "blocked by the PreToolUse hook" item, plus a new tier-1 row), README walkthrough item 4, and the 12:39 session-log entry (annotated, not rewritten).
-- Commit `427a7a6` at 15:24:50. Pre-commit hook: 98 tests passed.
+- Commit `427a7a6` at 15:24:37. Pre-commit hook: 98 tests passed.
 
 ### 15:25 N9/N10/N11: ask and deny gaps (builder subagent)
 
@@ -187,14 +187,14 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - **Red, 15:25:41**, current settings: the 12 N9 ask rows failed (6 per reading).
 - Fix: every ask and deny rule now uses the `cmd*` form; new ask rules for `npm run db:down`, `docker rm`, `docker volume rm`, `docker system prune`; deny patterns for force-add, approvals, the merge API and runner-wrapped deploys, in addition to the hook.
 - **Green, 15:26:22:** 138 tests. `docs/rules.md` ask and deny lists updated.
-- Commit `a8a8f13` at 15:27:08. Pre-commit hook: 138 tests passed.
+- Commit `a8a8f13` at 15:26:39. Pre-commit hook: 138 tests passed.
 
 ### 15:27 B4: pin the /verify docker rule (builder subagent)
 
 - Added `tests/verify-command.test.ts` first: every `docker` rule in the `/verify` allowed tools must contain the gitleaks image and digest that `.github/workflows/ci.yml` pins.
 - **Red, 15:27:57:** `expected 'Bash(docker run *)' to contain 'ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:6…'`.
 - Fix: the rule is now `Bash(docker run --rm -v * ghcr.io/gitleaks/gitleaks:v8.30.0@sha256:691af3c7… *)`. Green: 141 tests.
-- Commit `150f574` at 15:28:55. Pre-commit hook: 141 tests passed.
+- Commit `150f574` at 15:28:36. Pre-commit hook: 141 tests passed.
 
 ### 15:29 B5: /verify keeps its full output (builder subagent)
 
@@ -204,3 +204,11 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - **Red, 15:31:31,** first `npm run verify`: `PROVE-GUARDS: FAIL`. Baseline not green and 109 tests red, because the guard proof's scratch copy did not include `.claude/` and `.github/`, which the new autonomy and `/verify` tests read. Fix: add both to the copied paths in `scripts/prove-guards.mjs`. **Green, 15:34:58:** baseline 141 tests, 4 guards as expected.
 - The guard proof had grown to about 3.5 minutes because each permission-table row started a node process for the hook; the result is now cached per command (each command was evaluated twice, once per reading).
 - **Green, 15:38:02,** `npm run verify`: `VERIFY: PASS`. check 141 tests; prove-guards PASS; gitleaks `dir` no leaks; gitleaks `git` 21 commits, no leaks. `git status --short` in the file shows this step's uncommitted changes. The file is committed with this step and will be regenerated at the end.
+- Commit `58573d8` at 15:38:21. Pre-commit hook: 141 tests passed.
+
+### 15:38 B6: commit times as evidence (builder subagent)
+
+- Added `scripts/commit-times.mjs` (`npm run evidence:commit-times`), which writes `docs/evidence/commit-times.md`: author date, committer date and the write time of each commit object (mtime of the loose object file), for all 22 commits so far.
+- Result: author date equals committer date for 22 of 22. Each object was written 1 to 92 s after its commit date. 1 s for the `main` commit (no hook), 5 to 11 s for most commits (the hook run), and longer for some later ones: `adab155` 92 s (the first gate run after the 2-hour pause), `888f086` 43 s, `a8a8f13` 36 s, `150f574` 25 s, `427a7a6` 19 s, `58573d8` 16 s (the gate grew with the permission tests). `543a5db` (12:41:00) is 11 s and `b0d2783` (12:45:00) is 6 s, which is consistent with the main agent's check. This is evidence, not proof: object times change on repack, clone or copy.
+- Using this file, the builder found that four commit times it had written in this round's entries were off by 13 to 36 s, again estimated from the hook's end rather than read from `git log` (`888f086`, `427a7a6`, `a8a8f13`, `150f574`). Corrected in place above. From here on, each time is read from `git log` before the entry is written.
+- README cites the file in walkthrough item 3.
