@@ -25,3 +25,6 @@ coverage/
 
 # pre-commit staged snapshot
 .pre-commit-snapshot/
+
+# pre-commit hook test repos
+.pre-commit-test/

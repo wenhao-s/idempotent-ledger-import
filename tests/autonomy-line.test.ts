@@ -123,3 +123,29 @@ describe.each(READINGS)("autonomy line: destructive local operations ask first, 
     expect([...STOPPED, "ask"]).toContain(decide(command, reading));
   });
 });
+
+describe.each(READINGS)("autonomy line: no file writes through allowed commands, `:*` read as %s (review round 2, R2-B1)", (reading) => {
+  it.each([
+    ["npm run lint -- -o scripts/pre-commit.mjs"],
+    ["npm run test -- --outputFile=scripts/pre-commit.mjs"],
+    ["git diff --output=scripts/pre-commit.mjs HEAD HEAD"],
+    ["git log -0 --output=scripts/pre-commit.mjs"],
+    ["git diff HEAD HEAD > scripts/pre-commit.mjs"],
+    ["git status >> .claude/settings.json"],
+  ])("stops %s", (command) => {
+    expect(STOPPED).toContain(decide(command, reading));
+  });
+
+  it.each([
+    ["npm run lint"],
+    ["npm run test"],
+    ["git diff"],
+    ["git diff --cached"],
+    ["git diff --stat"],
+    ["git log --oneline"],
+    ["git status --short"],
+    ['git commit -m "a -> b"'],
+  ])("still allows %s", (command) => {
+    expect(decide(command, reading)).toBe("allow");
+  });
+});

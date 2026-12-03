@@ -24,7 +24,7 @@
     "prepare": "simple-git-hooks"
   },
   "simple-git-hooks": {
-    "pre-commit": "node scripts/pre-commit.mjs",
+    "pre-commit": "rm -rf .pre-commit-snapshot && git checkout-index --all --prefix=.pre-commit-snapshot/ && node .pre-commit-snapshot/scripts/pre-commit.mjs",
     "commit-msg": "node scripts/check-commit-msg.mjs \"$1\""
   },
   "dependencies": {

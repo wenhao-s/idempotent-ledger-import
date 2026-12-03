@@ -79,6 +79,32 @@ const GIT_GLOBAL_WITH_VALUE = new Set(["-C", "-c", "--git-dir", "--work-tree", "
 
 const isPrefixOf = (full, given, min) => given.length >= min && full.startsWith(given);
 
+/**
+ * True if the command writes a file through a shell redirect outside quotes.
+ * `>&N` (to another file descriptor) and `> /dev/null` are not file writes.
+ */
+export function writesThroughRedirect(command) {
+  let quote = null;
+  for (let i = 0; i < command.length; i++) {
+    const c = command[i];
+    if (quote) {
+      if (c === quote) quote = null;
+      else if (c === "\\" && quote === '"') i++;
+      continue;
+    }
+    if (c === "'" || c === '"') quote = c;
+    else if (c === "\\") i++;
+    else if (c === ">") {
+      const rest = command.slice(i + 1).replace(/^>/, "").replace(/^\|/, "");
+      if (/^&\d/.test(rest) || /^\s*\/dev\/null(\s|$)/.test(rest)) continue;
+      return true;
+    }
+  }
+  return false;
+}
+
+const OUTPUT_FLAG = /^(--output(-file|-dir|-directory)?|--outputFile|--outfile|--out-file)(=|$)/i;
+
 function checkGit(args) {
   let i = 0;
   while (i < args.length && args[i].startsWith("-")) {
@@ -149,6 +175,8 @@ function checkWords(words, depth) {
     }
   }
   const [cmd, ...args] = w;
+  const writes = args.find((a) => OUTPUT_FLAG.test(a) || ((a === "-o" || /^-o\S/.test(a)) && !(cmd === "git" && args[0] === "commit")));
+  if (writes) return `"${writes}" writes a file. Commands the agent may run must not write files; read the output instead.`;
   if (cmd === "git") return checkGit(args);
   if (cmd === "gh") {
     if (args[0] === "pr" && args[1] === "merge") return "Merging is done by a human. Do not run gh pr merge.";
@@ -169,6 +197,9 @@ function checkWords(words, depth) {
  * gate, pushes, merges, approves or deploys), or null if it may run.
  */
 export function checkCommand(command, depth = 0) {
+  if (writesThroughRedirect(command)) {
+    return "Redirecting output into a file (> or >>) can overwrite the gate or its config. Read the output instead.";
+  }
   if (/SKIP_SIMPLE_GIT_HOOKS|hookspath/i.test(command)) {
     return "This command touches the git hook setup (SKIP_SIMPLE_GIT_HOOKS or core.hooksPath). Fix the gate instead of bypassing it.";
   }

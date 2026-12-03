@@ -306,3 +306,12 @@ A throwaway prototype was built earlier, with its commits made after the code al
 ### 16:24 Fixes for review round 2 (builder subagent)
 
 - Committed the two review files first. Each accepted item follows as its own commit with its R2 ID, red first where a protection is added or tightened.
+- Commit `9da55cf` at 16:24:06. Pre-commit hook: 149 tests passed.
+
+### 16:25 R2-B1: the gate runner comes from the snapshot; no file writes through allowed commands (builder subagent)
+
+- Finding: `.git/hooks/pre-commit` ran the working-tree copy of `scripts/pre-commit.mjs`, and allowed commands could overwrite it (`npm run lint -- -o …`, `git diff --output=…`, `git log -0 --output=…`, `> file`). An emptied runner exits 0 and skips the gate.
+- Test first: `tests/pre-commit-hook.test.ts` runs the installed hook body (read from `package.json`) in throwaway repos under `.pre-commit-test/` (gitignored, inside the repo so Docker can mount it): a broken staged file must fail; a broken staged file with the working-tree runner emptied must fail; a fine staged file with a broken working tree must pass, including gitleaks. Plus autonomy-table rows for the six write spellings, and exact-string rows that must stay allowed.
+- **Red, 16:26:07:** 19 failures. The emptied-runner case passed the old hook (exit 0); 12 write rows were not stopped (6 per reading); bare `npm run lint`, `npm run test` and `git diff` only prompted under the old wildcard rules (6).
+- Fix: the hook body (`package.json` → `simple-git-hooks`) is now `rm -rf .pre-commit-snapshot && git checkout-index --all --prefix=.pre-commit-snapshot/ && node .pre-commit-snapshot/scripts/pre-commit.mjs`, and the runner refuses to run from anywhere but the snapshot. `scripts/lib/snapshot.mjs` and its test were removed (the hook body does the export). Allow rules for lint, test, status, diff and log are exact strings. `checkCommand` rejects unquoted `>`/`>>` into a file (`>&N` and `/dev/null` excepted) and output flags (`--output*`, `--outputFile`, `-o` except `git commit -o`). Reinstalled with `npx simple-git-hooks`.
+- **Green, 16:27:15:** 178 tests in 8 files. This commit is the first through the new hook body.
