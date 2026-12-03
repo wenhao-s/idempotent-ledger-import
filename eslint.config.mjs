@@ -10,6 +10,17 @@ const DB_DRIVER_MESSAGE =
 const MONEY_MESSAGE =
   "Money is integer yen. Use the Yen type and toYen() from '@/ledger/money' instead of floats.";
 
+const DB_DRIVER = "^(pg|postgres|@supabase/supabase-js)(/.*)?$";
+
+// Dynamic imports and require() bypass no-restricted-imports, so they get a syntax rule.
+const DB_DRIVER_SYNTAX = [
+  { selector: `ImportExpression[source.value=/${DB_DRIVER.replaceAll("/", "\\/")}/]`, message: DB_DRIVER_MESSAGE },
+  {
+    selector: `CallExpression[callee.name='require'][arguments.0.value=/${DB_DRIVER.replaceAll("/", "\\/")}/]`,
+    message: DB_DRIVER_MESSAGE,
+  },
+];
+
 export const ledgerRules = {
   "no-restricted-globals": ["error", { name: "parseFloat", message: MONEY_MESSAGE }],
   "no-restricted-properties": [
@@ -23,6 +34,7 @@ export const ledgerRules = {
       selector: "Literal[raw=/^[0-9_]*\\.[0-9]/]",
       message: `${MONEY_MESSAGE} Decimal literals are not allowed in ledger code.`,
     },
+    ...DB_DRIVER_SYNTAX,
   ],
 };
 
@@ -44,22 +56,14 @@ export default tseslint.config(
   {
     files: ["**/*.{js,mjs,ts,tsx}"],
     rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          paths: [
-            { name: "pg", message: DB_DRIVER_MESSAGE },
-            { name: "postgres", message: DB_DRIVER_MESSAGE },
-            { name: "@supabase/supabase-js", message: DB_DRIVER_MESSAGE },
-          ],
-        },
-      ],
+      "no-restricted-imports": ["error", { patterns: [{ regex: DB_DRIVER, message: DB_DRIVER_MESSAGE }] }],
+      "no-restricted-syntax": ["error", ...DB_DRIVER_SYNTAX],
     },
   },
   {
     // The sanctioned exceptions: the repository itself, plus test and tooling code that sets up databases.
     files: ["src/ledger/repository.ts", "tests/helpers/**", "scripts/**"],
-    rules: { "no-restricted-imports": "off" },
+    rules: { "no-restricted-imports": "off", "no-restricted-syntax": "off" },
   },
   {
     files: ["src/ledger/**/*.ts", "src/app/**/*.{ts,tsx}"],

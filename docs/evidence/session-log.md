@@ -219,3 +219,13 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - "The working tree is never modified" was false: the script rewrites the evidence files under `docs/evidence/`, and its hash left out `package.json`. Now it hashes all copied sources including `package.json`, also compares `git status --porcelain` outside `docs/evidence/` before and after, fails if either changed, and says "writes only `docs/evidence/`". README walkthrough item 2 reworded.
 - No red shown for this one: it tightens the script's self-check and wording, not a product protection. The new check first runs in the N6 step below.
 - Gate: `npm run check` green, 141 tests.
+- Commit `23a2128` at 15:40:34. Pre-commit hook: 141 tests passed.
+
+### 15:41 N2/N3/N4: lint tests that bite per entry (builder subagent)
+
+- Weakness shown first, 15:41:10: with the `toFixed` entry removed from `eslint.config.mjs` (temporary edit), the existing lint test stayed green (4 passed).
+- Rewrote `tests/lint-rules.test.ts` to assert `{rule, line}` for each banned pattern, added fixtures for `postgres`, `@supabase/supabase-js`, a `pg/lib/client` subpath, a dynamic `import("pg")`, a file-wide `/* eslint-disable */` and an unused disable.
+- **Red, 15:41:31** (still without `toFixed`): 3 failures. The float test (N2), and against the unchanged driver rules the subpath and dynamic-import fixtures (N3).
+- Fix: restored `toFixed`; the driver rule is now a pattern covering subpaths, plus `no-restricted-syntax` selectors for `import()` and `require()`. **Green, 15:41:48:** 10 lint tests.
+- N4: the two new fixtures passed with the current config, so their settings were removed temporarily to show they bite. **Red, 15:42:03:** both failed with `no-unlimited-disable` and `reportUnusedDisableDirectives` off; green again after restoring.
+- `docs/rules.md` tier-2 rows updated, two rows added.

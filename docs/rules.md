@@ -20,9 +20,11 @@ Every rule has an enforcer and a proof that the enforcer actually fires. A rule 
 
 | Rule | Enforcer | Proof it fires |
 |---|---|---|
-| No DB driver (`pg`, `postgres`, `@supabase/supabase-js`) outside the repository | `no-restricted-imports` in `eslint.config.mjs`; message: "…import it from '@/ledger/repository' instead" | `tests/lint-rules.test.ts` with fixture `tests/fixtures/lint/imports-db-driver.ts` |
-| No `parseFloat`, `Number.parseFloat`, `.toFixed()` or decimal literals in `src/ledger` and `src/app` | `no-restricted-globals`, `no-restricted-properties`, `no-restricted-syntax`; message: "Use the Yen type and toYen() from '@/ledger/money'" | same test, fixture `float-money.ts` |
-| An `eslint-disable` must state its reason on the same line | `@eslint-community/eslint-comments/require-description`; unused disables are errors | same test, fixture `undocumented-disable.ts` |
+| No DB driver (`pg`, `postgres`, `@supabase/supabase-js`, including subpaths such as `pg/lib/client`) outside the repository, also not through `import()` or `require()` | `no-restricted-imports` with a pattern, plus `no-restricted-syntax` for dynamic imports and `require`, in `eslint.config.mjs`; message: "…import it from '@/ledger/repository' instead" | `tests/lint-rules.test.ts`: one fixture per driver, a subpath fixture and a dynamic-import fixture, each asserted with rule and line |
+| No `parseFloat`, `Number.parseFloat`, `.toFixed()` or decimal literals in `src/ledger` and `src/app` | `no-restricted-globals`, `no-restricted-properties`, `no-restricted-syntax`; message: "Use the Yen type and toYen() from '@/ledger/money'" | same test, fixture `float-money.ts`: one `{rule, line}` per banned pattern, so removing any single entry turns it red |
+| An `eslint-disable` must state its reason on the same line | `@eslint-community/eslint-comments/require-description` | same test, fixture `undocumented-disable.ts` |
+| No file-wide disable of every rule | `@eslint-community/eslint-comments/no-unlimited-disable` | same test, fixture `unlimited-disable.ts` |
+| A disable that no longer suppresses anything is an error | `linterOptions.reportUnusedDisableDirectives: "error"` | same test, fixture `unused-disable.ts` |
 | Commit subjects follow Conventional Commits | `commit-msg` hook, `scripts/check-commit-msg.mjs` | `tests/commit-msg.test.ts`; and live: the hook rejected the subject `scaffold the project` in this run (see `docs/evidence/session-log.md`) |
 
 ## 3. Verification: tests that can fail
