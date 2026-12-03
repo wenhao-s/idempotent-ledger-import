@@ -491,3 +491,8 @@ A throwaway prototype was built earlier, with its commits made after the code al
 ### 17:46 Residuals 1 and 2: `node_modules/` and the commit-msg runner (builder subagent)
 
 - The snapshot gate resolves its tools from the working-tree `node_modules/`, and the commit-msg hook runs the working-tree `scripts/check-commit-msg.mjs`; neither was Edit/Write-denied. Rows added to the deny table first: red (4 failures). Added `Edit`/`Write` deny rules for `./node_modules/**` and `./scripts/check-commit-msg.mjs`: green. This is the cheap partial fix. The guarantee for `node_modules/` stays the required CI `check` job, which runs `npm ci` on a clean checkout.
+- (Correction to the entry above: the residual-rows red was 2 failures at 17:46:48, not 4; green at 17:46:50.) Commit `b585e92` at 17:46:51. Pre-commit hook (runner from the snapshot): 315 tests passed; gitleaks (ghcr image): no leaks.
+
+### 17:47 R3-B2: the README says what the rewrite did to the gate claim (builder subagent)
+
+- "The real pre-commit hook ran `npm run check` before each one" and "after the pre-commit gate ran on that snapshot" were no longer true as written for the 48 rewritten commits. README walkthrough item 3 and the History bullet now each add one sentence: the 17:08 `git filter-repo` rewrite replaced a person-derived image namespace in 48 commits; their content passed the gate before the rewrite; the rewritten objects were not re-gated; link to `history-rewrite.md`. Docs only; no red applies.
