@@ -24,6 +24,7 @@ describe("custom lint rules", () => {
     ["imports-supabase.ts", "no-restricted-imports", 2],
     ["imports-pg-subpath.ts", "no-restricted-imports", 2],
     ["dynamic-import-db-driver.ts", "no-restricted-syntax", 3],
+    ["require-db-driver.ts", "no-restricted-syntax", 3],
   ])("blocks the DB driver outside the repository (%s) and names the fix", async (fixture, rule, line) => {
     const messages = await lintFixtureAs(fixture, ROUTE);
 
