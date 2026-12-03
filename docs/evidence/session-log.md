@@ -363,3 +363,10 @@ A throwaway prototype was built earlier, with its commits made after the code al
 ### 16:37 R2-N3: `git add --f` (builder subagent)
 
 - Row `git add --f .env.local` added first. Red at 16:37 under both readings (git accepts `--f` as an unambiguous prefix of `--force`; the hook required 4 characters, and the deny patterns did not match). Fix: minimum prefix length 3. Green.
+- (Exact times for R2-N3: red 16:37:54, green 16:37:58.) Commit `0f2e03a` at 16:37:58. Pre-commit hook (runner from the snapshot): 249 tests passed; gitleaks: no leaks.
+
+### 16:39 R2-N4, part 1: each layer stops on its own (builder subagent)
+
+- Finding: `STOPPED` accepted either layer, so removing one deny rule or one hook check stayed green for rows that both layers cover.
+- Weakness shown first, 16:39:25: with `Bash(git push*)` removed from the settings (temporary edit), the existing autonomy table stayed green (209 passed).
+- New section: 12 rows that both layers cover. For each, `checkCommand` alone must stop it, and the permission rules alone (hooks stripped) must deny it, under both readings. **Red, 16:39:39,** still without `git push*`: 6 failures (3 push rows × 2 readings). Settings restored: **green, 16:39:52** (245 autonomy tests).

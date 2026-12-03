@@ -2,7 +2,7 @@
 // and deploying are done by a human. Each row is an evasion string found in
 // review, or a command the agent must still be able to run.
 import { describe, expect, it } from "vitest";
-import { planPush } from "../scripts/lib/autonomy.mjs";
+import { checkCommand, planPush } from "../scripts/lib/autonomy.mjs";
 import { decide, loadSettings, READINGS } from "./helpers/permissions";
 
 const STOPPED = ["blocked-by-hook", "deny"];
@@ -219,5 +219,35 @@ describe.each(READINGS)("autonomy line: structural spellings fail closed, `:*` r
     ["npx supabase --debug db push"],
   ])("stops %s", (command) => {
     expect(STOPPED).toContain(decide(command, reading));
+  });
+});
+
+// Rows that two layers stop. Each layer must stop them on its own, so removing
+// one layer turns a test red (review round 2, R2-N4).
+const BOTH_LAYERS = [
+  "git push origin feat/x:refs/heads/main",
+  "git push origin feat/x -uf",
+  "git push --repo=https://example.invalid/r.git",
+  "git -C . push origin feat/x",
+  "git add -f .env.local",
+  "git add --force .env.local",
+  "gh pr review 12 --approve",
+  "gh api -X PUT repos/o/r/pulls/1/merge",
+  "npx vercel",
+  "npm exec vercel deploy",
+  "bunx vercel --prod",
+  "npx supabase db push",
+];
+
+describe("autonomy line: each layer on its own (review round 2, R2-N4)", () => {
+  it.each(BOTH_LAYERS)("the PreToolUse hook alone stops %s", (command) => {
+    expect(checkCommand(command)).not.toBeNull();
+  });
+
+  const withoutHooks = { ...loadSettings(), hooks: {} };
+  describe.each(READINGS)("the permission rules alone, `:*` read as %s", (reading) => {
+    it.each(BOTH_LAYERS)("deny %s", (command) => {
+      expect(decide(command, reading, withoutHooks)).toBe("deny");
+    });
   });
 });
