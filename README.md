@@ -1,5 +1,158 @@
 # idempotent-ledger-import
 
-A small code sample of how I build software with an AI coding agent. Personal project, mock data only.
+A small sample of **how I program with agentic AI** (Claude Code). The product is deliberately tiny: mock ledger events are imported once and only once. It gives the workflow something real to do. The workflow is what this repo is meant to show.
 
-Work starts from a written definition of done: [`docs/acceptance.md`](docs/acceptance.md). The implementation follows on a feature branch.
+Personal project, mock data only.
+
+## Five-minute walkthrough
+
+### 1. The loop
+
+```
+ 1 human          2 agents          3 instant feedback   4 verification          5 separate reviewer    6 human
+ defines done ──▶ implement    ──▶  PostToolUse hook ──▶ npm run check      ──▶  read-only agent   ──▶  merges to main
+ docs/            builder sub-      lint + typecheck     (pre-commit and CI)     judges the diff        and deploys
+ acceptance.md    agent, run by     on every edit        npm run prove-guards    and the evidence       agent may push feature
+                  a main agent                           gitleaks                                       branches; main is protected
+                       ▲                                                                │
+                       └─────── a repeated correction becomes a lint rule, type or test ◀┘
+```
+
+Every step is a file in this repo, so it can be inspected and rerun. The table under [Where each step lives](#where-each-step-lives) maps them.
+
+### 2. One proof: the checks bite
+
+Green tests mean nothing if they would pass anyway. `npm run prove-guards` removes one protection at a time in a scratch copy with its own throwaway database, checks that exactly the expected tests turn red, then checks that an unmodified copy is green again. Latest real run ([`docs/evidence/guard-proof.md`](docs/evidence/guard-proof.md)):
+
+| Protection removed | Expected red | Actually red | Restored |
+|---|---:|---:|---|
+| Unique constraint and its `ON CONFLICT` clause | 5 | 5 | green, 23 tests |
+| Unique constraint only (insert code unchanged) | 7 | 7 | green, 23 tests |
+| Integer validation in the API | 2 | 2 | green, 23 tests |
+| Safe-integer `CHECK` on the table | 1 | 1 | green, 23 tests |
+
+With the constraint gone, 20 concurrent identical deliveries produce 20 rows instead of 1 (`expected [ 201, 201, … ] to have a length of 1 but got 20`). With only the constraint gone, every import errors instead of silently duplicating: the insert fails closed. An unexpected red also fails the run, and the working tree is hashed before and after to show it was not touched.
+
+### 3. One audit-trail fact: the history is real
+
+Every commit on `feat/idempotent-import` was made at the moment its step was done, after the real pre-commit hook ran `npm run check` on that snapshot. [`docs/evidence/session-log.md`](docs/evidence/session-log.md) records each gate result as it happened, including the red runs:
+
+- 12:28:18, red: a commit with the subject `scaffold the project` passed the gate but was rejected by the commit-msg hook (`Commit subject is not a Conventional Commit`). Retried with a Conventional Commit subject.
+- 12:28:49, red: the schema tests were written before the migration and failed with `relation "ledger_entries" does not exist`. 12:29:00, green once the migration existed. Committed at 12:29:09, through the hook (5 tests).
+- 12:34:36, red: the working-tree secret scan found 8 hits, all random preview keys in Next.js's gitignored `.next/` output. Fixed with a narrow allowlist that was checked to still catch a planted token in source.
+
+### 4. The autonomy line
+
+**An agent may push to branches that are not protected. Merging to `main` and deploying are done by a human.**
+
+`.claude/settings.json` allows commits and pushes of `feat/*`, `fix/*` and `docs/*`. It denies pushes to `main`, force pushes, remote branch deletion, skipping the hook, `git merge`, `gh pr merge` and deploy commands. Destructive local operations ask first. That list is an early stop, not the control: the real enforcement is **server-side branch protection on `main`** (required checks, PR review, no force push, merge commits only).
+
+---
+
+## Reference
+
+### Where each step lives
+
+| Step | Where |
+|---|---|
+| Define done before code | [`docs/acceptance.md`](docs/acceptance.md), the only commit on `main` |
+| Instant feedback after each agent edit | `.claude/settings.json` PostToolUse hook → `scripts/hooks/post-edit.mjs` |
+| One gate, same locally and in CI | `npm run check` in the pre-commit hook and `.github/workflows/ci.yml` |
+| Prove the tests actually protect something | `npm run prove-guards` → [`docs/evidence/guard-proof.md`](docs/evidence/guard-proof.md) |
+| The author never judges its own work | `.claude/agents/reviewer.md` (Read, Grep, Glob only) |
+| Repeated steps as one command | `.claude/commands/verify.md` (`/verify`) |
+| Autonomy line | `.claude/settings.json`; branch protection on the hosted `main` |
+| Every rule and what enforces it | [`docs/rules.md`](docs/rules.md) |
+| What happened, in order | [`docs/evidence/session-log.md`](docs/evidence/session-log.md) |
+
+### Define done first
+
+The target was written before any code: *the same mock ledger event, delivered twice, sequentially or concurrently, is recorded exactly once; the same `(source, event_id)` with a different amount is a conflict and the original row is kept.* The criterion and the mock data come from my prep plan; the agent wrote them down as a table. Each row of `docs/acceptance.md` is an integration test against real Postgres, so "done" is something a machine can check.
+
+### An environment that makes agent output trustworthy
+
+The rules follow the five-tier trust pyramid for agent-written code from the AI Engineer CODE 2026 talk *All Code Is Slop (Except Mine)*: fix a mistake as high up as you can, because the top tiers run on every change and the bottom tiers depend on someone reading.
+
+| Tier | Here |
+|---|---|
+| 1. Codebase | Idempotency is a database constraint, not app logic; money is a `Yen` integer type; one module talks to Postgres |
+| 2. Static analysis | ESLint errors that name the fix ("import it from '@/ledger/repository' instead", "use toYen()"); each rule proven on a bad fixture |
+| 3. Verification | 23 tests, 14 of them against real Postgres; the guard proof |
+| 4. Prose | `CLAUDE.md`, short, only what can't be checked, each line pointing to its enforcer |
+| 5. Human review | Read-only reviewer agent, PR evidence checklist, a human merges |
+
+When a review comment repeats, it becomes a lint rule, type or test, it is proven to fire on the original mistake, it gets a row in `docs/rules.md`, and any prose saying the same thing is deleted. The lint rules here were seeded from common agent mistakes with money and data access, not from incidents in this repo.
+
+### Multi-agent workflow
+
+How I usually work: implementation is usually done by a main agent (Claude Opus 5.5) that orchestrates several subagents and background agents, which often run on different, cheaper models to control cost. The main agent governs what the subagents do: it hands out scoped tasks, checks their results against the gates, and decides what goes back to them.
+
+What happened in this repo ([session log](docs/evidence/session-log.md)):
+
+1. **Human (me):** wrote the plan, including the acceptance criterion and the mock data, and the rules for this rebuild.
+2. **Main agent:** turned the plan into a scoped brief for the builder.
+3. **Builder subagent:** built this branch step by step: a step, the gate, a commit, then the next step. It stopped at "ready for review" and did not review its own work.
+4. **Reviewer subagent:** a separate, read-only agent that the main agent runs on the branch diff, using `.claude/agents/reviewer.md`. Its findings go to the main agent, which decides what goes back to the builder.
+5. **Human:** pushes, opens the PR, and merges with a merge commit.
+
+Model choice: in this run every agent used Claude Opus 5.5 because the budget allowed it. A team with a tighter budget would route by task. The main agent stays on the strongest model. Subagents doing narrow, well-checked work (scaffolding, docs, evidence formatting, repetitive fixes) can run on cheaper models, because the gates, not the model, decide whether their output lands. The reviewer can also come from a different model family for a second opinion.
+
+### Design decisions
+
+**Why a database constraint.** The point of this sample is to show how an agent workflow keeps code correct, so the key guarantee sits where it can be checked mechanically: a database constraint is deterministic, cannot be skipped by a code path the agent forgot, and can be removed on purpose to prove the tests depend on it. (An idempotency-key table, locks or a queue are also valid designs.)
+
+**Why a changed description is a conflict.** An event key `(source, event_id)` names one immutable upstream fact. If a retry carries the same key with any different field, upstream has sent contradictory data. Calling it a duplicate would silently hide the discrepancy, so the API returns `409` with the stored row, for reconciliation.
+
+**Why the insert fails closed.** The insert names its conflict target (`ON CONFLICT (source, event_id) DO NOTHING`). If the constraint were ever missing, for example through migration drift, imports error out instead of silently writing duplicates. For money, an outage is recoverable; double counting may not be noticed. The `unique-constraint-only` guard proves this behaviour.
+
+### What a human reviews
+
+A human does not review every generated line. A detailed human review is triggered when a guardrail or the governance misses a case that causes a functional or security problem in the local mock or dev environment. Then the human reviews in depth and chooses the fix using the same method: fix the cause at the highest tier of the pyramid that works, usually a new rule or test that is first proven to fail on the original mistake.
+
+### Git as an audit trail for AI work
+
+- **Branch model.** `main` holds only `docs: define the acceptance criterion before any code`. All agent work is on `feat/idempotent-import`. A human merges it into `main` with a merge commit (not squash) after review.
+- **History.** The history is real: each commit was made when its step was done, after the pre-commit gate ran on that snapshot. A throwaway prototype preceded this repo. It was used as reference for code and configs, and its history was not reused.
+- Conventional Commits, enforced by a `commit-msg` hook that has its own test and rejected a real commit in this run.
+- Every agent-assisted commit ends with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. No squash merges, because they can drop the trailer, and then nobody can measure how AI-written changes fared (see `CONTRIBUTING.md`).
+- One gate: the pre-commit hook runs the same `npm run check` as CI. gitleaks (pinned by tag and digest) scans the history in CI.
+
+### Lesson learned the hard way
+
+Never program by prayer: prompting and hoping. It ends in disaster or in redoing the work, because the project turns into a black box, and then you can't even explain your own product, let alone sell it.
+
+### Reproduce locally
+
+Requires Node 22+ and Docker.
+
+```sh
+npm ci                   # also installs the git hooks
+npm run db:up            # postgres:17-alpine on localhost:54329
+npm run check            # typecheck + lint + 23 tests (14 against real Postgres)
+npm run prove-guards     # remove each protection, expect red, restore, expect green
+
+cp .env.example .env.local
+npm run db:reset         # recreate the dev database, apply migrations, load 3 mock events
+npm run build && npm run start   # http://localhost:3000 lists the entries
+```
+
+### Limits, and what has not been exercised yet
+
+- The GitHub Actions workflow has not run on GitHub (no remote exists yet); its steps were run locally with the same commands and the same pinned gitleaks image.
+- Branch protection on `main` is the real control for the autonomy line, and it does not exist yet: the owner sets it on the hosted repo.
+- The `.claude/` hook, permissions, reviewer agent and `/verify` command have not been exercised in a Claude Code session opened in this repo. The hook script was tested by feeding it input by hand.
+- Claude Code permission rules match command patterns; they are guard rails, not a security boundary. Git hooks can also be skipped locally, which is why CI reruns the same gate.
+- Supabase: migrations use the Supabase CLI layout (`supabase/migrations`, `seed.sql`, minimal `config.toml`), but `supabase db reset` is untested because the CLI was not available. Local dev and CI apply the same files to a plain Postgres container.
+- The page check is a manual screenshot (`docs/evidence/home-page.png`), not a Playwright test.
+- Tested with Node 26.7 and Postgres 17. Mock data only.
+
+### Appendix: the vehicle
+
+- `POST /api/import` with `{ source, event_id, amount_yen, description? }`, validated by zod (`amount_yen` must be a safe integer).
+- `ledger_entries` has `UNIQUE (source, event_id)` and a safe-integer `CHECK` on `amount_yen bigint`.
+- The repository inserts with `ON CONFLICT (source, event_id) DO NOTHING`, then reads back and compares: `201` created, `200` duplicate, `409` conflict (returns the kept row), `400` invalid. No "check, then insert".
+- Stack: TypeScript, Next.js 16 (App Router), PostgreSQL 17 via `pg` and `DATABASE_URL`, Vitest. `/` lists the entries.
+
+### Credits
+
+The tier structure is inspired by the talk *All Code Is Slop (Except Mine)*, AI Engineer CODE 2026 ([talk page](https://ai.engineer/talks/O_zcc6Xl12g-all-code-is-slop-except-mine)), and the pstack skill pack ([cursor/plugins/pstack](https://github.com/cursor/plugins/tree/main/pstack), MIT). No pstack text is copied.

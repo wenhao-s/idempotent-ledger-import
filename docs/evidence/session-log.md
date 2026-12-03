@@ -102,3 +102,11 @@ A throwaway prototype was built earlier, with its commits made after the code al
 ### 12:41 Guard proof rerun (builder subagent)
 
 - Reran `npm run prove-guards` at 12:41 because the suite grew to 23 tests (lint-rule tests). Baseline green (23 tests); all 4 guards red exactly as expected and restored green; working tree untouched; `PROVE-GUARDS: PASS`. Committed the refreshed evidence on its own.
+- Commit `b0d2783` at 12:45:01. Pre-commit hook: 23 tests passed. Note: this commit staged only `docs/evidence/`, while the new docs of the next step were already in the working tree, unstaged. The hook runs `npm run check` on the working tree, not on the staged snapshot, so for this one commit the two differed, by Markdown files only (not linted, not tested). Every other commit was made with all changes staged.
+
+### 12:42 Docs (builder subagent)
+
+- `README.md` rewritten with a "Five-minute walkthrough" first (loop, guard-proof table, one audit-trail fact, the autonomy line), and reference sections below: multi-agent workflow (including the model-choice note), design decisions, what a human reviews, branch model and history, lesson learned, reproduce, limits.
+- The author's answers replace every former TODO(author) item, lightly edited into sentences: agent roles, why a database constraint, why a changed description is a conflict and why the insert fails closed, what a human reviews, the history, the lesson learned.
+- `docs/rules.md`: rules with enforcers and proofs, plus the autonomy line in detail and why `git commit` is allowed (the hook is the control; the bypasses are denied). `CONTRIBUTING.md`: branches, branch protection settings for the owner, merge commits only. `CLAUDE.md` (34 lines). PR template.
+- gitleaks `dir` over the working tree: `no leaks found`. Gate: `npm run check` green, 23 tests.
