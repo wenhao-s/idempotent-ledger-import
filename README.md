@@ -124,7 +124,7 @@ Never program by prayer: prompting and hoping. It ends in disaster or in redoing
 
 ### Reproduce locally
 
-Requires Node 22+ and Docker.
+Requires Node 26+ (the version tested here and in CI) and Docker.
 
 ```sh
 npm ci                   # also installs the git hooks

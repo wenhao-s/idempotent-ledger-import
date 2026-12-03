@@ -266,3 +266,8 @@ A throwaway prototype was built earlier, with its commits made after the code al
 
 - Branch protection and the merge settings were described as if active. They do not exist yet (no hosted repo). `docs/rules.md`, `CONTRIBUTING.md` and the README now mark them "planned: owner sets on first push" and say that until then the local stops are all there is.
 - `main` holds the acceptance criterion and a README stub, not only the criterion; README corrected. The N12 change is reflected in the README limits and `docs/rules.md`.
+- Commit `d50ab27` at 15:54:59. Pre-commit hook (staged snapshot): 149 tests passed; gitleaks on staged changes: no leaks.
+
+### 15:56 N16: engines match what was tested (builder subagent)
+
+- `package.json` said `engines: node >=22`, but only Node 26.7 was tested and CI uses 26. Raised to `>=26` (the lockfile's root `engines` field follows); README "Requires Node 26+". Adding Node 22 to the CI matrix instead was not chosen: it has never run here.
