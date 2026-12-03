@@ -196,3 +196,27 @@ describe("autonomy line: the agent cannot edit its own guard rails (review round
     expect(deny).toContain(`Write(./${file})`);
   });
 });
+
+describe.each(READINGS)("autonomy line: structural spellings fail closed, `:*` read as %s (review round 2, R2-N2)", (reading) => {
+  it.each([
+    ["git -c alias.ci='commit -n' ci -m x"],
+    ["git -c alias.p=push p origin HEAD:main"],
+    ["(git push origin HEAD:main)"],
+    ["{ git push origin HEAD:main; }"],
+    ["if true; then git push origin HEAD:main; fi"],
+    ["command git push origin main"],
+    ["exec git push origin main"],
+    ["echo x | xargs git push"],
+    ["find . -name x -exec git push \\;"],
+    ["node -e \"require('child_process').execSync('git push')\""],
+    ["python3 -c \"import os; os.system('git push')\""],
+    ['bash -lc "git push origin main"'],
+    ['sh -xc "git commit -n -m x"'],
+    ["/usr/bin/git push origin main"],
+    ["env -u HOME git push origin main"],
+    ["gh -R o/r pr merge 1"],
+    ["npx supabase --debug db push"],
+  ])("stops %s", (command) => {
+    expect(STOPPED).toContain(decide(command, reading));
+  });
+});

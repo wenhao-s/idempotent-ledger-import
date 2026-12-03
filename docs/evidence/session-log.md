@@ -350,3 +350,11 @@ A throwaway prototype was built earlier, with its commits made after the code al
 
 - Finding: the wrapper, the hook, the runner, `package.json` and `.npmrc` were ordinary editable files, so an agent could edit `autonomy.mjs` and then run `npm run push`.
 - Test first: `Edit(./…)` and `Write(./…)` deny rules must exist for the push wrapper, `scripts/lib/**`, `scripts/hooks/**`, the gate runner, `.claude/**`, `package.json`, `.npmrc` and `.git/**`. **Red, 16:33:26:** 8 failures. Added the rules. **Green, 16:33:28.** `docs/rules.md` row added: a human changes these files. The test checks that the rules exist; whether Claude Code applies them to every edit tool was not exercised here.
+- Commit `219a68c` at 16:33:41. Pre-commit hook (runner from the snapshot): 213 tests passed; gitleaks: no leaks.
+
+### 16:35 R2-N2 (scoped): fail closed on structural spellings, stop overclaiming (builder subagent)
+
+- Test first: 17 rows from the review (`git -c alias.…` two ways, `( … )`, `{ …; }`, `if …; then git push; fi`, `command`, `exec`, `xargs`, `find -exec`, `node -e`, `python3 -c`, `bash -lc`, `sh -xc`, `/usr/bin/git push`, `env -u HOME git push`, `gh -R o/r pr merge`, `npx supabase --debug db push`). **Red, 16:35:09:** all 17 got through under both readings (34 failures).
+- Fix, scoped as triaged (no general shell parser): leading shell keywords are skipped; a leading `(` or `{`, `command`, `exec`, `xargs`, `-exec`, interpreters with inline-code flags and `git -c alias.*` fail closed; a path to a command is reduced to its name; `env` options with values are skipped; `gh` and `supabase` subcommands are read from positional words. `sh -c` and `bash -c` are no longer looked into; they now fail closed. **Green, 16:36:01:** 207 autonomy tests.
+- Docs reworded from "any spelling" and "any form" to "the spellings listed in `tests/autonomy-line.test.ts`", with the early-stop vs guarantee principle in `docs/rules.md` and the README.
+- **Red, 16:36:39,** the real pre-commit hook rejected the first commit attempt for this step: ESLint `no-useless-escape` on the `find … -exec git push \;` row. In a JS string `\;` is just `;`, so that row had been testing `git push ;`. The builder had run only Vitest and a single-file ESLint check before committing, not the full gate. Fixed to `\;` (a literal backslash) and retried.

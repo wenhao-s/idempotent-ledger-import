@@ -67,7 +67,6 @@ export function shellSegments(command) {
   return segments;
 }
 
-const SHELLS = new Set(["sh", "bash", "zsh", "dash"]);
 const RUNNERS = { npx: 1, bunx: 1, "npm exec": 2, "pnpm dlx": 2, "pnpm exec": 2, "yarn dlx": 2 };
 const GATE_ENV = /^(SKIP_SIMPLE_GIT_HOOKS|SIMPLE_GIT_HOOKS_RC|GIT_CONFIG_PARAMETERS|GIT_CONFIG_COUNT|GIT_CONFIG_KEY_\d+|GIT_CONFIG_GLOBAL|GIT_CONFIG_SYSTEM)$/;
 const COMMIT_VALUE_SHORT = new Set(["m", "F", "c", "C", "t"]);
@@ -113,6 +112,9 @@ function checkGit(args) {
     if ((opt === "-c" || opt === "--config-env") && /hookspath/i.test(value ?? "")) {
       return "Changing core.hooksPath skips the pre-commit gate. Fix the gate instead of bypassing it.";
     }
+    if ((opt === "-c" || opt === "--config-env") && /^alias\./i.test(value ?? "")) {
+      return "A git alias defined on the command line hides what runs. Run the git command directly.";
+    }
     i += GIT_GLOBAL_WITH_VALUE.has(opt) && !args[i].includes("=") ? 2 : 1;
   }
   const sub = args[i];
@@ -152,22 +154,53 @@ function checkGit(args) {
   return null;
 }
 
+const KEYWORDS = new Set(["then", "do", "else", "elif", "if", "while", "until", "!"]);
+const WRAPPERS = new Set(["command", "exec", "xargs"]);
+const INTERPRETERS = new Set(["sh", "bash", "zsh", "dash", "fish", "node", "deno", "bun", "python", "python3", "perl", "ruby"]);
+const ENV_WITH_VALUE = new Set(["-u", "-C", "-S", "--unset", "--chdir", "--split-string"]);
+const GH_WITH_VALUE = new Set(["-R", "--repo", "--hostname"]);
+const SUPABASE_WITH_VALUE = new Set(["--workdir", "--profile", "--network-id", "--dns-resolver"]);
+
+/** Drops flags (and the values of the listed value-taking flags) to get the positional words. */
+function positional(args, withValue) {
+  const out = [];
+  for (let i = 0; i < args.length; i++) {
+    if (!args[i].startsWith("-")) out.push(args[i]);
+    else if (withValue.has(args[i])) i++;
+  }
+  return out;
+}
+
+const FAIL_CLOSED = "is a shell form the hook cannot see through, so it fails closed. Run the command directly.";
+
 function checkWords(words, depth) {
   let w = [...words];
+  while (w.length && KEYWORDS.has(w[0])) w = w.slice(1);
+  if (w.length && /^[({]/.test(w[0])) return `A subshell or group (${w[0]}) ${FAIL_CLOSED}`;
+  if (w.length && WRAPPERS.has(w[0])) return `\`${w[0]}\` ${FAIL_CLOSED}`;
+  if (w.some((a) => a === "-exec" || a === "-execdir" || a === "-ok")) return `\`find -exec\` ${FAIL_CLOSED}`;
   if (w[0] === "export" || w[0] === "set" || w[0] === "unset") {
     const name = w.slice(1).map((x) => x.split("=")[0]).find((n) => GATE_ENV.test(n));
     if (name) return `Setting ${name} can skip or change the git hooks. Do not touch it.`;
   }
-  if (w[0] === "env") w = w.slice(1).filter((x, idx, arr) => !(x.startsWith("-") && arr.slice(0, idx).every((y) => y.startsWith("-"))));
+  if (w[0] === "env") {
+    w = w.slice(1);
+    while (w.length && w[0].startsWith("-")) w = w.slice(ENV_WITH_VALUE.has(w[0]) ? 2 : 1);
+  }
   while (w.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(w[0])) {
     const name = w[0].split("=")[0];
     if (GATE_ENV.test(name)) return `Setting ${name} can skip or change the git hooks. Do not touch it.`;
     w = w.slice(1);
   }
   if (!w.length) return null;
-  if ((SHELLS.has(w[0]) && w[1] === "-c" && w[2]) || (w[0] === "eval" && w.length > 1)) {
-    return depth > 3 ? "Nested shell too deep to check." : checkCommand(w[0] === "eval" ? w.slice(1).join(" ") : w[2], depth + 1);
+  const base = w[0].includes("/") ? w[0].slice(w[0].lastIndexOf("/") + 1) : w[0];
+  if (INTERPRETERS.has(base) && w.slice(1).some((a) => /^-[a-zA-Z]*[cep]/.test(a) || /^--(eval|print|command)(=|$)/.test(a))) {
+    return `\`${base}\` with inline code ${FAIL_CLOSED}`;
   }
+  if (w[0] === "eval" && w.length > 1) {
+    return depth > 3 ? "Nested eval too deep to check." : checkCommand(w.slice(1).join(" "), depth + 1);
+  }
+  w = [base, ...w.slice(1)];
   for (const [runner, size] of Object.entries(RUNNERS)) {
     if (w.slice(0, size).join(" ") === runner) {
       w = w.slice(size).filter((x, idx, arr) => !(x.startsWith("-") && arr.slice(0, idx).every((y) => y.startsWith("-"))));
@@ -179,14 +212,16 @@ function checkWords(words, depth) {
   if (writes) return `"${writes}" writes a file. Commands the agent may run must not write files; read the output instead.`;
   if (cmd === "git") return checkGit(args);
   if (cmd === "gh") {
-    if (args[0] === "pr" && args[1] === "merge") return "Merging is done by a human. Do not run gh pr merge.";
-    if (args[0] === "pr" && args[1] === "review" && args.some((a) => a === "--approve" || /^-[a-z]*a/.test(a))) {
+    const [group, action] = positional(args, GH_WITH_VALUE);
+    if (group === "pr" && action === "merge") return "Merging is done by a human. Do not run gh pr merge.";
+    if (group === "pr" && action === "review" && args.some((a) => a === "--approve" || /^-[a-z]*a/.test(a))) {
       return "Approving a pull request is a human decision. Do not run gh pr review --approve.";
     }
-    if (args[0] === "api" && args.some((a) => /merge/i.test(a))) return "Merging is done by a human. Do not call the merge API.";
+    if (group === "api" && args.some((a) => /merge/i.test(a))) return "Merging is done by a human. Do not call the merge API.";
   }
   if (cmd === "vercel" || cmd === "netlify") return `Deploying is done by a human. Do not run ${cmd}.`;
-  if (cmd === "supabase" && ((args[0] === "db" && args[1] === "push") || (args[0] === "functions" && args[1] === "deploy"))) {
+  const [sub1, sub2] = cmd === "supabase" ? positional(args, SUPABASE_WITH_VALUE) : [];
+  if (cmd === "supabase" && ((sub1 === "db" && sub2 === "push") || (sub1 === "functions" && sub2 === "deploy"))) {
     return "Deploying is done by a human. Do not run supabase db push or functions deploy.";
   }
   return null;
