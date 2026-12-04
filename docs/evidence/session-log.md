@@ -587,3 +587,24 @@ All facts in this entry were checked by the main agent through the GitHub API an
 ### 19:35 Push (builder subagent)
 
 - Next: `npm run push` pushes `docs/ci-first-run` to the branch of the same name on `origin`. The main agent opens the pull request against `main`. The result of the push is reported to the main agent, not recorded in this commit.
+- Commit `a89db5d` at 19:34:08. Pre-commit hook (runner from the snapshot): 315 tests passed; gitleaks (ghcr image): no leaks. `npm run push` (builder) then pushed `docs/ci-first-run` to `origin`; it succeeded, and the main agent opened pull request #2.
+
+### 2026-12-04: the report redesigned as diagrams (builder subagent, on the author's request through the main agent)
+
+- The author reviewed `docs/report.html` on pull request #2 and asked for two things: a fix to the loop diagram, and far less prose, shown as diagrams.
+- **Loop diagram bug.** The desktop SVG had two separate red paths: the one from step 3 had the arrowhead, and the outer one from step 4 ended in mid-air near step 2. Redrawn as one feedback bus. Short stubs from the right edges of steps 3 and 4 join one vertical line (with a junction dot), which enters step 2 with a single arrowhead, labelled "fails → fix now". The left dashed "repeated correction → new rule" path was checked: it already went from step 5's left edge into step 2's left edge with one arrowhead. Step 6 now reads "main protected · agents push feature branches only".
+- **Diagrams instead of prose:**
+  - 1.1: titles plus one tag each; the file paths moved to a collapsed table.
+  - 1.2: the unique-constraint proof drawn as 20 deliveries → 1 row, versus 20 rows when the guard removes the constraint.
+  - 3: an inverted pyramid of the 5 tiers, with rule counts parsed from `docs/rules.md` and one example each. The rule table is collapsed.
+  - 4: a guard grid, one row per guard, a red chip per test that turned red, and a green restored chip; names and raw output collapsed.
+  - 5: a swimlane (Human, Main agent, Builder, Reviewer, CI/GitHub), from define done to merge and CI on `main`. The commit counts (15 before round 1, 56 after) cover the merged feature branch only.
+  - 6: bars per round (blocking vs non-blocking) and how many findings became a test, guard or rule (14, 11, 5); the IDs and triage are collapsed.
+  - 7: local early stops drawn as a band in front of the server-side guarantee; two short lists; residual risks as cards.
+  - 8: a commit strip with one dot per commit on the real time axis, coloured by type, marking the 4 hook rejections, review rounds 1 to 3, the rewrite and the merge; the rewrite as a before/after box; the commit table collapsed.
+  - 9: four cards.
+  - The hero, the 4 stats and the author's six answers are kept word for word, the long ones in `<details>`, which open on print.
+- **First version, rejected after looking at it.** A horizontal swimlane: labels overflowed the boxes, the routed arrows hugged the box edges, and its smallest text rendered at 11.5 px at 1440 px. Redrawn vertically: lanes are columns, time runs down, and every arrow enters the next box from above with one arrowhead.
+- **Other fixes before committing:** the round-1 bar overflowed at 390 px (scale lowered); the commit strip's dots and labels collided at 390 px (a separate phone strip with wider spacing and without the "rewrite" label); the 3.1 step chips left dangling arrows when they wrapped on phones (stacked vertically there).
+- **Mobile forms.** The SVG diagrams switch to card lists below 1280 px, so their text never renders under 12 px; the HTML/CSS diagrams reflow.
+- **Checked** at 1440 px light and dark, and at 390 px light and dark: no console errors, no network requests, no page-level horizontal scroll, smallest SVG text 12 px, all in-page links resolve, `<details>` open on print (32-page A4 PDF). Screenshots are in the scratchpad. Visible words in the main body, with `<details>` closed and code blocks excluded: **5,330 before, 1,511 after** (28%).
