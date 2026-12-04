@@ -555,3 +555,63 @@ A throwaway prototype was built earlier, with its commits made after the code al
 - Print: a light palette, each part and section on a new page, and every `<details>` opened on `beforeprint`. The A4 PDF test render has 32 pages.
 - Checked in headless Chromium at 1440 px light, 390 px light and 390 px dark: no console errors, no network requests, no page-level horizontal scroll, no element wider than the viewport outside the scrollable tables and code blocks. All 15 in-page links (12 distinct targets) resolve and land at the scroll padding. The embedded font loads. Name scan over the report (base64 stripped): 0 hits. Screenshots are in the scratchpad, not the repository. `report-draft.html` stays excluded and uncommitted.
 - README: links `docs/report.html`; the multi-agent steps now include round 3 and the end of the loop.
+- Commit `18192d4` at 18:27:30. Pre-commit hook (runner from the snapshot): 315 tests passed; gitleaks (ghcr image): no leaks.
+
+### First push, first CI run, branch protection, and the merge of pull request #1 (main agent and human, as relayed to the builder)
+
+All facts in this entry were checked by the main agent through the GitHub API and relayed to the builder. Times in UTC are as GitHub reports them; JST is UTC+9.
+
+- **Push (main agent), about 18:40 to 18:49 JST:** `origin` is the GitHub repository `idempotent-ledger-import`. `main` and `feat/idempotent-import` were pushed. The feature branch went through `npm run push`, its first run against a live remote, and it succeeded. The local backup ref `backup/pre-rewrite-20261203-170116` was **not** pushed. Pull request #1 (`feat/idempotent-import` → `main`) was opened.
+- **First CI run on GitHub:** run 47079544611 (pull_request), all three jobs green. `npm run check (same gate as pre-commit)` 09:47:37 to 09:48:17 (40 s); `npm run prove-guards` 09:47:37 to 09:49:01 (1 min 24 s); `gitleaks (pinned)` 09:47:37 to 09:47:42 (5 s).
+- **Merge settings:** squash and rebase merging are disabled; only merge commits are allowed.
+- **Branch protection, a 403 and a human decision:** on the private repository, GitHub answered HTTP 403 for both classic branch protection and rulesets ("Upgrade to GitHub Pro or make this repository public"). **The author decided to make the repository public.** Classic branch protection on `main` was then set and is active: required status checks (strict) on the three job names; a pull request required, with 0 approvals (the sole owner cannot approve their own pull request); stale reviews dismissed; conversation resolution required; enforced for admins; force pushes off; deletions off.
+- **Merge of pull request #1:** 2026-12-03T10:23:57Z, merge commit `0308fdb` (parents `56b870f` and `18192d4`). **The author decided and told the main agent to merge; the main agent executed it with `gh pr merge --merge`.** An agent never decides a merge. The merge commit's author is the author's own GitHub profile; its committer is GitHub. Its message carries the co-author trailer.
+- **Post-merge CI on `main`:** run 47085653109 (push, `0308fdb`), all green: `npm run check` 10:24:03 to 10:24:36 (33 s); `gitleaks` 10:24:03 to 10:24:10 (7 s); `npm run prove-guards` 10:24:03 to 10:25:04 (1 min 1 s).
+- What this changes: the server-side guarantee now exists. Still not exercised: Claude Code's real permission matcher, and the `.claude/` hooks inside a Claude Code session opened in this repository. A new residual is recorded in `docs/rules.md`: with 0 required approvals, anyone holding the owner's credentials, including an agent on the owner's machine, can merge a green pull request. The merge of pull request #1 shows that this path exists; it was used on the author's explicit instruction.
+
+### 19:25 Docs follow-up on `docs/ci-first-run` (builder subagent)
+
+- Created `docs/ci-first-run` from `feat/idempotent-import` (`18192d4`). After the merge, and before making any commit, the builder fetched `origin`, fast-forwarded the local `main` to `origin/main` (`0308fdb`), and rebased the branch onto `origin/main`. The branch had no commits of its own yet, so the rebase was a fast-forward and no commit skipped the hook. No `git merge` was used.
+- Commit `c03bb8f` at 19:27:09, through the real hook (315 tests on the staged snapshot; gitleaks no leaks): README, `docs/rules.md`, `CONTRIBUTING.md` and the report state the CI runs, the active protection with its exact settings and how it came about, the merge of pull request #1 and who did what, `npm run push`'s one live run, and the new merge residual. "Planned" wording is gone where it is no longer true. The report generator now counts every non-merge commit after `56b870f` (71, all through the hook) and shows the GitHub merge commit separately.
+- Commit `adf63a3` at 19:28:49. Pre-commit hook (runner from the snapshot): 315 tests passed; gitleaks (ghcr image): no leaks.
+
+### 19:29 Full /verify on `docs/ci-first-run` (builder subagent)
+
+- Postgres was up (the shared container, left running). `npm run verify` at `adf63a3`, 10:29:44 to 10:31:50 UTC (2 min 7 s): `VERIFY: PASS`. `npm run check` 315 tests in 10 files. `npm run prove-guards`: baseline green (315); 8 guards, each "expected N (k fragments): OK" (5, 7, 2, 1, 6, 6, 2, 1); restored green (315); sources and `git status` outside `docs/evidence/` unchanged; PASS. Gitleaks (ghcr image): `dir` no leaks; `git` 122 commits (all refs, including the remote-tracking refs and the local backup), no leaks. Committed unedited.
+- `commit-times.md` regenerated: 75 commits, author date = committer date for 75 of 75, 59 known write times (1 to 92 s), 16 unknown. The merge commit was made on GitHub, so its write time is when the fetch stored it.
+- Name scan (denylist sha256 `e6af4398…eafb3`, embedded base64 stripped) over the working tree, all 75 commits on the three local branches, and the draft report: 0 hits. Result line regenerated.
+- `docs/report.html` regenerated from the final data: 315 tests, 8 guards, 71 of 71 commits after the first one through the real hook, 73 of 73 with the trailer (the merge commit included). Re-rendered at 1440 px light and at 390 px light and dark: no console errors, no network requests, no page-level horizontal scroll; all in-page links resolve.
+- Commit `6e086ba` at 19:32:56. Pre-commit hook (runner from the snapshot): 315 tests passed; gitleaks (ghcr image): no leaks.
+- Correction to the entry above: the regenerated report counts the two new commits on this branch too. It shows 73 of 73 commits after the first one through the real hook and 75 of 75 with the trailer, not 71 and 73; the builder had written the numbers from the earlier build. The report is right; this line corrects the log.
+
+### 19:35 Push (builder subagent)
+
+- Next: `npm run push` pushes `docs/ci-first-run` to the branch of the same name on `origin`. The main agent opens the pull request against `main`. The result of the push is reported to the main agent, not recorded in this commit.
+- Commit `a89db5d` at 19:34:08. Pre-commit hook (runner from the snapshot): 315 tests passed; gitleaks (ghcr image): no leaks. `npm run push` (builder) then pushed `docs/ci-first-run` to `origin`; it succeeded, and the main agent opened pull request #2.
+
+### 2026-12-04: the report redesigned as diagrams (builder subagent, on the author's request through the main agent)
+
+- The author reviewed `docs/report.html` on pull request #2 and asked for two things: a fix to the loop diagram, and far less prose, shown as diagrams.
+- **Loop diagram bug.** The desktop SVG had two separate red paths: the one from step 3 had the arrowhead, and the outer one from step 4 ended in mid-air near step 2. Redrawn as one feedback bus. Short stubs from the right edges of steps 3 and 4 join one vertical line (with a junction dot), which enters step 2 with a single arrowhead, labelled "fails → fix now". The left dashed "repeated correction → new rule" path was checked: it already went from step 5's left edge into step 2's left edge with one arrowhead. Step 6 now reads "main protected · agents push feature branches only".
+- **Diagrams instead of prose:**
+  - 1.1: titles plus one tag each; the file paths moved to a collapsed table.
+  - 1.2: the unique-constraint proof drawn as 20 deliveries → 1 row, versus 20 rows when the guard removes the constraint.
+  - 3: an inverted pyramid of the 5 tiers, with rule counts parsed from `docs/rules.md` and one example each. The rule table is collapsed.
+  - 4: a guard grid, one row per guard, a red chip per test that turned red, and a green restored chip; names and raw output collapsed.
+  - 5: a swimlane (Human, Main agent, Builder, Reviewer, CI/GitHub), from define done to merge and CI on `main`. The commit counts (15 before round 1, 56 after) cover the merged feature branch only.
+  - 6: bars per round (blocking vs non-blocking) and how many findings became a test, guard or rule (14, 11, 5); the IDs and triage are collapsed.
+  - 7: local early stops drawn as a band in front of the server-side guarantee; two short lists; residual risks as cards.
+  - 8: a commit strip with one dot per commit on the real time axis, coloured by type, marking the 4 hook rejections, review rounds 1 to 3, the rewrite and the merge; the rewrite as a before/after box; the commit table collapsed.
+  - 9: four cards.
+  - The hero, the 4 stats and the author's six answers are kept word for word, the long ones in `<details>`, which open on print.
+- **First version, rejected after looking at it.** A horizontal swimlane: labels overflowed the boxes, the routed arrows hugged the box edges, and its smallest text rendered at 11.5 px at 1440 px. Redrawn vertically: lanes are columns, time runs down, and every arrow enters the next box from above with one arrowhead.
+- **Other fixes before committing:** the round-1 bar overflowed at 390 px (scale lowered); the commit strip's dots and labels collided at 390 px (a separate phone strip with wider spacing and without the "rewrite" label); the 3.1 step chips left dangling arrows when they wrapped on phones (stacked vertically there).
+- **Mobile forms.** The SVG diagrams switch to card lists below 1280 px, so their text never renders under 12 px; the HTML/CSS diagrams reflow.
+- **Checked** at 1440 px light and dark, and at 390 px light and dark: no console errors, no network requests, no page-level horizontal scroll, smallest SVG text 12 px, all in-page links resolve, `<details>` open on print (32-page A4 PDF). Screenshots are in the scratchpad. Visible words in the main body, with `<details>` closed and code blocks excluded: **5,330 before, 1,511 after** (28%).
+- Commit `900daba` at 10:23:30. Pre-commit hook (runner from the snapshot): 315 tests passed; gitleaks (ghcr image): no leaks.
+
+### 10:25 Full /verify after the redesign (builder subagent)
+
+- Postgres up (the shared container, still running). `npm run verify` at `900daba`, 01:25:15 to 01:27:23 UTC (2 min 8 s): `VERIFY: PASS`. `npm run check` 315 tests in 10 files; `npm run prove-guards`: 8 guards, each "expected N (k fragments): OK" (5, 7, 2, 1, 6, 6, 2, 1), baseline and restored green (315), sources and `git status` outside `docs/evidence/` unchanged, PASS; gitleaks `dir` no leaks, `git` 125 commits no leaks. Committed unedited.
+- `commit-times.md`: 78 commits, author date = committer date for 78 of 78, 62 known write times (1 to 92 s), 16 unknown. Name scan (denylist sha256 `e6af4398…eafb3`, base64 stripped): 96 files, 78 commits on the three local branches up to `900daba`, and the draft report, 0 hits.
+- `docs/report.html` regenerated so that it cites this verify. Re-rendered at all four sizes: same clean result.

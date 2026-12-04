@@ -1,33 +1,33 @@
 
  RUN  v5.1.2 <scratch-copy>
 
- ✓ tests/autonomy-line.test.ts (267 tests) 12730ms
- ✓ tests/import.test.ts (12 tests) 107ms
- ✓ tests/lint-rules.test.ts (11 tests) 590ms
+ ✓ tests/autonomy-line.test.ts (267 tests) 13217ms
+ ✓ tests/import.test.ts (12 tests) 132ms
+ ✓ tests/lint-rules.test.ts (11 tests) 449ms
    ✓ custom lint rules (11)
-     ✓ blocks the DB driver outside the repository (imports-db-driver.ts) and names the fix 504ms
- ✓ tests/pre-commit-hook.test.ts (3 tests) 5127ms
+     ✓ blocks the DB driver outside the repository (imports-db-driver.ts) and names the fix 410ms
+ ✓ tests/pre-commit-hook.test.ts (3 tests) 5895ms
    ✓ pre-commit hook body (3)
-     ✓ fails when the staged file is broken, even if the working tree is fine 1265ms
-     ✓ still runs the staged gate when the working-tree runner was emptied 1720ms
-     ✓ passes when the staged file is fine, even if the working tree is broken 2141ms
- ✓ tests/guard-check.test.ts (4 tests) 5ms
- ✓ tests/verify-command.test.ts (6 tests) 11ms
- ✓ tests/pre-bash-hook.test.ts (5 tests) 329ms
- ✓ tests/commit-msg.test.ts (3 tests) 363ms
- ❯ tests/schema.test.ts (2 tests | 1 failed) 37ms
+     ✓ fails when the staged file is broken, even if the working tree is fine 2268ms
+     ✓ still runs the staged gate when the working-tree runner was emptied 1325ms
+     ✓ passes when the staged file is fine, even if the working tree is broken 2300ms
+ ✓ tests/guard-check.test.ts (4 tests) 6ms
+ ✓ tests/verify-command.test.ts (6 tests) 29ms
+ ✓ tests/pre-bash-hook.test.ts (5 tests) 385ms
+ ✓ tests/commit-msg.test.ts (3 tests) 219ms
+ ❯ tests/schema.test.ts (2 tests | 1 failed) 40ms
    ❯ ledger_entries constraints (2)
-     ✓ rejects a second row with the same (source, event_id) 23ms
+     ✓ rejects a second row with the same (source, event_id) 26ms
      × rejects an amount outside the JS safe-integer range 13ms
  ✓ tests/money.test.ts (2 tests) 2ms
 
  Test Files  1 failed | 9 passed (10)
       Tests  1 failed | 314 passed (315)
-   Start at  17:56:25
-   Duration  23.99s (tests 88%, import 10%, transform 1%, worker 1%)
+   Start at  10:26:51
+   Duration  23.74s (tests 93%, import 6%, transform 1%)
 
-    Isolate  10 workers spawned · ~181ms startup each (spawn + environment, per file)
-             at least ~1.63s faster with isolate: false — reuses workers across files instead of one per file
+    Isolate  10 workers spawned · ~147ms startup each (spawn + environment, per file)
+             at least ~1.33s faster with isolate: false — reuses workers across files instead of one per file
 
 JSON report written to <scratch-copy>/vitest-result.json
 
