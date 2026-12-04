@@ -1,29 +1,29 @@
 
  RUN  v5.1.2 <scratch-copy>
 
- ✓ tests/autonomy-line.test.ts (267 tests) 8601ms
- ✓ tests/import.test.ts (12 tests) 104ms
- ✓ tests/lint-rules.test.ts (11 tests) 517ms
+ ✓ tests/autonomy-line.test.ts (267 tests) 10365ms
+ ✓ tests/import.test.ts (12 tests) 98ms
+ ✓ tests/lint-rules.test.ts (11 tests) 558ms
    ✓ custom lint rules (11)
-     ✓ blocks the DB driver outside the repository (imports-db-driver.ts) and names the fix 476ms
- ✓ tests/pre-commit-hook.test.ts (3 tests) 8212ms
+     ✓ blocks the DB driver outside the repository (imports-db-driver.ts) and names the fix 498ms
+ ✓ tests/pre-commit-hook.test.ts (3 tests) 7911ms
    ✓ pre-commit hook body (3)
-     ✓ fails when the staged file is broken, even if the working tree is fine 2075ms
-     ✓ still runs the staged gate when the working-tree runner was emptied 2193ms
-     ✓ passes when the staged file is fine, even if the working tree is broken 3943ms
+     ✓ fails when the staged file is broken, even if the working tree is fine 1883ms
+     ✓ still runs the staged gate when the working-tree runner was emptied 2128ms
+     ✓ passes when the staged file is fine, even if the working tree is broken 3899ms
  ✓ tests/guard-check.test.ts (4 tests) 2ms
  ✓ tests/verify-command.test.ts (6 tests) 4ms
- ✓ tests/pre-bash-hook.test.ts (5 tests) 206ms
- ✓ tests/commit-msg.test.ts (3 tests) 140ms
- ✓ tests/schema.test.ts (2 tests) 32ms
+ ✓ tests/pre-bash-hook.test.ts (5 tests) 230ms
+ ✓ tests/commit-msg.test.ts (3 tests) 224ms
+ ✓ tests/schema.test.ts (2 tests) 37ms
  ✓ tests/money.test.ts (2 tests) 2ms
 
  Test Files  10 passed (10)
       Tests  315 passed (315)
-   Start at  19:30:21
-   Duration  21.30s (tests 91%, import 7%, transform 2%)
+   Start at  10:26:01
+   Duration  23.04s (tests 92%, import 6%, transform 1%, worker 1%)
 
-    Isolate  10 workers spawned · ~138ms startup each (spawn + environment, per file)
-             at least ~1.25s faster with isolate: false — reuses workers across files instead of one per file
+    Isolate  10 workers spawned · ~158ms startup each (spawn + environment, per file)
+             at least ~1.42s faster with isolate: false — reuses workers across files instead of one per file
 
 JSON report written to <scratch-copy>/vitest-result.json

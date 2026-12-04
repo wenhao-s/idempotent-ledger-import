@@ -608,3 +608,10 @@ All facts in this entry were checked by the main agent through the GitHub API an
 - **Other fixes before committing:** the round-1 bar overflowed at 390 px (scale lowered); the commit strip's dots and labels collided at 390 px (a separate phone strip with wider spacing and without the "rewrite" label); the 3.1 step chips left dangling arrows when they wrapped on phones (stacked vertically there).
 - **Mobile forms.** The SVG diagrams switch to card lists below 1280 px, so their text never renders under 12 px; the HTML/CSS diagrams reflow.
 - **Checked** at 1440 px light and dark, and at 390 px light and dark: no console errors, no network requests, no page-level horizontal scroll, smallest SVG text 12 px, all in-page links resolve, `<details>` open on print (32-page A4 PDF). Screenshots are in the scratchpad. Visible words in the main body, with `<details>` closed and code blocks excluded: **5,330 before, 1,511 after** (28%).
+- Commit `900daba` at 10:23:30. Pre-commit hook (runner from the snapshot): 315 tests passed; gitleaks (ghcr image): no leaks.
+
+### 10:25 Full /verify after the redesign (builder subagent)
+
+- Postgres up (the shared container, still running). `npm run verify` at `900daba`, 01:25:15 to 01:27:23 UTC (2 min 8 s): `VERIFY: PASS`. `npm run check` 315 tests in 10 files; `npm run prove-guards`: 8 guards, each "expected N (k fragments): OK" (5, 7, 2, 1, 6, 6, 2, 1), baseline and restored green (315), sources and `git status` outside `docs/evidence/` unchanged, PASS; gitleaks `dir` no leaks, `git` 125 commits no leaks. Committed unedited.
+- `commit-times.md`: 78 commits, author date = committer date for 78 of 78, 62 known write times (1 to 92 s), 16 unknown. Name scan (denylist sha256 `e6af4398…eafb3`, base64 stripped): 96 files, 78 commits on the three local branches up to `900daba`, and the draft report, 0 hits.
+- `docs/report.html` regenerated so that it cites this verify. Re-rendered at all four sizes: same clean result.
